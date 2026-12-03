@@ -2956,3 +2956,24 @@ unreferenced productions are `PackageInterfaceFile`, `ModuleName`, and
 223 distinct names) and that each and only each unreferenced retained name has
 the `U` marker. `git diff --check` passes; no compiler tests or build were
 needed.
+
+### KP-136 - Earlier PackageName entry omitted
+
+- Event/documentation date: 2026-12-03 (+01:00).
+- Source: current conversation; inspected [production overview](../docs/newlang-production-overview.md)
+  and both `PackageName` definitions in [proposal grammar](../Proposals/newlang.ye).
+- Status: inventory selection only; no source grammar, language decision, or
+  compiler behavior changed.
+
+**Nutzerangabe:** Keep `PackageName` entry 204 and drop entry 2.
+
+**Belegt:** Removed the earlier NewLang `PackageName` inventory section (source
+line 10 / entry 2) and retained the later Java-like `PackageName` section
+(source line 1065 / entry 204). Updated the inventory preface to document the
+omission and clarified that **D** identifies a source-level duplicate even if
+another occurrence is intentionally omitted from the overview.
+
+**Verification:** Confirmed entry 2 is absent and entry 204 remains. The current
+inventory has 227 occurrences / 223 distinct names; the exact retained `U`
+markers remain `PackageInterfaceFile`, `ModuleName`, and `ContextDeclaration`.
+`git diff --check` passes; no compiler tests or build were needed.

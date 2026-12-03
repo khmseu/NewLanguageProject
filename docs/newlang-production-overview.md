@@ -165,10 +165,9 @@ try-with-resources. See its deferred-production list for the full boundaries.
 - **J — not adopted:** This is from the Java-like grammar material in the file.
   DEC-019 adopts the object model, not every Java-like construct; the grammar's
   presence does not make these forms NewLang requirements.
-- **D — duplicate definition:** Added alongside the section status on every
-  occurrence of a name defined more than once in the source. The definitions
-  overlap or conflict, so a canonical rule must be chosen before either can be
-  treated as a single production.
+- **D — duplicate definition:** The entry's name has more than one definition
+  in the source. The definitions overlap or conflict, so a canonical rule must
+  be chosen before either can be treated as a single production.
 - **U — unreferenced:** The production name does not appear on the right-hand
   side of any differently named production also listed in this inventory;
   quoted terminals, comments, and self-references do not count. The productions
@@ -176,19 +175,7 @@ try-with-resources. See its deferred-production list for the full boundaries.
 
 ## Production inventory
 
-The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries. The original source-order numbers are retained, so gaps mark these omissions. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
-
-### 2. `PackageName` — O / D
-
-[Original production in `newlang.ye` (line 10)](../Proposals/newlang.ye#L10).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-PackageName
-: Identifier
-;
-```
+The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries and the `PackageName` at entry 2. The original source-order numbers are retained, so gaps mark these omissions; the Java-like `PackageName` at entry 204 remains. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
 
 ### 3. `SubPackageName` — O
 
