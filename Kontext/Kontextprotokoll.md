@@ -2977,3 +2977,27 @@ another occurrence is intentionally omitted from the overview.
 inventory has 227 occurrences / 223 distinct names; the exact retained `U`
 markers remain `PackageInterfaceFile`, `ModuleName`, and `ContextDeclaration`.
 `git diff --check` passes; no compiler tests or build were needed.
+
+### KP-137 - Identical duplicate production merged
+
+- Event/documentation date: 2026-12-03 (+01:00).
+- Source: current conversation; compared duplicated entries in the
+  [production overview](../docs/newlang-production-overview.md) against their
+  source RHSs in [proposal grammar](../Proposals/newlang.ye).
+- Status: inventory consolidation only; source grammar and compiler behavior
+  are unchanged.
+
+**Nutzerangabe:** Merge later duplicate definitions into their earlier entry
+when the definitions are identical.
+
+**Belegt:** Compared duplicate-name entries that both remained in the overview.
+Only `VariableDeclaratorList` entries 16 and 46 have identical RHSs; removed
+entry 46 and recorded its source location in entry 16. The retained duplicate
+pairs `VariableDeclarator`, `Type`, and `EnumDeclaration` have different RHSs
+and remain separate. Existing omissions of other duplicate occurrences are
+unchanged.
+
+**Verification:** Confirmed the source RHSs for entries 16 and 46 are identical,
+the latter is no longer a separate inventory heading, and the inventory count
+is 226 occurrences / 223 distinct names. `git diff --check` passes; no compiler
+tests or build were needed.

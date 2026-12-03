@@ -165,9 +165,10 @@ try-with-resources. See its deferred-production list for the full boundaries.
 - **J — not adopted:** This is from the Java-like grammar material in the file.
   DEC-019 adopts the object model, not every Java-like construct; the grammar's
   presence does not make these forms NewLang requirements.
-- **D — duplicate definition:** The entry's name has more than one definition
-  in the source. The definitions overlap or conflict, so a canonical rule must
-  be chosen before either can be treated as a single production.
+- **D — duplicate definition:** The source defines the name more than once.
+  Identical RHS occurrences are merged into their first listed entry.
+  Differing RHS definitions remain separately listed where included, since a
+  canonical rule has not been selected.
 - **U — unreferenced:** The production name does not appear on the right-hand
   side of any differently named production also listed in this inventory;
   quoted terminals, comments, and self-references do not count. The productions
@@ -175,7 +176,7 @@ try-with-resources. See its deferred-production list for the full boundaries.
 
 ## Production inventory
 
-The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries and the `PackageName` at entry 2. The original source-order numbers are retained, so gaps mark these omissions; the Java-like `PackageName` at entry 204 remains. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
+The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries, the `PackageName` at entry 2, and the identical `VariableDeclaratorList` at entry 46 merged into entry 16. The original source-order numbers are retained, so gaps mark these omissions and the merged duplicate; the Java-like `PackageName` at entry 204 remains. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
 
 ### 3. `SubPackageName` — O
 
@@ -325,6 +326,8 @@ FieldOrConstantDeclaration
 ### 16. `VariableDeclaratorList` — O / D
 
 [Original production in `newlang.ye` (line 88)](../Proposals/newlang.ye#L88).
+
+The identical definition at [entry 46 (line 244)](../Proposals/newlang.ye#L244) is merged here.
 
 **Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
 
@@ -716,18 +719,6 @@ FieldModifier
 | 'final'
 | 'transient'
 | 'volatile'
-;
-```
-
-### 46. `VariableDeclaratorList` — O / D
-
-[Original production in `newlang.ye` (line 244)](../Proposals/newlang.ye#L244).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-VariableDeclaratorList
-: VariableDeclarator { ',' VariableDeclarator }
 ;
 ```
 
