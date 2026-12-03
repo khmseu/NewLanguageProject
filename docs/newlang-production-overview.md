@@ -119,10 +119,10 @@ remain in [SEM-003](./design-research/Language-Design.md#sem-003--first-cst-comp
 
 | Proposal production names | SEM-003 source form | SEM-003 note |
 | --- | --- | --- |
-| `CompilationUnit`, `PackageInterfaceFile`, `RemotePackageDef`, `PackageExportsFile` | No adapted compilation-unit goal or source-based manifest form | DEC-094 governs manifests; export-source syntax remains open. |
+| `PackageInterfaceFile`, `RemotePackageDef` | No source-based manifest form | DEC-094 governs manifests; export-source syntax remains open. |
 | `Name`, `ModuleName`, `TypeName`, `PackageOrTypeName`, `ExpressionName`, `AmbiguousName` | `P.N` | Member paths use `.`; component resolution is contextual. |
 | `ContextDeclaration`, `ImportDeclaration` | `package P.N;`, `import P.N;` | Resolve package context/imports through manifests; source path literals and download operations are not implied. |
-| `ModuleDeclarationFile`, `DeclarationList`, `BlockStatements`, `BlockStatement`, `ClassBody`, `InterfaceBody`, `Block` | Semicolon-separated elements in `{ B }` scopes | No newline/adjacency separation; a final semicolon may leave an empty tail. |
+| `DeclarationList`, `BlockStatements`, `BlockStatement`, `ClassBody`, `InterfaceBody`, `Block` | Semicolon-separated elements in `{ B }` scopes | No newline/adjacency separation; a final semicolon may leave an empty tail. |
 | `ClassBodyDeclaration`, `ClassMemberDeclaration` | Scope sequence of separately recognized forms | No Java alternative list is retained as a dedicated parser rule; forms use name-first bindings and bounded sequence elements. |
 | `FieldOrConstantDeclaration`, `FieldDeclaration`, `ConstantDeclaration`, `LocalVariableDeclaration`, `LocalVariableDeclarationStatement`, `VariableDeclarator`, `VariableDeclaratorId` | `@N : E`, `@N := T`, or `@N := E` | One name-first binding per sequence element; inference and initializer/type distinctions remain incomplete. |
 | `TypeDeclaration` | `@N ::= T;` | Replaces the proposal's `typedef T N` ordering. |
@@ -172,21 +172,7 @@ try-with-resources. See its deferred-production list for the full boundaries.
 
 ## Production inventory
 
-The entries below follow the exact order of production definitions in [`newlang.ye`](../Proposals/newlang.ye). Every occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
-
-### 1. `CompilationUnit` — O
-
-[Original production in `newlang.ye` (line 4)](../Proposals/newlang.ye#L4).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-CompilationUnit
-:	'=I=' PackageImportsFile
-|	'=E=' PackageExportsFile
-|	'=M=' ModuleDeclarationFile
-;
-```
+The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries. The original source-order numbers are retained, so gaps mark these omissions. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
 
 ### 2. `PackageName` — O / D
 
@@ -196,7 +182,7 @@ CompilationUnit
 
 ```text
 PackageName
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -208,7 +194,7 @@ PackageName
 
 ```text
 SubPackageName
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -220,7 +206,7 @@ SubPackageName
 
 ```text
 PackageInterfaceFile
-:	'package' PackageName { RemotePackageDef }
+: 'package' PackageName { RemotePackageDef }
 ;
 ```
 
@@ -232,19 +218,7 @@ PackageInterfaceFile
 
 ```text
 RemotePackageDef
-:	Identifier Literal
-;
-```
-
-### 6. `PackageExportsFile` — O
-
-[Original production in `newlang.ye` (line 30)](../Proposals/newlang.ye#L30).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-PackageExportsFile
-:	'package' PackageName 'exports' ModuleName { ',' ModuleName } ';'
+: Identifier Literal
 ;
 ```
 
@@ -256,19 +230,7 @@ PackageExportsFile
 
 ```text
 ModuleName
-:	{ SubPackageName '.' } Identifier
-;
-```
-
-### 8. `ModuleDeclarationFile` — O
-
-[Original production in `newlang.ye` (line 41)](../Proposals/newlang.ye#L41).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-ModuleDeclarationFile
-:	ContextDeclaration { StructDeclaration }
+: { SubPackageName '.' } Identifier
 ;
 ```
 
@@ -280,7 +242,7 @@ ModuleDeclarationFile
 
 ```text
 ContextDeclaration
-:	'package' PackageName { '.' SubPackageName } ';'
+: 'package' PackageName { '.' SubPackageName } ';'
 ;
 ```
 
@@ -292,7 +254,7 @@ ContextDeclaration
 
 ```text
 Declaration
-:	{ Modifier } BasicDeclaration
+: { Modifier } BasicDeclaration
 ;
 ```
 
@@ -304,18 +266,18 @@ Declaration
 
 ```text
 Modifier
-:	'abstract'
-|	'default'
-|	'final'
-|	'native'
-|	'private'
-|	'protected'
-|	'public'
-|	'static'
-|	'strictfp'
-|	'synchronized'
-|	'transient'
-|	'volatile'
+: 'abstract'
+| 'default'
+| 'final'
+| 'native'
+| 'private'
+| 'protected'
+| 'public'
+| 'static'
+| 'strictfp'
+| 'synchronized'
+| 'transient'
+| 'volatile'
 ;
 ```
 
@@ -327,9 +289,9 @@ Modifier
 
 ```text
 BasicDeclaration
-:	ImportDeclaration
-|	FieldOrConstantDeclaration
-|	TypeDeclaration
+: ImportDeclaration
+| FieldOrConstantDeclaration
+| TypeDeclaration
 ;
 ```
 
@@ -341,7 +303,7 @@ BasicDeclaration
 
 ```text
 ImportDeclaration
-:	'import' Name ';'
+: 'import' Name ';'
 ;
 ```
 
@@ -353,7 +315,7 @@ ImportDeclaration
 
 ```text
 Name
-:	PackageName { '.' Identifier }
+: PackageName { '.' Identifier }
 ;
 ```
 
@@ -365,7 +327,7 @@ Name
 
 ```text
 FieldOrConstantDeclaration
-:	[ TypeParameters ] Type VariableDeclaratorList ';'
+: [ TypeParameters ] Type VariableDeclaratorList ';'
 ;
 ```
 
@@ -377,7 +339,7 @@ FieldOrConstantDeclaration
 
 ```text
 VariableDeclaratorList
-:	VariableDeclarator { ',' VariableDeclarator }
+: VariableDeclarator { ',' VariableDeclarator }
 ;
 ```
 
@@ -389,7 +351,7 @@ VariableDeclaratorList
 
 ```text
 VariableDeclarator
-:	Identifier [ '=' Expression ]
+: Identifier [ '=' Expression ]
 ;
 ```
 
@@ -401,7 +363,7 @@ VariableDeclarator
 
 ```text
 TypeDeclaration
-:	'typedef' [ TypeParameters ] Type Identifier ';'
+: 'typedef' [ TypeParameters ] Type Identifier ';'
 ;
 ```
 
@@ -413,7 +375,7 @@ TypeDeclaration
 
 ```text
 Type
-:	BasicType [ TypeArguments ]
+: BasicType [ TypeArguments ]
 ;
 ```
 
@@ -425,9 +387,9 @@ Type
 
 ```text
 BasicType
-:	Name
-|	ValueTypeDeclaration
-|	ReferenceTypeDeclaration
+: Name
+| ValueTypeDeclaration
+| ReferenceTypeDeclaration
 ;
 ```
 
@@ -439,8 +401,8 @@ BasicType
 
 ```text
 ValueTypeDeclaration
-:	OrdinalTypeDeclaration
-|	ComposedTypeDeclaration
+: OrdinalTypeDeclaration
+| ComposedTypeDeclaration
 ;
 ```
 
@@ -452,8 +414,8 @@ ValueTypeDeclaration
 
 ```text
 OrdinalTypeDeclaration
-:	EnumDeclaration
-|	SubrangeDeclaration
+: EnumDeclaration
+| SubrangeDeclaration
 ;
 ```
 
@@ -465,9 +427,9 @@ OrdinalTypeDeclaration
 
 ```text
 ComposedTypeDeclaration
-:	SetDeclaration
-|	ArrayDeclaration
-|	StructDeclaration
+: SetDeclaration
+| ArrayDeclaration
+| StructDeclaration
 ;
 ```
 
@@ -479,8 +441,8 @@ ComposedTypeDeclaration
 
 ```text
 ReferenceTypeDeclaration
-:	ClassDeclaration
-|	MixInDeclaration
+: ClassDeclaration
+| MixInDeclaration
 ;
 ```
 
@@ -492,7 +454,7 @@ ReferenceTypeDeclaration
 
 ```text
 EnumDeclaration
-:	'enum' [ Derivation ] '{' [ EnumDeclaratorList [ ';' [ DeclarationList ] ] ] '}'
+: 'enum' [ Derivation ] '{' [ EnumDeclaratorList [ ';' [ DeclarationList ] ] ] '}'
 ;
 ```
 
@@ -504,7 +466,7 @@ EnumDeclaration
 
 ```text
 EnumDeclaratorList
-:	EnumDeclarator { ',' EnumDeclarator }
+: EnumDeclarator { ',' EnumDeclarator }
 ;
 ```
 
@@ -516,7 +478,7 @@ EnumDeclaratorList
 
 ```text
 EnumDeclarator
-:	Identifier [ '=' Expression ]
+: Identifier [ '=' Expression ]
 ;
 ```
 
@@ -528,7 +490,7 @@ EnumDeclarator
 
 ```text
 SubrangeDeclaration
-:	'range' [ Derivation ] '{' Expression '...' Expression [ ';' [ DeclarationList ] ] '}'
+: 'range' [ Derivation ] '{' Expression '...' Expression [ ';' [ DeclarationList ] ] '}'
 ;
 ```
 
@@ -540,7 +502,7 @@ SubrangeDeclaration
 
 ```text
 SetDeclaration
-:	'set' [ Derivation ] '{' Type [ ';' [ DeclarationList ] ] '}'
+: 'set' [ Derivation ] '{' Type [ ';' [ DeclarationList ] ] '}'
 ;
 ```
 
@@ -552,7 +514,7 @@ SetDeclaration
 
 ```text
 ArrayDeclaration
-:	'array' [ Derivation ] '{' Lambda [ ';' [ DeclarationList ] ] '}'
+: 'array' [ Derivation ] '{' Lambda [ ';' [ DeclarationList ] ] '}'
 ;
 ```
 
@@ -564,7 +526,7 @@ ArrayDeclaration
 
 ```text
 StructDeclaration
-:	'struct' [ Derivation ] '{' [ DeclarationList ] '}'
+: 'struct' [ Derivation ] '{' [ DeclarationList ] '}'
 ;
 ```
 
@@ -576,7 +538,7 @@ StructDeclaration
 
 ```text
 DeclarationList
-:	Declaration { Declaration }
+: Declaration { Declaration }
 ;
 ```
 
@@ -588,9 +550,16 @@ DeclarationList
 
 ```text
 ClassDeclaration
-:	NormalClassDeclaration
-|	EnumDeclaration
+: NormalClassDeclaration
+| EnumDeclaration
 ;
+```
+
+```ebnf
+class-declaration =
+    [ modifier-list ], "class", identifier,
+    [ template-parameters ], [ superclass ], [ implemented-interfaces ],
+    class-body ;
 ```
 
 ### 34. `NormalClassDeclaration` — M
@@ -601,7 +570,7 @@ ClassDeclaration
 
 ```text
 NormalClassDeclaration
-:	{ ClassModifier } 'class' Identifier [ TypeParameters ] [ Superclass ] [ Superinterfaces ] ClassBody
+: { ClassModifier } 'class' Identifier [ TypeParameters ] [ Superclass ] [ Superinterfaces ] ClassBody
 ;
 ```
 
@@ -613,14 +582,14 @@ NormalClassDeclaration
 
 ```text
 ClassModifier
-:	Annotation
-|	'public'
-|	'protected'
-|	'private'
-|	'abstract'
-|	'static'
-|	'final'
-|	'strictfp'
+: Annotation
+| 'public'
+| 'protected'
+| 'private'
+| 'abstract'
+| 'static'
+| 'final'
+| 'strictfp'
 ;
 ```
 
@@ -632,7 +601,7 @@ ClassModifier
 
 ```text
 TypeParameters
-:	'<' TypeParameterList '>'
+: '<' TypeParameterList '>'
 ;
 ```
 
@@ -644,7 +613,7 @@ TypeParameters
 
 ```text
 TypeParameterList
-:	TypeParameter { ',' TypeParameter }
+: TypeParameter { ',' TypeParameter }
 ;
 ```
 
@@ -656,7 +625,7 @@ TypeParameterList
 
 ```text
 Superclass
-:	'extends' ClassType
+: 'extends' ClassType
 ;
 ```
 
@@ -668,7 +637,7 @@ Superclass
 
 ```text
 Superinterfaces
-:	'implements' InterfaceTypeList
+: 'implements' InterfaceTypeList
 ;
 ```
 
@@ -680,7 +649,7 @@ Superinterfaces
 
 ```text
 InterfaceTypeList
-:	InterfaceType { ',' InterfaceType }
+: InterfaceType { ',' InterfaceType }
 ;
 ```
 
@@ -692,7 +661,7 @@ InterfaceTypeList
 
 ```text
 ClassBody
-:	'{' { ClassBodyDeclaration } '}'
+: '{' { ClassBodyDeclaration } '}'
 ;
 ```
 
@@ -704,11 +673,11 @@ ClassBody
 
 ```text
 ClassBodyDeclaration
-:	ClassMemberDeclaration
-|	InstanceInitializer
-|	StaticInitializer
-|	ConstructorDeclaration
-|	ImportDeclaration
+: ClassMemberDeclaration
+| InstanceInitializer
+| StaticInitializer
+| ConstructorDeclaration
+| ImportDeclaration
 ;
 ```
 
@@ -720,11 +689,11 @@ ClassBodyDeclaration
 
 ```text
 ClassMemberDeclaration
-:	FieldDeclaration
-|	MethodDeclaration
-|	ClassDeclaration
-|	InterfaceDeclaration
-|	';'
+: FieldDeclaration
+| MethodDeclaration
+| ClassDeclaration
+| InterfaceDeclaration
+| ';'
 ;
 ```
 
@@ -736,7 +705,7 @@ ClassMemberDeclaration
 
 ```text
 FieldDeclaration
-:	{ FieldModifier } UnannType VariableDeclaratorList ';'
+: { FieldModifier } UnannType VariableDeclaratorList ';'
 ;
 ```
 
@@ -748,14 +717,14 @@ FieldDeclaration
 
 ```text
 FieldModifier
-:	Annotation
-|	'public'
-|	'protected'
-|	'private'
-|	'static'
-|	'final'
-|	'transient'
-|	'volatile'
+: Annotation
+| 'public'
+| 'protected'
+| 'private'
+| 'static'
+| 'final'
+| 'transient'
+| 'volatile'
 ;
 ```
 
@@ -767,7 +736,7 @@ FieldModifier
 
 ```text
 VariableDeclaratorList
-:	VariableDeclarator { ',' VariableDeclarator }
+: VariableDeclarator { ',' VariableDeclarator }
 ;
 ```
 
@@ -779,7 +748,7 @@ VariableDeclaratorList
 
 ```text
 VariableDeclarator
-:	VariableDeclaratorId [ '=' VariableInitializer ]
+: VariableDeclaratorId [ '=' VariableInitializer ]
 ;
 ```
 
@@ -791,7 +760,7 @@ VariableDeclarator
 
 ```text
 VariableDeclaratorId
-:	Identifier [ Dims ]
+: Identifier [ Dims ]
 ;
 ```
 
@@ -803,8 +772,8 @@ VariableDeclaratorId
 
 ```text
 VariableInitializer
-:	Expression
-|	ArrayInitializer
+: Expression
+| ArrayInitializer
 ;
 ```
 
@@ -816,8 +785,8 @@ VariableInitializer
 
 ```text
 UnannType
-:	UnannPrimitiveType
-|	UnannReferenceType
+: UnannPrimitiveType
+| UnannReferenceType
 ;
 ```
 
@@ -829,8 +798,8 @@ UnannType
 
 ```text
 UnannPrimitiveType
-:	NumericType
-|	'boolean'
+: NumericType
+| 'boolean'
 ;
 ```
 
@@ -842,9 +811,9 @@ UnannPrimitiveType
 
 ```text
 UnannReferenceType
-:	UnannClassOrInterfaceType
-|	UnannTypeVariable
-|	UnannArrayType
+: UnannClassOrInterfaceType
+| UnannTypeVariable
+| UnannArrayType
 ;
 ```
 
@@ -856,8 +825,8 @@ UnannReferenceType
 
 ```text
 UnannClassOrInterfaceType
-:	UnannClassType
-|	UnannInterfaceType
+: UnannClassType
+| UnannInterfaceType
 ;
 ```
 
@@ -869,8 +838,8 @@ UnannClassOrInterfaceType
 
 ```text
 UnannClassType
-:	Identifier [ TypeArguments ]
-|	UnannClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
+: Identifier [ TypeArguments ]
+| UnannClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
 ;
 ```
 
@@ -882,7 +851,7 @@ UnannClassType
 
 ```text
 UnannInterfaceType
-:	UnannClassType
+: UnannClassType
 ;
 ```
 
@@ -894,7 +863,7 @@ UnannInterfaceType
 
 ```text
 UnannTypeVariable
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -906,9 +875,9 @@ UnannTypeVariable
 
 ```text
 UnannArrayType
-:	UnannPrimitiveType Dims
-|	UnannClassOrInterfaceType Dims
-|	UnannTypeVariable Dims
+: UnannPrimitiveType Dims
+| UnannClassOrInterfaceType Dims
+| UnannTypeVariable Dims
 ;
 ```
 
@@ -920,7 +889,7 @@ UnannArrayType
 
 ```text
 MethodDeclaration
-:	{ MethodModifier } MethodHeader MethodBody
+: { MethodModifier } MethodHeader MethodBody
 ;
 ```
 
@@ -932,16 +901,16 @@ MethodDeclaration
 
 ```text
 MethodModifier
-:	Annotation
-|	'public'
-|	'protected'
-|	'private'
-|	'abstract'
-|	'static'
-|	'final'
-|	'synchronized'
-|	'native'
-|	'strictfp'
+: Annotation
+| 'public'
+| 'protected'
+| 'private'
+| 'abstract'
+| 'static'
+| 'final'
+| 'synchronized'
+| 'native'
+| 'strictfp'
 ;
 ```
 
@@ -953,8 +922,8 @@ MethodModifier
 
 ```text
 MethodHeader
-:	Result MethodDeclarator [ Throws ]
-|	TypeParameters { Annotation } Result MethodDeclarator [ Throws ]
+: Result MethodDeclarator [ Throws ]
+| TypeParameters { Annotation } Result MethodDeclarator [ Throws ]
 ;
 ```
 
@@ -966,8 +935,8 @@ MethodHeader
 
 ```text
 Result
-:	UnannType
-|	'void'
+: UnannType
+| 'void'
 ;
 ```
 
@@ -979,7 +948,7 @@ Result
 
 ```text
 MethodDeclarator
-:	Identifier '(' [ FormalParameterList ] ')' [ Dims ]
+: Identifier '(' [ FormalParameterList ] ')' [ Dims ]
 ;
 ```
 
@@ -991,8 +960,8 @@ MethodDeclarator
 
 ```text
 FormalParameterList
-:	FormalParameters ',' LastFormalParameter
-|	LastFormalParameter
+: FormalParameters ',' LastFormalParameter
+| LastFormalParameter
 ;
 ```
 
@@ -1004,8 +973,8 @@ FormalParameterList
 
 ```text
 FormalParameters
-:	FormalParameter { ',' FormalParameter }
-|	ReceiverParameter { ',' FormalParameter }
+: FormalParameter { ',' FormalParameter }
+| ReceiverParameter { ',' FormalParameter }
 ;
 ```
 
@@ -1017,7 +986,7 @@ FormalParameters
 
 ```text
 FormalParameter
-:	{ VariableModifier } UnannType VariableDeclaratorId
+: { VariableModifier } UnannType VariableDeclaratorId
 ;
 ```
 
@@ -1029,8 +998,8 @@ FormalParameter
 
 ```text
 VariableModifier
-:	Annotation
-|	'final'
+: Annotation
+| 'final'
 ;
 ```
 
@@ -1042,8 +1011,8 @@ VariableModifier
 
 ```text
 LastFormalParameter
-:	{ VariableModifier } UnannType { Annotation } '...' VariableDeclaratorId
-|	FormalParameter
+: { VariableModifier } UnannType { Annotation } '...' VariableDeclaratorId
+| FormalParameter
 ;
 ```
 
@@ -1055,7 +1024,7 @@ LastFormalParameter
 
 ```text
 ReceiverParameter
-:	{ Annotation } UnannType [ Identifier '.' ] 'this'
+: { Annotation } UnannType [ Identifier '.' ] 'this'
 ;
 ```
 
@@ -1067,7 +1036,7 @@ ReceiverParameter
 
 ```text
 Throws
-:	'throws' ExceptionTypeList
+: 'throws' ExceptionTypeList
 ;
 ```
 
@@ -1079,7 +1048,7 @@ Throws
 
 ```text
 ExceptionTypeList
-:	ExceptionType { ',' ExceptionType }
+: ExceptionType { ',' ExceptionType }
 ;
 ```
 
@@ -1091,8 +1060,8 @@ ExceptionTypeList
 
 ```text
 ExceptionType
-:	ClassType
-|	TypeVariable
+: ClassType
+| TypeVariable
 ;
 ```
 
@@ -1104,8 +1073,8 @@ ExceptionType
 
 ```text
 MethodBody
-:	Block
-|	';'
+: Block
+| ';'
 ;
 ```
 
@@ -1117,7 +1086,7 @@ MethodBody
 
 ```text
 InstanceInitializer
-:	Block
+: Block
 ;
 ```
 
@@ -1129,7 +1098,7 @@ InstanceInitializer
 
 ```text
 StaticInitializer
-:	'static' Block
+: 'static' Block
 ;
 ```
 
@@ -1141,7 +1110,7 @@ StaticInitializer
 
 ```text
 ConstructorDeclaration
-:	{ ConstructorModifier } ConstructorDeclarator [ Throws ] ConstructorBody
+: { ConstructorModifier } ConstructorDeclarator [ Throws ] ConstructorBody
 ;
 ```
 
@@ -1153,10 +1122,10 @@ ConstructorDeclaration
 
 ```text
 ConstructorModifier
-:	Annotation
-|	'public'
-|	'protected'
-|	'private'
+: Annotation
+| 'public'
+| 'protected'
+| 'private'
 ;
 ```
 
@@ -1168,7 +1137,7 @@ ConstructorModifier
 
 ```text
 ConstructorDeclarator
-:	[ TypeParameters ] SimpleTypeName '(' [ FormalParameterList ] ')'
+: [ TypeParameters ] SimpleTypeName '(' [ FormalParameterList ] ')'
 ;
 ```
 
@@ -1180,7 +1149,7 @@ ConstructorDeclarator
 
 ```text
 ConstructorBody
-:	'{' [ ExplicitConstructorInvocation ] [ BlockStatements ] '}'
+: '{' [ ExplicitConstructorInvocation ] [ BlockStatements ] '}'
 ;
 ```
 
@@ -1192,10 +1161,10 @@ ConstructorBody
 
 ```text
 ExplicitConstructorInvocation
-:	[ TypeArguments ] 'this' '(' [ ArgumentList ] ')' ';'
-|	[ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
-|	ExpressionName '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
-|	Primary '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+: [ TypeArguments ] 'this' '(' [ ArgumentList ] ')' ';'
+| [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+| ExpressionName '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+| Primary '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
 ;
 ```
 
@@ -1207,7 +1176,7 @@ ExplicitConstructorInvocation
 
 ```text
 EnumDeclaration
-:	{ ClassModifier } 'enum' Identifier [ Superinterfaces ] EnumBody
+: { ClassModifier } 'enum' Identifier [ Superinterfaces ] EnumBody
 ;
 ```
 
@@ -1219,7 +1188,7 @@ EnumDeclaration
 
 ```text
 EnumBody
-:	'{' [ EnumConstantList ] [ ',' ] [ EnumBodyDeclarations ] '}'
+: '{' [ EnumConstantList ] [ ',' ] [ EnumBodyDeclarations ] '}'
 ;
 ```
 
@@ -1231,7 +1200,7 @@ EnumBody
 
 ```text
 EnumConstantList
-:	EnumConstant { ',' EnumConstant }
+: EnumConstant { ',' EnumConstant }
 ;
 ```
 
@@ -1243,7 +1212,7 @@ EnumConstantList
 
 ```text
 EnumConstant
-:	{ EnumConstantModifier } Identifier [ '(' [ ArgumentList ] ')' ] [ ClassBody ]
+: { EnumConstantModifier } Identifier [ '(' [ ArgumentList ] ')' ] [ ClassBody ]
 ;
 ```
 
@@ -1255,7 +1224,7 @@ EnumConstant
 
 ```text
 EnumConstantModifier
-:	Annotation
+: Annotation
 ;
 ```
 
@@ -1267,7 +1236,7 @@ EnumConstantModifier
 
 ```text
 EnumBodyDeclarations
-:	';' { ClassBodyDeclaration }
+: ';' { ClassBodyDeclaration }
 ;
 ```
 
@@ -1279,8 +1248,8 @@ EnumBodyDeclarations
 
 ```text
 InterfaceDeclaration
-:	NormalInterfaceDeclaration
-|	AnnotationTypeDeclaration
+: NormalInterfaceDeclaration
+| AnnotationTypeDeclaration
 ;
 ```
 
@@ -1292,7 +1261,7 @@ InterfaceDeclaration
 
 ```text
 NormalInterfaceDeclaration
-:	{ InterfaceModifier } 'interface' Identifier [ TypeParameters ] [ ExtendsInterfaces ] InterfaceBody
+: { InterfaceModifier } 'interface' Identifier [ TypeParameters ] [ ExtendsInterfaces ] InterfaceBody
 ;
 ```
 
@@ -1304,13 +1273,13 @@ NormalInterfaceDeclaration
 
 ```text
 InterfaceModifier
-:	Annotation
-|	'public'
-|	'protected'
-|	'private'
-|	'abstract'
-|	'static'
-|	'strictfp'
+: Annotation
+| 'public'
+| 'protected'
+| 'private'
+| 'abstract'
+| 'static'
+| 'strictfp'
 ;
 ```
 
@@ -1322,7 +1291,7 @@ InterfaceModifier
 
 ```text
 ExtendsInterfaces
-:	'extends' InterfaceTypeList
+: 'extends' InterfaceTypeList
 ;
 ```
 
@@ -1334,7 +1303,7 @@ ExtendsInterfaces
 
 ```text
 InterfaceBody
-:	'{' { InterfaceMemberDeclaration } '}'
+: '{' { InterfaceMemberDeclaration } '}'
 ;
 ```
 
@@ -1346,11 +1315,11 @@ InterfaceBody
 
 ```text
 InterfaceMemberDeclaration
-:	ConstantDeclaration
-|	InterfaceMethodDeclaration
-|	ClassDeclaration
-|	InterfaceDeclaration
-|	';'
+: ConstantDeclaration
+| InterfaceMethodDeclaration
+| ClassDeclaration
+| InterfaceDeclaration
+| ';'
 ;
 ```
 
@@ -1362,7 +1331,7 @@ InterfaceMemberDeclaration
 
 ```text
 ConstantDeclaration
-:	{ ConstantModifier } UnannType VariableDeclaratorList ';'
+: { ConstantModifier } UnannType VariableDeclaratorList ';'
 ;
 ```
 
@@ -1374,10 +1343,10 @@ ConstantDeclaration
 
 ```text
 ConstantModifier
-:	Annotation
-|	'public'
-|	'static'
-|	'final'
+: Annotation
+| 'public'
+| 'static'
+| 'final'
 ;
 ```
 
@@ -1389,7 +1358,7 @@ ConstantModifier
 
 ```text
 InterfaceMethodDeclaration
-:	{ InterfaceMethodModifier } MethodHeader MethodBody
+: { InterfaceMethodModifier } MethodHeader MethodBody
 ;
 ```
 
@@ -1401,12 +1370,12 @@ InterfaceMethodDeclaration
 
 ```text
 InterfaceMethodModifier
-:	Annotation
-|	'public'
-|	'abstract'
-|	'default'
-|	'static'
-|	'strictfp'
+: Annotation
+| 'public'
+| 'abstract'
+| 'default'
+| 'static'
+| 'strictfp'
 ;
 ```
 
@@ -1418,7 +1387,7 @@ InterfaceMethodModifier
 
 ```text
 AnnotationTypeDeclaration
-:	{ InterfaceModifier } '@' 'interface' Identifier AnnotationTypeBody
+: { InterfaceModifier } '@' 'interface' Identifier AnnotationTypeBody
 ;
 ```
 
@@ -1430,7 +1399,7 @@ AnnotationTypeDeclaration
 
 ```text
 AnnotationTypeBody
-:	'{' { AnnotationTypeMemberDeclaration } '}'
+: '{' { AnnotationTypeMemberDeclaration } '}'
 ;
 ```
 
@@ -1442,11 +1411,11 @@ AnnotationTypeBody
 
 ```text
 AnnotationTypeMemberDeclaration
-:	AnnotationTypeElementDeclaration
-|	ConstantDeclaration
-|	ClassDeclaration
-|	InterfaceDeclaration
-|	';'
+: AnnotationTypeElementDeclaration
+| ConstantDeclaration
+| ClassDeclaration
+| InterfaceDeclaration
+| ';'
 ;
 ```
 
@@ -1458,7 +1427,7 @@ AnnotationTypeMemberDeclaration
 
 ```text
 AnnotationTypeElementDeclaration
-:	{ AnnotationTypeElementModifier } UnannType Identifier '(' ')' [ Dims ] [ DefaultValue ] ';'
+: { AnnotationTypeElementModifier } UnannType Identifier '(' ')' [ Dims ] [ DefaultValue ] ';'
 ;
 ```
 
@@ -1470,9 +1439,9 @@ AnnotationTypeElementDeclaration
 
 ```text
 AnnotationTypeElementModifier
-:	Annotation
-|	'public'
-|	'abstract'
+: Annotation
+| 'public'
+| 'abstract'
 ;
 ```
 
@@ -1484,7 +1453,7 @@ AnnotationTypeElementModifier
 
 ```text
 DefaultValue
-:	'default' ElementValue
+: 'default' ElementValue
 ;
 ```
 
@@ -1496,9 +1465,9 @@ DefaultValue
 
 ```text
 Annotation
-:	NormalAnnotation
-|	MarkerAnnotation
-|	SingleElementAnnotation
+: NormalAnnotation
+| MarkerAnnotation
+| SingleElementAnnotation
 ;
 ```
 
@@ -1510,7 +1479,7 @@ Annotation
 
 ```text
 NormalAnnotation
-:	'@' TypeName '(' [ ElementValuePairList ] ')'
+: '@' TypeName '(' [ ElementValuePairList ] ')'
 ;
 ```
 
@@ -1522,7 +1491,7 @@ NormalAnnotation
 
 ```text
 ElementValuePairList
-:	ElementValuePair { ',' ElementValuePair }
+: ElementValuePair { ',' ElementValuePair }
 ;
 ```
 
@@ -1534,7 +1503,7 @@ ElementValuePairList
 
 ```text
 ElementValuePair
-:	Identifier '=' ElementValue
+: Identifier '=' ElementValue
 ;
 ```
 
@@ -1546,9 +1515,9 @@ ElementValuePair
 
 ```text
 ElementValue
-:	ConditionalExpression
-|	ElementValueArrayInitializer
-|	Annotation
+: ConditionalExpression
+| ElementValueArrayInitializer
+| Annotation
 ;
 ```
 
@@ -1560,7 +1529,7 @@ ElementValue
 
 ```text
 ElementValueArrayInitializer
-:	'{' [ ElementValueList ] [ ',' ] '}'
+: '{' [ ElementValueList ] [ ',' ] '}'
 ;
 ```
 
@@ -1572,7 +1541,7 @@ ElementValueArrayInitializer
 
 ```text
 ElementValueList
-:	ElementValue { ',' ElementValue }
+: ElementValue { ',' ElementValue }
 ;
 ```
 
@@ -1584,7 +1553,7 @@ ElementValueList
 
 ```text
 MarkerAnnotation
-:	'@' TypeName
+: '@' TypeName
 ;
 ```
 
@@ -1596,7 +1565,7 @@ MarkerAnnotation
 
 ```text
 SingleElementAnnotation
-:	'@' TypeName '(' ElementValue ')'
+: '@' TypeName '(' ElementValue ')'
 ;
 ```
 
@@ -1608,7 +1577,7 @@ SingleElementAnnotation
 
 ```text
 ArrayInitializer
-:	{ [ VariableInitializerList ] [ ',' ] }
+: { [ VariableInitializerList ] [ ',' ] }
 ;
 ```
 
@@ -1620,7 +1589,7 @@ ArrayInitializer
 
 ```text
 VariableInitializerList
-:	VariableInitializer { ',' VariableInitializer }
+: VariableInitializer { ',' VariableInitializer }
 ;
 ```
 
@@ -1632,7 +1601,7 @@ VariableInitializerList
 
 ```text
 Block
-:	'{' [ BlockStatements ] '}'
+: '{' [ BlockStatements ] '}'
 ;
 ```
 
@@ -1644,7 +1613,7 @@ Block
 
 ```text
 BlockStatements
-:	BlockStatement { BlockStatement }
+: BlockStatement { BlockStatement }
 ;
 ```
 
@@ -1656,9 +1625,9 @@ BlockStatements
 
 ```text
 BlockStatement
-:	LocalVariableDeclarationStatement
-|	ClassDeclaration
-|	Statement
+: LocalVariableDeclarationStatement
+| ClassDeclaration
+| Statement
 ;
 ```
 
@@ -1670,7 +1639,7 @@ BlockStatement
 
 ```text
 LocalVariableDeclarationStatement
-:	LocalVariableDeclaration ';'
+: LocalVariableDeclaration ';'
 ;
 ```
 
@@ -1682,7 +1651,7 @@ LocalVariableDeclarationStatement
 
 ```text
 LocalVariableDeclaration
-:	{ VariableModifier } UnannType VariableDeclaratorList
+: { VariableModifier } UnannType VariableDeclaratorList
 ;
 ```
 
@@ -1694,12 +1663,12 @@ LocalVariableDeclaration
 
 ```text
 Statement
-:	StatementWithoutTrailingSubstatement
-|	LabeledStatement
-|	IfThenStatement
-|	IfThenElseStatement
-|	WhileStatement
-|	ForStatement
+: StatementWithoutTrailingSubstatement
+| LabeledStatement
+| IfThenStatement
+| IfThenElseStatement
+| WhileStatement
+| ForStatement
 ;
 ```
 
@@ -1711,11 +1680,11 @@ Statement
 
 ```text
 StatementNoShortIf
-:	StatementWithoutTrailingSubstatement
-|	LabeledStatementNoShortIf
-|	IfThenElseStatementNoShortIf
-|	WhileStatementNoShortIf
-|	ForStatementNoShortIf
+: StatementWithoutTrailingSubstatement
+| LabeledStatementNoShortIf
+| IfThenElseStatementNoShortIf
+| WhileStatementNoShortIf
+| ForStatementNoShortIf
 ;
 ```
 
@@ -1727,18 +1696,18 @@ StatementNoShortIf
 
 ```text
 StatementWithoutTrailingSubstatement
-:	Block
-|	EmptyStatement
-|	ExpressionStatement
-|	AssertStatement
-|	SwitchStatement
-|	DoStatement
-|	BreakStatement
-|	ContinueStatement
-|	ReturnStatement
-|	SynchronizedStatement
-|	ThrowStatement
-|	TryStatement
+: Block
+| EmptyStatement
+| ExpressionStatement
+| AssertStatement
+| SwitchStatement
+| DoStatement
+| BreakStatement
+| ContinueStatement
+| ReturnStatement
+| SynchronizedStatement
+| ThrowStatement
+| TryStatement
 ;
 ```
 
@@ -1750,7 +1719,7 @@ StatementWithoutTrailingSubstatement
 
 ```text
 EmptyStatement
-:	';'
+: ';'
 ;
 ```
 
@@ -1762,7 +1731,7 @@ EmptyStatement
 
 ```text
 LabeledStatement
-:	Identifier ':' Statement
+: Identifier ':' Statement
 ;
 ```
 
@@ -1774,7 +1743,7 @@ LabeledStatement
 
 ```text
 LabeledStatementNoShortIf
-:	Identifier ':' StatementNoShortIf
+: Identifier ':' StatementNoShortIf
 ;
 ```
 
@@ -1786,7 +1755,7 @@ LabeledStatementNoShortIf
 
 ```text
 ExpressionStatement
-:	StatementExpression ';'
+: StatementExpression ';'
 ;
 ```
 
@@ -1798,13 +1767,13 @@ ExpressionStatement
 
 ```text
 StatementExpression
-:	Assignment
-|	PreIncrementExpression
-|	PreDecrementExpression
-|	PostIncrementExpression
-|	PostDecrementExpression
-|	MethodInvocation
-|	ClassInstanceCreationExpression
+: Assignment
+| PreIncrementExpression
+| PreDecrementExpression
+| PostIncrementExpression
+| PostDecrementExpression
+| MethodInvocation
+| ClassInstanceCreationExpression
 ;
 ```
 
@@ -1816,7 +1785,7 @@ StatementExpression
 
 ```text
 IfThenStatement
-:	'if' '(' Expression ')' Statement
+: 'if' '(' Expression ')' Statement
 ;
 ```
 
@@ -1828,7 +1797,7 @@ IfThenStatement
 
 ```text
 IfThenElseStatement
-:	'if' '(' Expression ')' StatementNoShortIf 'else' Statement
+: 'if' '(' Expression ')' StatementNoShortIf 'else' Statement
 ;
 ```
 
@@ -1840,7 +1809,7 @@ IfThenElseStatement
 
 ```text
 IfThenElseStatementNoShortIf
-:	'if' '(' Expression ')' StatementNoShortIf 'else' StatementNoShortIf
+: 'if' '(' Expression ')' StatementNoShortIf 'else' StatementNoShortIf
 ;
 ```
 
@@ -1852,8 +1821,8 @@ IfThenElseStatementNoShortIf
 
 ```text
 AssertStatement
-:	'assert' Expression ';'
-|	'assert' Expression ':' Expression ';'
+: 'assert' Expression ';'
+| 'assert' Expression ':' Expression ';'
 ;
 ```
 
@@ -1865,7 +1834,7 @@ AssertStatement
 
 ```text
 SwitchStatement
-:	'switch' '(' Expression ')' SwitchBlock
+: 'switch' '(' Expression ')' SwitchBlock
 ;
 ```
 
@@ -1877,7 +1846,7 @@ SwitchStatement
 
 ```text
 SwitchBlock
-:	'{' { SwitchBlockStatementGroup } { SwitchLabel } '}'
+: '{' { SwitchBlockStatementGroup } { SwitchLabel } '}'
 ;
 ```
 
@@ -1889,7 +1858,7 @@ SwitchBlock
 
 ```text
 SwitchBlockStatementGroup
-:	SwitchLabels BlockStatements
+: SwitchLabels BlockStatements
 ;
 ```
 
@@ -1901,7 +1870,7 @@ SwitchBlockStatementGroup
 
 ```text
 SwitchLabels
-:	SwitchLabel { SwitchLabel }
+: SwitchLabel { SwitchLabel }
 ;
 ```
 
@@ -1913,9 +1882,9 @@ SwitchLabels
 
 ```text
 SwitchLabel
-:	'case' ConstantExpression ':'
-|	'case' EnumConstantName ':'
-|	'default' ':'
+: 'case' ConstantExpression ':'
+| 'case' EnumConstantName ':'
+| 'default' ':'
 ;
 ```
 
@@ -1927,7 +1896,7 @@ SwitchLabel
 
 ```text
 EnumConstantName
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -1939,7 +1908,7 @@ EnumConstantName
 
 ```text
 WhileStatement
-:	'while' '(' Expression ')' Statement
+: 'while' '(' Expression ')' Statement
 ;
 ```
 
@@ -1951,7 +1920,7 @@ WhileStatement
 
 ```text
 WhileStatementNoShortIf
-:	'while' '(' Expression ')' StatementNoShortIf
+: 'while' '(' Expression ')' StatementNoShortIf
 ;
 ```
 
@@ -1963,7 +1932,7 @@ WhileStatementNoShortIf
 
 ```text
 DoStatement
-:	'do' Statement 'while' '(' Expression ')' ';'
+: 'do' Statement 'while' '(' Expression ')' ';'
 ;
 ```
 
@@ -1975,8 +1944,8 @@ DoStatement
 
 ```text
 ForStatement
-:	BasicForStatement
-|	EnhancedForStatement
+: BasicForStatement
+| EnhancedForStatement
 ;
 ```
 
@@ -1988,8 +1957,8 @@ ForStatement
 
 ```text
 ForStatementNoShortIf
-:	BasicForStatementNoShortIf
-|	EnhancedForStatementNoShortIf
+: BasicForStatementNoShortIf
+| EnhancedForStatementNoShortIf
 ;
 ```
 
@@ -2001,7 +1970,7 @@ ForStatementNoShortIf
 
 ```text
 BasicForStatement
-:	'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' Statement
+: 'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' Statement
 ;
 ```
 
@@ -2013,7 +1982,7 @@ BasicForStatement
 
 ```text
 BasicForStatementNoShortIf
-:	'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' StatementNoShortIf
+: 'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' StatementNoShortIf
 ;
 ```
 
@@ -2025,8 +1994,8 @@ BasicForStatementNoShortIf
 
 ```text
 ForInit
-:	StatementExpressionList
-|	LocalVariableDeclaration
+: StatementExpressionList
+| LocalVariableDeclaration
 ;
 ```
 
@@ -2038,7 +2007,7 @@ ForInit
 
 ```text
 ForUpdate
-:	StatementExpressionList
+: StatementExpressionList
 ;
 ```
 
@@ -2050,7 +2019,7 @@ ForUpdate
 
 ```text
 StatementExpressionList
-:	StatementExpression { ',' StatementExpression }
+: StatementExpression { ',' StatementExpression }
 ;
 ```
 
@@ -2062,7 +2031,7 @@ StatementExpressionList
 
 ```text
 EnhancedForStatement
-:	'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' Statement
+: 'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' Statement
 ;
 ```
 
@@ -2074,7 +2043,7 @@ EnhancedForStatement
 
 ```text
 EnhancedForStatementNoShortIf
-:	'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' StatementNoShortIf
+: 'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' StatementNoShortIf
 ;
 ```
 
@@ -2086,7 +2055,7 @@ EnhancedForStatementNoShortIf
 
 ```text
 BreakStatement
-:	'break' [ Identifier ] ';'
+: 'break' [ Identifier ] ';'
 ;
 ```
 
@@ -2098,7 +2067,7 @@ BreakStatement
 
 ```text
 ContinueStatement
-:	'continue' [ Identifier ] ';'
+: 'continue' [ Identifier ] ';'
 ;
 ```
 
@@ -2110,7 +2079,7 @@ ContinueStatement
 
 ```text
 ReturnStatement
-:	'return' [ Expression ] ';'
+: 'return' [ Expression ] ';'
 ;
 ```
 
@@ -2122,7 +2091,7 @@ ReturnStatement
 
 ```text
 ThrowStatement
-:	'throw' Expression ';'
+: 'throw' Expression ';'
 ;
 ```
 
@@ -2134,7 +2103,7 @@ ThrowStatement
 
 ```text
 SynchronizedStatement
-:	'synchronized' '(' Expression ')' Block
+: 'synchronized' '(' Expression ')' Block
 ;
 ```
 
@@ -2146,9 +2115,9 @@ SynchronizedStatement
 
 ```text
 TryStatement
-:	'try' Block Catches
-|	'try' Block [ Catches ] Finally
-|	TryWithResourcesStatement
+: 'try' Block Catches
+| 'try' Block [ Catches ] Finally
+| TryWithResourcesStatement
 ;
 ```
 
@@ -2160,7 +2129,7 @@ TryStatement
 
 ```text
 Catches
-:	CatchClause { CatchClause }
+: CatchClause { CatchClause }
 ;
 ```
 
@@ -2172,7 +2141,7 @@ Catches
 
 ```text
 CatchClause
-:	'catch' '(' CatchFormalParameter ')' Block
+: 'catch' '(' CatchFormalParameter ')' Block
 ;
 ```
 
@@ -2184,7 +2153,7 @@ CatchClause
 
 ```text
 CatchFormalParameter
-:	{ VariableModifier } CatchType VariableDeclaratorId
+: { VariableModifier } CatchType VariableDeclaratorId
 ;
 ```
 
@@ -2196,7 +2165,7 @@ CatchFormalParameter
 
 ```text
 CatchType
-:	UnannClassType { '|' ClassType }
+: UnannClassType { '|' ClassType }
 ;
 ```
 
@@ -2208,7 +2177,7 @@ CatchType
 
 ```text
 Finally
-:	'finally' Block
+: 'finally' Block
 ;
 ```
 
@@ -2220,7 +2189,7 @@ Finally
 
 ```text
 TryWithResourcesStatement
-:	'try' ResourceSpecification Block [ Catches ] [ Finally ]
+: 'try' ResourceSpecification Block [ Catches ] [ Finally ]
 ;
 ```
 
@@ -2232,7 +2201,7 @@ TryWithResourcesStatement
 
 ```text
 ResourceSpecification
-:	'(' ResourceList [ ';' ] ')'
+: '(' ResourceList [ ';' ] ')'
 ;
 ```
 
@@ -2244,7 +2213,7 @@ ResourceSpecification
 
 ```text
 ResourceList
-:	Resource { ';' Resource }
+: Resource { ';' Resource }
 ;
 ```
 
@@ -2256,7 +2225,7 @@ ResourceList
 
 ```text
 Resource
-:	{ VariableModifier } UnannType VariableDeclaratorId '=' Expression
+: { VariableModifier } UnannType VariableDeclaratorId '=' Expression
 ;
 ```
 
@@ -2268,8 +2237,8 @@ Resource
 
 ```text
 Primary
-:	PrimaryNoNewArray
-|	ArrayCreationExpression
+: PrimaryNoNewArray
+| ArrayCreationExpression
 ;
 ```
 
@@ -2281,17 +2250,17 @@ Primary
 
 ```text
 PrimaryNoNewArray
-:	Literal
-|	TypeName { '[' ']' } '.' 'class'
-|	'void' '.' 'class'
-|	'this'
-|	TypeName '.' 'this'
-|	'(' Expression ')'
-|	ClassInstanceCreationExpression
-|	FieldAccess
-|	ArrayAccess
-|	MethodInvocation
-|	MethodReference
+: Literal
+| TypeName { '[' ']' } '.' 'class'
+| 'void' '.' 'class'
+| 'this'
+| TypeName '.' 'this'
+| '(' Expression ')'
+| ClassInstanceCreationExpression
+| FieldAccess
+| ArrayAccess
+| MethodInvocation
+| MethodReference
 ;
 ```
 
@@ -2303,9 +2272,9 @@ PrimaryNoNewArray
 
 ```text
 ClassInstanceCreationExpression
-:	'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
-|	ExpressionName '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
-|	Primary '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+: 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+| ExpressionName '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+| Primary '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
 ;
 ```
 
@@ -2317,8 +2286,8 @@ ClassInstanceCreationExpression
 
 ```text
 TypeArgumentsOrDiamond
-:	TypeArguments
-|	'<' '>'
+: TypeArguments
+| '<' '>'
 ;
 ```
 
@@ -2330,9 +2299,9 @@ TypeArgumentsOrDiamond
 
 ```text
 FieldAccess
-:	Primary '.' Identifier
-|	'super' '.' Identifier
-|	TypeName '.' 'super' '.' Identifier
+: Primary '.' Identifier
+| 'super' '.' Identifier
+| TypeName '.' 'super' '.' Identifier
 ;
 ```
 
@@ -2344,8 +2313,8 @@ FieldAccess
 
 ```text
 ArrayAccess
-:	ExpressionName '[' Expression ']'
-|	PrimaryNoNewArray '[' Expression ']'
+: ExpressionName '[' Expression ']'
+| PrimaryNoNewArray '[' Expression ']'
 ;
 ```
 
@@ -2357,12 +2326,12 @@ ArrayAccess
 
 ```text
 MethodInvocation
-:	MethodName '(' [ ArgumentList ] ')'
-|	TypeName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-|	ExpressionName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-|	Primary '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-|	'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-|	TypeName '.' 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+: MethodName '(' [ ArgumentList ] ')'
+| TypeName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+| ExpressionName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+| Primary '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+| 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+| TypeName '.' 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
 ;
 ```
 
@@ -2374,7 +2343,7 @@ MethodInvocation
 
 ```text
 ArgumentList
-:	Expression { ',' Expression }
+: Expression { ',' Expression }
 ;
 ```
 
@@ -2386,13 +2355,13 @@ ArgumentList
 
 ```text
 MethodReference
-:	ExpressionName '::' [ TypeArguments ] Identifier
-|	ReferenceType '::' [ TypeArguments ] Identifier
-|	Primary '::' [ TypeArguments ] Identifier
-|	'super' '::' [ TypeArguments ] Identifier
-|	TypeName '.' 'super' '::' [ TypeArguments ] Identifier
-|	ClassType '::' [ TypeArguments ] 'new'
-|	ArrayType '::' 'new'
+: ExpressionName '::' [ TypeArguments ] Identifier
+| ReferenceType '::' [ TypeArguments ] Identifier
+| Primary '::' [ TypeArguments ] Identifier
+| 'super' '::' [ TypeArguments ] Identifier
+| TypeName '.' 'super' '::' [ TypeArguments ] Identifier
+| ClassType '::' [ TypeArguments ] 'new'
+| ArrayType '::' 'new'
 ;
 ```
 
@@ -2404,10 +2373,10 @@ MethodReference
 
 ```text
 ArrayCreationExpression
-:	'new' PrimitiveType DimExprs [ Dims ]
-|	'new' ClassOrInterfaceType DimExprs [ Dims ]
-|	'new' PrimitiveType Dims ArrayInitializer
-|	'new' ClassOrInterfaceType Dims ArrayInitializer
+: 'new' PrimitiveType DimExprs [ Dims ]
+| 'new' ClassOrInterfaceType DimExprs [ Dims ]
+| 'new' PrimitiveType Dims ArrayInitializer
+| 'new' ClassOrInterfaceType Dims ArrayInitializer
 ;
 ```
 
@@ -2419,7 +2388,7 @@ ArrayCreationExpression
 
 ```text
 DimExprs
-:	DimExpr { DimExpr }
+: DimExpr { DimExpr }
 ;
 ```
 
@@ -2431,7 +2400,7 @@ DimExprs
 
 ```text
 DimExpr
-:	{ Annotation } '[' Expression ']'
+: { Annotation } '[' Expression ']'
 ;
 ```
 
@@ -2443,7 +2412,7 @@ DimExpr
 
 ```text
 ConstantExpression
-:	Expression
+: Expression
 ;
 ```
 
@@ -2455,8 +2424,8 @@ ConstantExpression
 
 ```text
 Expression
-:	LambdaExpression
-|	AssignmentExpression
+: LambdaExpression
+| AssignmentExpression
 ;
 ```
 
@@ -2468,7 +2437,7 @@ Expression
 
 ```text
 LambdaExpression
-:	LambdaParameters '->' LambdaBody
+: LambdaParameters '->' LambdaBody
 ;
 ```
 
@@ -2480,9 +2449,9 @@ LambdaExpression
 
 ```text
 LambdaParameters
-:	Identifier
-|	'(' [ FormalParameterList ] ')'
-|	'(' InferredFormalParameterList ')'
+: Identifier
+| '(' [ FormalParameterList ] ')'
+| '(' InferredFormalParameterList ')'
 ;
 ```
 
@@ -2494,7 +2463,7 @@ LambdaParameters
 
 ```text
 InferredFormalParameterList
-:	Identifier { ',' Identifier }
+: Identifier { ',' Identifier }
 ;
 ```
 
@@ -2506,8 +2475,8 @@ InferredFormalParameterList
 
 ```text
 LambdaBody
-:	Expression
-|	Block
+: Expression
+| Block
 ;
 ```
 
@@ -2519,8 +2488,8 @@ LambdaBody
 
 ```text
 AssignmentExpression
-:	ConditionalExpression
-|	Assignment
+: ConditionalExpression
+| Assignment
 ;
 ```
 
@@ -2532,7 +2501,7 @@ AssignmentExpression
 
 ```text
 Assignment
-:	LeftHandSide AssignmentOperator Expression
+: LeftHandSide AssignmentOperator Expression
 ;
 ```
 
@@ -2544,9 +2513,9 @@ Assignment
 
 ```text
 LeftHandSide
-:	ExpressionName
-|	FieldAccess
-|	ArrayAccess
+: ExpressionName
+| FieldAccess
+| ArrayAccess
 ;
 ```
 
@@ -2558,18 +2527,18 @@ LeftHandSide
 
 ```text
 AssignmentOperator
-:	'='
-|	'*='
-|	'/='
-|	'%='
-|	'+='
-|	'-='
-|	'<<='
-|	'>>='
-|	'>>>='
-|	'&='
-|	'^='
-|	'|='
+: '='
+| '*='
+| '/='
+| '%='
+| '+='
+| '-='
+| '<<='
+| '>>='
+| '>>>='
+| '&='
+| '^='
+| '|='
 ;
 ```
 
@@ -2581,8 +2550,8 @@ AssignmentOperator
 
 ```text
 ConditionalExpression
-:	ConditionalOrExpression
-|	ConditionalOrExpression '?' Expression ':' ConditionalExpression
+: ConditionalOrExpression
+| ConditionalOrExpression '?' Expression ':' ConditionalExpression
 ;
 ```
 
@@ -2594,8 +2563,8 @@ ConditionalExpression
 
 ```text
 ConditionalOrExpression
-:	ConditionalAndExpression
-|	ConditionalOrExpression '||' ConditionalAndExpression
+: ConditionalAndExpression
+| ConditionalOrExpression '||' ConditionalAndExpression
 ;
 ```
 
@@ -2607,8 +2576,8 @@ ConditionalOrExpression
 
 ```text
 ConditionalAndExpression
-:	InclusiveOrExpression
-|	ConditionalAndExpression '&&' InclusiveOrExpression
+: InclusiveOrExpression
+| ConditionalAndExpression '&&' InclusiveOrExpression
 ;
 ```
 
@@ -2620,8 +2589,8 @@ ConditionalAndExpression
 
 ```text
 InclusiveOrExpression
-:	ExclusiveOrExpression
-|	InclusiveOrExpression '|' ExclusiveOrExpression
+: ExclusiveOrExpression
+| InclusiveOrExpression '|' ExclusiveOrExpression
 ;
 ```
 
@@ -2633,8 +2602,8 @@ InclusiveOrExpression
 
 ```text
 ExclusiveOrExpression
-:	AndExpression
-|	ExclusiveOrExpression '^' AndExpression
+: AndExpression
+| ExclusiveOrExpression '^' AndExpression
 ;
 ```
 
@@ -2646,8 +2615,8 @@ ExclusiveOrExpression
 
 ```text
 AndExpression
-:	EqualityExpression
-|	AndExpression '&' EqualityExpression
+: EqualityExpression
+| AndExpression '&' EqualityExpression
 ;
 ```
 
@@ -2659,9 +2628,9 @@ AndExpression
 
 ```text
 EqualityExpression
-:	RelationalExpression
-|	EqualityExpression '==' RelationalExpression
-|	EqualityExpression '!=' RelationalExpression
+: RelationalExpression
+| EqualityExpression '==' RelationalExpression
+| EqualityExpression '!=' RelationalExpression
 ;
 ```
 
@@ -2673,12 +2642,12 @@ EqualityExpression
 
 ```text
 RelationalExpression
-:	ShiftExpression
-|	RelationalExpression '<' ShiftExpression
-|	RelationalExpression '>' ShiftExpression
-|	RelationalExpression '<=' ShiftExpression
-|	RelationalExpression '>=' ShiftExpression
-|	RelationalExpression 'instanceof' ReferenceType
+: ShiftExpression
+| RelationalExpression '<' ShiftExpression
+| RelationalExpression '>' ShiftExpression
+| RelationalExpression '<=' ShiftExpression
+| RelationalExpression '>=' ShiftExpression
+| RelationalExpression 'instanceof' ReferenceType
 ;
 ```
 
@@ -2690,10 +2659,10 @@ RelationalExpression
 
 ```text
 ShiftExpression
-:	AdditiveExpression
-|	ShiftExpression '<<' AdditiveExpression
-|	ShiftExpression '>>' AdditiveExpression
-|	ShiftExpression '>>>' AdditiveExpression
+: AdditiveExpression
+| ShiftExpression '<<' AdditiveExpression
+| ShiftExpression '>>' AdditiveExpression
+| ShiftExpression '>>>' AdditiveExpression
 ;
 ```
 
@@ -2705,9 +2674,9 @@ ShiftExpression
 
 ```text
 AdditiveExpression
-:	MultiplicativeExpression
-|	AdditiveExpression '+' MultiplicativeExpression
-|	AdditiveExpression '-' MultiplicativeExpression
+: MultiplicativeExpression
+| AdditiveExpression '+' MultiplicativeExpression
+| AdditiveExpression '-' MultiplicativeExpression
 ;
 ```
 
@@ -2719,10 +2688,10 @@ AdditiveExpression
 
 ```text
 MultiplicativeExpression
-:	UnaryExpression
-|	MultiplicativeExpression '*' UnaryExpression
-|	MultiplicativeExpression '/' UnaryExpression
-|	MultiplicativeExpression '%' UnaryExpression
+: UnaryExpression
+| MultiplicativeExpression '*' UnaryExpression
+| MultiplicativeExpression '/' UnaryExpression
+| MultiplicativeExpression '%' UnaryExpression
 ;
 ```
 
@@ -2734,11 +2703,11 @@ MultiplicativeExpression
 
 ```text
 UnaryExpression
-:	PreIncrementExpression
-|	PreDecrementExpression
-|	'+' UnaryExpression
-|	'-' UnaryExpression
-|	UnaryExpressionNotPlusMinus
+: PreIncrementExpression
+| PreDecrementExpression
+| '+' UnaryExpression
+| '-' UnaryExpression
+| UnaryExpressionNotPlusMinus
 ;
 ```
 
@@ -2750,7 +2719,7 @@ UnaryExpression
 
 ```text
 PreIncrementExpression
-:	'++' UnaryExpression
+: '++' UnaryExpression
 ;
 ```
 
@@ -2762,7 +2731,7 @@ PreIncrementExpression
 
 ```text
 PreDecrementExpression
-:	'--' UnaryExpression
+: '--' UnaryExpression
 ;
 ```
 
@@ -2774,10 +2743,10 @@ PreDecrementExpression
 
 ```text
 UnaryExpressionNotPlusMinus
-:	PostfixExpression
-|	'~' UnaryExpression
-|	'!' UnaryExpression
-|	CastExpression
+: PostfixExpression
+| '~' UnaryExpression
+| '!' UnaryExpression
+| CastExpression
 ;
 ```
 
@@ -2789,10 +2758,10 @@ UnaryExpressionNotPlusMinus
 
 ```text
 PostfixExpression
-:	Primary
-|	ExpressionName
-|	PostIncrementExpression
-|	PostDecrementExpression
+: Primary
+| ExpressionName
+| PostIncrementExpression
+| PostDecrementExpression
 ;
 ```
 
@@ -2804,7 +2773,7 @@ PostfixExpression
 
 ```text
 PostIncrementExpression
-:	PostfixExpression '++'
+: PostfixExpression '++'
 ;
 ```
 
@@ -2816,7 +2785,7 @@ PostIncrementExpression
 
 ```text
 PostDecrementExpression
-:	PostfixExpression '--'
+: PostfixExpression '--'
 ;
 ```
 
@@ -2828,9 +2797,9 @@ PostDecrementExpression
 
 ```text
 CastExpression
-:	'(' PrimitiveType ')' UnaryExpression
-|	'(' ReferenceType { AdditionalBound } ')' UnaryExpressionNotPlusMinus
-|	'(' ReferenceType { AdditionalBound } ')' LambdaExpression
+: '(' PrimitiveType ')' UnaryExpression
+| '(' ReferenceType { AdditionalBound } ')' UnaryExpressionNotPlusMinus
+| '(' ReferenceType { AdditionalBound } ')' LambdaExpression
 ;
 ```
 
@@ -2842,8 +2811,8 @@ CastExpression
 
 ```text
 PackageName
-:	Identifier
-|	PackageName '.' Identifier
+: Identifier
+| PackageName '.' Identifier
 ;
 ```
 
@@ -2855,8 +2824,8 @@ PackageName
 
 ```text
 TypeName
-:	Identifier
-|	PackageOrTypeName '.' Identifier
+: Identifier
+| PackageOrTypeName '.' Identifier
 ;
 ```
 
@@ -2868,8 +2837,8 @@ TypeName
 
 ```text
 PackageOrTypeName
-:	Identifier
-|	PackageOrTypeName '.' Identifier
+: Identifier
+| PackageOrTypeName '.' Identifier
 ;
 ```
 
@@ -2881,8 +2850,8 @@ PackageOrTypeName
 
 ```text
 ExpressionName
-:	Identifier
-|	AmbiguousName '.' Identifier
+: Identifier
+| AmbiguousName '.' Identifier
 ;
 ```
 
@@ -2894,7 +2863,7 @@ ExpressionName
 
 ```text
 MethodName
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -2906,8 +2875,8 @@ MethodName
 
 ```text
 AmbiguousName
-:	Identifier
-|	AmbiguousName '.' Identifier
+: Identifier
+| AmbiguousName '.' Identifier
 ;
 ```
 
@@ -2919,7 +2888,7 @@ AmbiguousName
 
 ```text
 SimpleTypeName
-:	Identifier
+: Identifier
 ;
 ```
 
@@ -2931,7 +2900,7 @@ SimpleTypeName
 
 ```text
 TypeParameterModifier
-:	Annotation
+: Annotation
 ;
 ```
 
@@ -2943,8 +2912,8 @@ TypeParameterModifier
 
 ```text
 Type
-:	PrimitiveType
-|	ReferenceType
+: PrimitiveType
+| ReferenceType
 ;
 ```
 
@@ -2956,8 +2925,8 @@ Type
 
 ```text
 PrimitiveType
-:	{ Annotation } NumericType
-|	{ Annotation } 'boolean'
+: { Annotation } NumericType
+| { Annotation } 'boolean'
 ;
 ```
 
@@ -2969,8 +2938,8 @@ PrimitiveType
 
 ```text
 NumericType
-:	IntegralType
-|	FloatingPointType
+: IntegralType
+| FloatingPointType
 ;
 ```
 
@@ -2982,11 +2951,11 @@ NumericType
 
 ```text
 IntegralType
-:	'byte'
-|	'short'
-|	'int'
-|	'long'
-|	'char'
+: 'byte'
+| 'short'
+| 'int'
+| 'long'
+| 'char'
 ;
 ```
 
@@ -2998,8 +2967,8 @@ IntegralType
 
 ```text
 FloatingPointType
-:	'float'
-|	'double'
+: 'float'
+| 'double'
 ;
 ```
 
@@ -3011,9 +2980,9 @@ FloatingPointType
 
 ```text
 ReferenceType
-:	ClassOrInterfaceType
-|	TypeVariable
-|	ArrayType
+: ClassOrInterfaceType
+| TypeVariable
+| ArrayType
 ;
 ```
 
@@ -3025,8 +2994,8 @@ ReferenceType
 
 ```text
 ClassOrInterfaceType
-:	ClassType
-|	InterfaceType
+: ClassType
+| InterfaceType
 ;
 ```
 
@@ -3038,8 +3007,8 @@ ClassOrInterfaceType
 
 ```text
 ClassType
-:	{ Annotation } Identifier [ TypeArguments ]
-|	ClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
+: { Annotation } Identifier [ TypeArguments ]
+| ClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
 ;
 ```
 
@@ -3051,7 +3020,7 @@ ClassType
 
 ```text
 InterfaceType
-:	ClassType
+: ClassType
 ;
 ```
 
@@ -3063,7 +3032,7 @@ InterfaceType
 
 ```text
 TypeVariable
-:	{ Annotation } Identifier
+: { Annotation } Identifier
 ;
 ```
 
@@ -3075,9 +3044,9 @@ TypeVariable
 
 ```text
 ArrayType
-:	PrimitiveType Dims
-|	ClassOrInterfaceType Dims
-|	TypeVariable Dims
+: PrimitiveType Dims
+| ClassOrInterfaceType Dims
+| TypeVariable Dims
 ;
 ```
 
@@ -3089,7 +3058,7 @@ ArrayType
 
 ```text
 Dims
-:	{ Annotation } '[' ']' { { Annotation } '[' ']' }
+: { Annotation } '[' ']' { { Annotation } '[' ']' }
 ;
 ```
 
@@ -3101,7 +3070,7 @@ Dims
 
 ```text
 TypeParameter
-:	{ TypeParameterModifier } Identifier [ TypeBound ]
+: { TypeParameterModifier } Identifier [ TypeBound ]
 ;
 ```
 
@@ -3113,8 +3082,8 @@ TypeParameter
 
 ```text
 TypeBound
-:	'extends' TypeVariable
-|	'extends' ClassOrInterfaceType { AdditionalBound }
+: 'extends' TypeVariable
+| 'extends' ClassOrInterfaceType { AdditionalBound }
 ;
 ```
 
@@ -3126,7 +3095,7 @@ TypeBound
 
 ```text
 AdditionalBound
-:	'&' InterfaceType
+: '&' InterfaceType
 ;
 ```
 
@@ -3138,7 +3107,7 @@ AdditionalBound
 
 ```text
 TypeArguments
-:	'<' TypeArgumentList '>'
+: '<' TypeArgumentList '>'
 ;
 ```
 
@@ -3150,7 +3119,7 @@ TypeArguments
 
 ```text
 TypeArgumentList
-:	TypeArgument { ',' TypeArgument }
+: TypeArgument { ',' TypeArgument }
 ;
 ```
 
@@ -3162,8 +3131,8 @@ TypeArgumentList
 
 ```text
 TypeArgument
-:	ReferenceType
-|	Wildcard
+: ReferenceType
+| Wildcard
 ;
 ```
 
@@ -3175,7 +3144,7 @@ TypeArgument
 
 ```text
 Wildcard
-:	{ Annotation } '?' [ WildcardBounds ]
+: { Annotation } '?' [ WildcardBounds ]
 ;
 ```
 
@@ -3187,8 +3156,8 @@ Wildcard
 
 ```text
 WildcardBounds
-:	'extends' ReferenceType
-|	'super' ReferenceType
+: 'extends' ReferenceType
+| 'super' ReferenceType
 ;
 ```
 

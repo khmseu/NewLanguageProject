@@ -2880,3 +2880,29 @@ SEM-003 remains explicitly tentative.
 **Verification:** Compared every copied RHS, name, and source line to the
 corresponding source definition; confirmed the inventory count and source order.
 Documentation-only change; no compiler tests or build were needed.
+
+### KP-133 - Selected productions removed from production overview
+
+- Event/documentation date: 2026-12-03 (+01:00).
+- Source: current conversation; inspected [production overview](../docs/newlang-production-overview.md)
+  and [proposal grammar](../Proposals/newlang.ye).
+- Status: documentation inventory update only; no language decision, proposal
+  grammar, or compiler behavior changed.
+
+**Nutzerangabe:** Remove the `CompilationUnit`, `PackageImportsFile`,
+`PackageExportsFile`, and `ModuleDeclarationFile` definitions from the overview.
+In clarification, the user asked to preserve `PackageInterfaceFile` and remove
+only the exact named definitions.
+
+**Belegt:** The overview had entries for `CompilationUnit`, `PackageExportsFile`,
+and `ModuleDeclarationFile`, but no `PackageImportsFile` production definition.
+`PackageImportsFile` appeared only in the `CompilationUnit` RHS in the proposal;
+the separately named `PackageInterfaceFile` production describes the imports
+file and was retained at the user's direction. Removed the three matching
+inventory entries and their crosswalk labels, and clarified that retained
+source-order numbers have gaps for omitted entries. The proposal file remains
+unchanged.
+
+**Verification:** Confirmed the three removed production names have no inventory
+headings, the `PackageInterfaceFile` entry remains, and `git diff --check` passes.
+No compiler tests or build were needed.
