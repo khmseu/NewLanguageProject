@@ -2906,3 +2906,53 @@ unchanged.
 **Verification:** Confirmed the three removed production names have no inventory
 headings, the `PackageInterfaceFile` entry remains, and `git diff --check` passes.
 No compiler tests or build were needed.
+
+### KP-134 - Unreferenced productions marked in overview
+
+- Event/documentation date: 2026-12-03 (+01:00).
+- Source: current conversation; inspected [production overview](../docs/newlang-production-overview.md)
+  and complete [proposal grammar](../Proposals/newlang.ye).
+- Status: earlier source-wide scan; its scope is superseded by KP-135's
+  inventory-only clarification. No language decision, grammar, or compiler
+  behavior changed.
+
+**Nutzerangabe:** Mark all productions in the overview that are not referenced
+by any other production.
+
+**Belegt:** Scanned all 231 source production definitions (226 distinct names),
+ignoring comments and quoted terminals. A production name counts as referenced
+when it appears in the RHS of a differently named production; self-reference
+alone does not count. The only unreferenced names are `CompilationUnit` and
+`PackageInterfaceFile`. The former is omitted from the overview per KP-133; the
+latter is marked `U` in the inventory, and the criterion and source-wide result
+are explained in the status key.
+
+**Verification:** Confirmed the scan definition count matches the previously
+recorded 231 occurrences / 226 distinct names (KP-127), and checked the
+documentation diff for whitespace errors. No compiler tests or build were
+needed.
+
+### KP-135 - Unreferenced marking scoped to retained inventory
+
+- Event/documentation date: 2026-12-03 (+01:00).
+- Source: current conversation; inspected [production overview](../docs/newlang-production-overview.md)
+  and [proposal grammar](../Proposals/newlang.ye).
+- Status: clarification and correction of KP-134's scan scope; documentation
+  annotation only, with no grammar or compiler change.
+
+**Nutzerangabe:** Count a reference only when both the referring and referenced
+productions remain in the overview after the recent removals.
+
+**Belegt:** Recomputed references within the 228 retained production-definition
+occurrences (223 distinct names). Only RHS references from another differently
+named production also present in the overview count; comments, quoted
+terminals, self-references, and removed definitions do not count. The retained
+unreferenced productions are `PackageInterfaceFile`, `ModuleName`, and
+`ContextDeclaration`; all three are marked `U`. `ModuleName` and
+`ContextDeclaration` become unreferenced when references from the removed
+`PackageExportsFile` and `ModuleDeclarationFile` are excluded.
+
+**Verification:** Confirmed the retained inventory counts (228 occurrences /
+223 distinct names) and that each and only each unreferenced retained name has
+the `U` marker. `git diff --check` passes; no compiler tests or build were
+needed.

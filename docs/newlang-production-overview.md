@@ -169,6 +169,10 @@ try-with-resources. See its deferred-production list for the full boundaries.
   occurrence of a name defined more than once in the source. The definitions
   overlap or conflict, so a canonical rule must be chosen before either can be
   treated as a single production.
+- **U — unreferenced:** The production name does not appear on the right-hand
+  side of any differently named production also listed in this inventory;
+  quoted terminals, comments, and self-references do not count. The productions
+  marked **U** have no incoming reference from another production retained here.
 
 ## Production inventory
 
@@ -198,7 +202,7 @@ SubPackageName
 ;
 ```
 
-### 4. `PackageInterfaceFile` — O
+### 4. `PackageInterfaceFile` — O / U
 
 [Original production in `newlang.ye` (line 20)](../Proposals/newlang.ye#L20).
 
@@ -222,7 +226,7 @@ RemotePackageDef
 ;
 ```
 
-### 7. `ModuleName` — O
+### 7. `ModuleName` — O / U
 
 [Original production in `newlang.ye` (line 34)](../Proposals/newlang.ye#L34).
 
@@ -234,7 +238,7 @@ ModuleName
 ;
 ```
 
-### 9. `ContextDeclaration` — O
+### 9. `ContextDeclaration` — O / U
 
 [Original production in `newlang.ye` (line 45)](../Proposals/newlang.ye#L45).
 
