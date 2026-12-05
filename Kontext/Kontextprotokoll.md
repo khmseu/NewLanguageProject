@@ -3028,3 +3028,70 @@ The diagram uses Mermaid class syntax solely as a graph, not to imply classes.
 the rendered SVG contained 231 nodes and 520 edges. Checked the inventory and
 dependency mappings, plus documentation whitespace. This verifies the graph
 against the current overview, not the correctness or adoption of the grammar.
+
+### KP-139 - Audit production D and U statuses
+
+- Event/documentation date: 2026-12-05 (+01:00).
+- Source: current conversation; checked [production overview](../docs/newlang-production-overview.md)
+  against its retained RHSs and [proposal grammar](../Proposals/newlang.ye).
+- Status: verification only; the overview and language behavior are unchanged.
+
+**Nutzerangabe:** Verify or adjust the D and U status keys in the production
+overview.
+
+**Belegt:** Checked each of 226 retained entries (223 distinct names). The
+source-level duplicate criterion identifies `EnumDeclaration`, `PackageName`,
+`Type`, `VariableDeclarator`, and `VariableDeclaratorList`, and every retained
+entry for those names has D. The retained-inventory reference criterion
+identifies `ContextDeclaration`, `ModuleName`, and `PackageInterfaceFile`, and
+exactly their entries have U. The scan excluded quoted terminals, comments,
+and self-references, consistent with the key. D still describes duplication in
+the source even when an occurrence was omitted or identical occurrences merged
+(KP-136–137); U counts only other productions retained in the overview (KP-135).
+
+**Verification:** Automated per-entry comparisons found no missing or
+unexpected D or U markers. No overview adjustment, compiler tests, or build
+was needed.
+
+### KP-140 - Clarification of D scope
+
+- Event/documentation date: 2026-12-05 (+01:00).
+- Source: current conversation and retained headings in the
+  [production overview](../docs/newlang-production-overview.md).
+- Status: factual clarification of KP-139; no decision to change D's scope.
+
+**Nutzerangabe:** Asked whether every production labeled D is still duplicated.
+
+**Belegt:** D currently describes duplication in the source proposal, not
+necessarily duplication among retained overview entries. `PackageName` (entry
+204) and `VariableDeclaratorList` (entry 16) each occur only once in the
+overview after the omission and merger recorded in KP-136 and KP-137.
+`VariableDeclarator`, `Type`, and `EnumDeclaration` each still have two retained
+entries. KP-139 verified the documented source-level D criterion, not that
+every D-marked name has multiple retained entries.
+
+**Verification:** Counted all retained D-marked headings. The overview was not
+changed; whether D should instead mean duplication within the overview has not
+been decided.
+
+### KP-141 - Scope D to retained overview entries
+
+- Event/documentation date: 2026-12-05 (+01:00).
+- Source: current conversation and retained entries in the
+  [production overview](../docs/newlang-production-overview.md).
+- Status: user clarification corrects KP-139's source-level audit and resolves
+  the scope question recorded in KP-140; documentation annotation only.
+
+**Nutzerangabe:** The D check was supposed to be against the production
+overview, rather than the source proposal.
+
+**Belegt:** Changed the D key to describe names with multiple definitions in the
+inventory and removed D from the single retained `VariableDeclaratorList` and
+`PackageName` entries. The two retained entries for each of
+`VariableDeclarator`, `Type`, and `EnumDeclaration` remain marked D. U keeps
+its existing retained-inventory reference criterion; the proposal grammar and
+compiler behavior are unchanged.
+
+**Verification:** Checked D and U for every retained entry against the overview
+headings and RHS references; `git diff --check` passes. No compiler tests or
+build were needed.

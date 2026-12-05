@@ -168,10 +168,9 @@ try-with-resources. See its deferred-production list for the full boundaries.
 - **J — not adopted:** This is from the Java-like grammar material in the file.
   DEC-019 adopts the object model, not every Java-like construct; the grammar's
   presence does not make these forms NewLang requirements.
-- **D — duplicate definition:** The source defines the name more than once.
-  Identical RHS occurrences are merged into their first listed entry.
-  Differing RHS definitions remain separately listed where included, since a
-  canonical rule has not been selected.
+- **D — duplicate definition:** The name has more than one definition in this
+  inventory. Identical RHS occurrences are merged into their first listed entry;
+  differing RHS definitions remain separate.
 - **U — unreferenced:** The production name does not appear on the right-hand
   side of any differently named production also listed in this inventory;
   quoted terminals, comments, and self-references do not count. The productions
@@ -326,7 +325,7 @@ FieldOrConstantDeclaration
 ;
 ```
 
-### 16. `VariableDeclaratorList` — O / D
+### 16. `VariableDeclaratorList` — O
 
 [Original production in `newlang.ye` (line 88)](../Proposals/newlang.ye#L88).
 
@@ -2788,7 +2787,7 @@ CastExpression
 ;
 ```
 
-### 204. `PackageName` — J / D
+### 204. `PackageName` — J
 
 [Original production in `newlang.ye` (line 1065)](../Proposals/newlang.ye#L1065).
 
