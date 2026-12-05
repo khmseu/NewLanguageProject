@@ -1,5 +1,8 @@
 # `newlang.ye` production overview
 
+See the [production dependency graph](./newlang-production-dependencies.md)
+for references between the retained entries and undefined names.
+
 This is an inventory of the 231 production occurrences in
 [`Proposals/newlang.ye`](../Proposals/newlang.ye), not an endorsement of that
 file as the current language grammar. Each entry gives its status,

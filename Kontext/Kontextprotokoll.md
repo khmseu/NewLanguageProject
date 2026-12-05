@@ -3001,3 +3001,30 @@ unchanged.
 the latter is no longer a separate inventory heading, and the inventory count
 is 226 occurrences / 223 distinct names. `git diff --check` passes; no compiler
 tests or build were needed.
+
+### KP-138 - Mermaid production dependency graph
+
+- Event/documentation date: 2026-12-04 (+01:00).
+- Source: current conversation and retained entries in the
+  [production overview](../docs/newlang-production-overview.md).
+- Status: documentation visualization only; no proposal grammar, language
+  decision, or compiler behavior changed.
+
+**Nutzerangabe:** Create a Mermaid graph of remaining productions, with edges
+to the productions each uses and marked artificial nodes for missing
+productions, without showing the production definitions themselves.
+
+**Belegt:** Added the [production dependency graph](../docs/newlang-production-dependencies.md)
+and linked it from the overview. It contains each of the 226 retained definition
+entries, five artificial undefined-name nodes, and 520 directed dependencies.
+Quoted terminals and punctuation are excluded; recursive references remain.
+An ambiguous reference to a duplicated name connects to each retained
+definition rather than choosing one. `Derivation`, `Lambda`, and
+`MixInDeclaration` lack definitions; `Identifier` and `Literal` are separately
+labeled as undefined lexical categories, not asserted to be grammar rules.
+The diagram uses Mermaid class syntax solely as a graph, not to imply classes.
+
+**Verification:** Mermaid parsed and rendered the full diagram in a browser;
+the rendered SVG contained 231 nodes and 520 edges. Checked the inventory and
+dependency mappings, plus documentation whitespace. This verifies the graph
+against the current overview, not the correctness or adoption of the grammar.
