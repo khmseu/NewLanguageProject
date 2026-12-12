@@ -9,7 +9,8 @@ included. Repeated mentions produce one edge per source and target.
 Each node is an inventory entry, with its original entry number. If a
 referenced name has multiple retained definitions, the arrow goes to each
 one: the draft does not choose between them. The identical entry 46 is
-represented by entry 16, and other omitted entries do not appear.
+represented by entry 16; for `VariableDeclarator`, entry 47 is retained and
+entry 17 omitted. Other omitted entries do not appear.
 
 Nodes labeled **missing production** are referenced but have no retained
 definition. `Identifier` and `Literal` are labeled **undefined lexical
@@ -243,7 +244,6 @@ classDiagram
     class p196["UnaryExpression (#196)"]
     class p199["UnaryExpressionNotPlusMinus (#199)"]
     class p21["ValueTypeDeclaration (#21)"]
-    class p17["VariableDeclarator (#17)"]
     class p47["VariableDeclarator (#47)"]
     class p48["VariableDeclaratorId (#48)"]
     class p16["VariableDeclaratorList (#16)"]
@@ -281,10 +281,7 @@ classDiagram
     p15 --> p19
     p15 --> p212
     p15 --> p16
-    p16 --> p17
     p16 --> p47
-    p17 --> missing_Identifier
-    p17 --> p176
     p18 --> p36
     p18 --> p19
     p18 --> p212

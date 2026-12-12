@@ -3095,3 +3095,24 @@ compiler behavior are unchanged.
 **Verification:** Checked D and U for every retained entry against the overview
 headings and RHS references; `git diff --check` passes. No compiler tests or
 build were needed.
+
+### KP-142 - Retain VariableDeclarator entry 47
+
+- Event/documentation date: 2026-12-12 (+01:00).
+- Source: current conversation; inspected entries 17 and 47 in the
+  [production overview](../docs/newlang-production-overview.md) and their
+  dependencies in the [graph](../docs/newlang-production-dependencies.md).
+- Status: inventory selection only; proposal source and compiler behavior are
+  unchanged.
+
+**Nutzerangabe:** Keep `VariableDeclarator` entry 47 and drop entry 17.
+
+**Belegt:** Removed entry 17 (source line 92), retained entry 47 (source line
+248), and removed D from entry 47 because no other `VariableDeclarator`
+definition remains in the overview. The overview preface and closing note now
+record this selection. Updated the dependency graph to remove node 17 and its
+three edges, leaving entry 16 pointing to entry 47.
+
+**Verification:** Confirmed the selected RHS is from source line 248 and the
+removed definition was source line 92. Recomputed the graph at 225 retained
+entries and 517 edges; no compiler tests or build were needed.

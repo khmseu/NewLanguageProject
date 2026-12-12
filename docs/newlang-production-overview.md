@@ -178,7 +178,7 @@ try-with-resources. See its deferred-production list for the full boundaries.
 
 ## Production inventory
 
-The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries, the `PackageName` at entry 2, and the identical `VariableDeclaratorList` at entry 46 merged into entry 16. The original source-order numbers are retained, so gaps mark these omissions and the merged duplicate; the Java-like `PackageName` at entry 204 remains. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
+The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries, the `PackageName` at entry 2, the `VariableDeclarator` at entry 17, and the identical `VariableDeclaratorList` at entry 46 merged into entry 16. The original source-order numbers are retained, so gaps mark these omissions and the merged duplicate; the Java-like `PackageName` at entry 204 and `VariableDeclarator` at entry 47 remain. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
 
 ### 3. `SubPackageName` — O
 
@@ -336,18 +336,6 @@ The identical definition at [entry 46 (line 244)](../Proposals/newlang.ye#L244) 
 ```text
 VariableDeclaratorList
 : VariableDeclarator { ',' VariableDeclarator }
-;
-```
-
-### 17. `VariableDeclarator` — O / D
-
-[Original production in `newlang.ye` (line 92)](../Proposals/newlang.ye#L92).
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
-
-```text
-VariableDeclarator
-: Identifier [ '=' Expression ]
 ;
 ```
 
@@ -724,7 +712,7 @@ FieldModifier
 ;
 ```
 
-### 47. `VariableDeclarator` — O / D
+### 47. `VariableDeclarator` — O
 
 [Original production in `newlang.ye` (line 248)](../Proposals/newlang.ye#L248).
 
@@ -3145,4 +3133,4 @@ WildcardBounds
 ;
 ```
 
-`newlang` at line 99 is a file marker, not a production. The source also has two `PackageName`, `Type`, `VariableDeclaratorList`, `VariableDeclarator`, and `EnumDeclaration` definitions; each occurrence is shown separately above. In addition to those duplicates, the Java-like sections introduce syntax and names that are not established by the NewLang proposal or current decisions. These gaps must be resolved before treating `newlang.ye` as a normative complete grammar.
+`newlang` at line 99 is a file marker, not a production. The source has two definitions each for `PackageName`, `Type`, `VariableDeclaratorList`, `VariableDeclarator`, and `EnumDeclaration`. The overview retains only `PackageName` entry 204 and `VariableDeclarator` entry 47; the identical `VariableDeclaratorList` at entry 46 is merged into entry 16. Both differing definitions of `Type` and `EnumDeclaration` remain listed. In addition to those duplicates, the Java-like sections introduce syntax and names that are not established by the NewLang proposal or current decisions. These gaps must be resolved before treating `newlang.ye` as a normative complete grammar.
