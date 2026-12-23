@@ -152,6 +152,8 @@ This log records the material context and evidence behind the current file class
 | SRC-136 | User request and DEC-022/066 in [Language Design](../docs/design-research/Language-Design.md), with semantic qualifications from DEC-049/050/052/056/064/065/073/074 | 2026-11-08 01:19 (+01:00) | Request to publish a per-operator binding-level/associativity/notes table; exact approved precedence and associativity rows | At publication, DEC-022/066 were normative; DEC-093 later supersedes DEC-022's original APPLY placement. Unresolved operator semantics are not decided by the table. |
 | SRC-137 | User request, precedence implementation/tests, and updated [Language Design](../docs/design-research/Language-Design.md) / [Operator binding](../docs/operator-binding.md) | 2026-11-08 (time not recorded) | Request to move `APPLY` between `!` and `->`, with related documentation, code, and tests updated | “Between” was interpreted in the established tightest-to-loosest direction; no other operator semantics or commit was requested. |
 | SRC-138 | User request and [OtherStuff.md](../Proposals/OtherStuff.md), compared with approved [Language Design](../docs/design-research/Language-Design.md), the idea bank, and KP-017/019/020/118/119 | 2026-11-08 13:00 (+01:00) | Complete local proposal; parser contracts and proposed/approved semantics; tentative incorporation and explicit compatibility cases | Not an exhaustive review of every experiment file. Selected source-form probes do not verify semantics or constitute a full regression suite. |
+| SRC-139 | User request in this conversation | 2026-12-23 (+01:00) | Suggestion that future package formats probably follow ECMA-376; request to add a copy under `Proposals` and commit | A full-text copy was not added. Whether a citation-only proposal is acceptable remains open; no package-format rule was approved. |
+| SRC-140 | [ECMA-376 publication page](https://ecma-international.org/publications-and-standards/standards/ecma-376/), official Part 2 download archive, and [Ecma text copyright policy](https://ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/) | Checked 2026-12-23 (+01:00) | Part 2, 5th edition (December 2021), its official archive contents, and Ecma's terms for republishing standards with the default copyright notice | Policy permits republication unchanged and up to date; it prefers using the official source. This does not establish approval to adopt the standard's requirements in this project. |
 
 ## Entries
 
@@ -3201,3 +3203,43 @@ seven cross-file edges. In a local browser with Mermaid 11.12.3, all four
 sections rendered and contained all their declared nodes; the source sections
 contained 128, 141, 151 and 101 arrows respectively. The user's exact preview
 environment was not tested.
+
+### KP-146 - Record ECMA-376 package-format suggestion
+
+- Event/documentation date: 2026-12-23 (+01:00).
+- Source: SRC-139, the user's current request.
+- Status: proposal only; no package-format decision, proposal document, or
+  commit.
+
+**Nutzerangabe:** When developing package formats, the project should probably
+follow ECMA-376; the user asked to add a copy to `Proposals` and commit.
+
+**Belegt:** No standard text was copied. The current record leaves open whether
+a citation-only proposal would satisfy the request (Q-018). No repository
+artifact or commit was created for the requested copy.
+
+### KP-147 - Add package-specific ECMA-376 reference
+
+- Event/documentation date: 2026-12-23 (+01:00).
+- Sources: SRC-140 and the user's copyright question in this conversation.
+- Status: official reference copy added; package-format design adoption remains
+  open (Q-018).
+
+**Nutzerangabe:** Asked what copyright applies to ECMA-376 after the earlier
+response declined to add a copy.
+
+**Belegt:** Ecma International's current text copyright policy identifies a
+default copyright notice and states that Ecma deliverables published under
+that notice may be republished if unchanged and up to date. The policy also
+prefers linking users to Ecma's official download. The official ECMA-376 page
+lists Part 2, *Open Packaging Conventions*, 5th edition, December 2021, as the
+latest package-specific part; its official ZIP archive contains the unchanged
+PDF and schemas. Added the PDF, an accompanying notice/license text, and a
+reference note under `Proposals`. The four-part standard as a whole was not
+copied; the selection of Part 2 follows the package-format context and remains
+a proposal, not a decision to conform.
+
+**Correction:** The earlier response was too categorical in implying that
+copyright prevented copying. Ecma's policy permits republishing this kind of
+standard under its stated conditions. The copied PDF itself is unmodified;
+the applicable notice and policy are included alongside it.
