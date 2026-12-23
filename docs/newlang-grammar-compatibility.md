@@ -110,12 +110,12 @@ claimed from that rule without clarification or correction.
 
 The six quoted spellings that do not lex as one diagnostic-free token are:
 
-| Proposal spelling | Current lexer output | Consequence |
-| --- | --- | --- |
-| `=I=`, `=E=`, `=M=` | `=`, identifier, `=` | These are pseudo-goal selectors in `cu_CompilationUnit`, not dedicated input tokens. |
-| `...` | `.`, `.`, `.` | The range and Java varargs productions do not receive a dedicated ellipsis token. DEC-095 separately specifies prefix spread, but the proposal uses ellipsis in other roles and the spread specification is not implemented. |
-| `>>>` | `>>`, `>` | Java unsigned right shift is not one operator token. |
-| `>>>=` | `>>`, `>=` | Java unsigned-shift assignment is not one operator token. |
+| Proposal spelling | Approved status | Current lexer output | Consequence |
+| --- | --- | --- | --- |
+| `=I=`, `=E=`, `=M=` | Rejected/excluded | `=`, identifier, `=` | These pseudo-goal selectors are excluded; DEC-094 governs package configuration instead. |
+| `...` | Accepted by DEC-095 | `.`, `.`, `.` | Prefix spread is specified as a dedicated non-associative concept, but proposal range/varargs roles are not selected and lexer/parser implementation is not authorized or present. |
+| `>>>` | Rejected/excluded | `>>`, `>` | Java unsigned right shift is not selected or one operator token. |
+| `>>>=` | Rejected/excluded | `>>`, `>=` | Java unsigned-shift assignment is excluded and not one operator token. |
 
 The quoted-spelling count is based on single-quoted terminal literals found
 outside comments, not a raw quote search across source text. The

@@ -3270,3 +3270,47 @@ ECMA-376 remains a reference rather than an approved format.
 **Belegt:** Added both as initial candidates to the note-to-self in the
 [ECMA-376 reference](../Proposals/ECMA-376-2-reference.md). They have not yet
 been researched or evaluated.
+
+### KP-150 - Recheck proposal grammar compatibility
+
+- Event/documentation date: 2026-12-23 23:30 (+01:00).
+- Source: user request to check how much of the proposal grammar can be
+  reproduced on the existing parser and report; current replacement pair
+  [cu_files.ye](../Proposals/cu_files.ye) and
+  [javatypes.ye](../Proposals/javatypes.ye).
+- Status: assessment rechecked; no grammar or parser behavior adopted.
+
+**Belegt:** Confirmed that the replacement pair contains 230 production
+definitions and that the existing frontend is a generic lossless CST
+operator/operand parser, not construct-specific grammar. Rebuilt the build
+and reran all 14 documented fresh probes: 13 returned complete and one
+unparenthesized arrow chain returned the `non-associative-operator-chain`
+diagnostic. Rechecked 107 distinct quoted terminal spellings: 101 form one
+diagnostic-free current lexer token, while `=I=`, `=E=`, `=M=`, `...`,
+`>>>`, and `>>>=` split into multiple tokens or components.
+
+**Ableitung:** The proposal grammar is available as source material to a large
+extent, but no exact production should be counted as reproduced from a generic
+CST. The parser can preserve proposal-shaped identifiers, groups, operators,
+lists and sequences and may support a future semantic or grammar mapping;
+it does not currently recognize declarations, statements, Java types,
+modifiers, lambdas, method references or semantic legality.
+
+### KP-151 - Clarify split-terminal acceptance
+
+- Event/documentation date: 2026-12-23 23:46 (+01:00).
+- Source: user clarification request on the compatibility report.
+- Status: clarification recorded; no lexer/parser implementation authorized.
+
+**Nutzerangabe:** Confirm whether `...` was accepted while the other split
+proposal terminals were rejected.
+
+**Belegt:** DEC-095 accepts prefix spread `...` as a specification: it defines
+`(... EMPTY expression)` in a dedicated non-associative binding level. The
+decision explicitly leaves implementation unauthorized and does not select
+proposal range, varargs, or other ellipsis roles.
+
+**Belegt:** The `=I=`, `=E=`, `=M=` compilation-goal markers are excluded;
+DEC-094 governs package configuration. `>>>` and `>>>=` are explicitly excluded
+from the replacement-source adaptation. The compatibility report now records
+these statuses alongside the current lexer output.

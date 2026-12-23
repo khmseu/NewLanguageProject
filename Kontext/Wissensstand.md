@@ -34,6 +34,17 @@
   Fourteen selected frontend probes were checked; they do not prove semantic
   acceptance. The old compatibility and inventory measurements do not apply
   to the replacement.
+- Compatibility recheck (KP-150): `npm run build` passed. A fresh rerun of the
+  14 documented frontend probes again produced 13 complete generic CST results
+  and one non-associative arrow-chain diagnostic. The pair has 107 distinct
+  quoted terminal spellings; 101 are one current lexer token. The six split
+  spellings are `=I=`, `=E=`, `=M=`, `...`, `>>>`, and `>>>=`. This confirms
+  lexical/structural coverage only, not proposal production or semantic coverage.
+- Split-terminal clarification (KP-151): `...` is accepted as the DEC-095
+  prefix-spread specification, but is not currently implemented and no proposal
+  range/varargs role is thereby selected. `=I=`, `=E=`, `=M=` are excluded in
+  favor of DEC-094 package configuration, while `>>>` and `>>>=` are excluded
+  unsigned-shift forms.
 - Diagram rendering (KP-145): the dependency graph is divided into four
   source-number ranges, repeating target nodes across sections as necessary;
   all 521 arrows remain present exactly once. Mermaid 11.12.3 rendered all
