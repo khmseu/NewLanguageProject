@@ -1,0 +1,240 @@
+%%
+/* We use pseudo-tokens to identify the parser goal */
+
+/* Possible sources: project-specific pseudo-tokens; no external source identified. */
+cu_CompilationUnit
+:	'=I=' cu_PackageImportsFile
+|	'=E=' cu_PackageExportsFile
+|	'=M=' cu_ModuleDeclarationFile
+;
+
+/* Possible sources: Java name qualification and C-style dotted identifiers.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.5 */
+cu_PackageName
+:	Identifier
+;
+
+/* Possible sources: Java package/subpackage naming and general dotted-name conventions.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.5 */
+cu_SubPackageName
+:	Identifier
+;
+
+/* packagename.imports: package-global file to define local paths to other packages */
+
+/* Possible sources: project-specific module/package interface syntax; no external source identified. */
+cu_PackageImportsFile
+:	'package' cu_PackageName { cu_RemotePackageDef }
+;
+
+/* Possible sources: package dependency declarations in module systems; no exact source identified.
+   Reference family: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7 */
+cu_RemotePackageDef
+:	Identifier Literal
+;
+
+/* packagename.exports: package-global file to declare the package exports */
+
+/* Possible sources: Java module exports and general package export lists.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.7 */
+cu_PackageExportsFile
+:	'package' cu_PackageName 'exports' cu_ModuleName { ',' cu_ModuleName } ';'
+;
+
+/* Possible sources: Java package and nested-name conventions; no exact copy identified.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.5 */
+cu_ModuleName
+:	{ cu_SubPackageName '.' } Identifier
+;
+
+/* somename.extension: defines some modules in some context */
+/* this gives one structname.bytecode file per struct, in the subdirs indicated by the subpackagenames */
+
+/* Possible sources: project-specific module-file structure; no external source identified. */
+cu_ModuleDeclarationFile
+:	cu_ContextDeclaration { cu_StructDeclaration }
+;
+
+/* Possible sources: Java package declarations and module/package organization.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.4 */
+cu_ContextDeclaration
+:	'package' cu_PackageName { '.' cu_SubPackageName } ';'
+;
+
+/* */
+
+/* Possible sources: Java/C#/C++ declaration modifiers and declaration composition.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1 */
+cu_Declaration
+:	{ cu_Modifier } cu_BasicDeclaration
+;
+
+/* Possible sources: Java declaration modifiers; native, synchronized, transient, volatile, and strictfp are Java-like.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.1 */
+cu_Modifier
+:	'abstract'
+|	'default'
+|	'final'
+|	'native'
+|	'private'
+|	'protected'
+|	'public'
+|	'static'
+|	'strictfp'
+|	'synchronized'
+|	'transient'
+|	'volatile'
+;
+
+/* Possible sources: Java basic declarations and C#-like top-level declaration groups; exact provenance unverified.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.6 */
+cu_BasicDeclaration
+:	cu_ImportDeclaration
+|	cu_FieldOrConstantDeclaration
+|	cu_TypeDeclaration
+;
+
+/* Possible sources: Java/C#/C++ import declarations; Java syntax is the closest structural match.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-7.html#jls-7.5 */
+cu_ImportDeclaration
+:	'import' cu_Name ';'
+;
+
+/* Possible sources: Java-qualified names and general dotted-name grammar.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-6.html#jls-6.5 */
+cu_Name
+:	cu_PackageName { '.' Identifier }
+;
+
+/* Possible sources: Java field declarations and C#-like variable declarations.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3 */
+cu_FieldOrConstantDeclaration
+:	[ TypeParameters ] cu_Type cu_VariableDeclaratorList ';'
+;
+
+/* Possible sources: Java/C#/C++ declarator lists; Java-like commas and initializers.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3 */
+cu_VariableDeclaratorList
+:	cu_VariableDeclarator { ',' cu_VariableDeclarator }
+;
+
+/* Possible sources: Java/C# variable declarators; exact source unverified.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.3.1 */
+cu_VariableDeclarator
+:	Identifier [ '=' Expression ]
+;
+
+/* Possible sources: C/C++ typedef declarations, with Java-style type parameters.
+   References: https://learn.microsoft.com/en-us/cpp/c-language/typedef-declarations
+   and https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.4 */
+cu_TypeDeclaration
+:	'typedef' [ TypeParameters ] cu_Type Identifier ';'
+;
+/* */
+
+/* Possible sources: Java type grammar and a custom basic/value/reference split; no exact source identified.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.1 */
+cu_Type
+:	cu_BasicType [ TypeArguments ]
+;
+
+/* Possible sources: Java/C# type-name and aggregate-type categories; custom classification.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html */
+cu_BasicType
+:	cu_Name
+|	cu_ValueTypeDeclaration
+|	cu_ReferenceTypeDeclaration
+;
+
+/* Possible sources: project-specific division of value types; no exact source identified. */
+cu_ValueTypeDeclaration
+:	cu_OrdinalTypeDeclaration
+|	cu_ComposedTypeDeclaration
+;
+
+/* Possible sources: Pascal and Modula enumeration/subrange type families.
+   References: https://www.gnu-pascal.de/gpc/Type-Declaration.html
+   and https://www.modula2.org/reference/typedeclar.php */
+cu_OrdinalTypeDeclaration
+:	cu_EnumDeclaration
+|	cu_SubrangeDeclaration
+;
+
+/* Possible sources: Pascal, Modula-2, and Oberon set/array/record-like composite types.
+   References: https://www.modula2.org/reference/typedeclar.php
+   and https://online.oberon.org/oberon_en */
+cu_ComposedTypeDeclaration
+:	cu_SetDeclaration
+|	cu_ArrayDeclaration
+|	cu_StructDeclaration
+;
+
+/* Possible sources: Java reference types and D/C++-family mixin or class declarations.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-4.html#jls-4.3
+   and https://dlang.org/spec/grammar.html */
+cu_ReferenceTypeDeclaration
+:	ClassDeclaration
+|	cu_MixInDeclaration
+;
+
+/* */
+
+/* Possible sources: Java/C#/D enum declarations and Pascal/Modula enumeration types.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9
+   https://dlang.org/spec/enum.html
+   and https://www.gnu-pascal.de/gpc/Type-Declaration.html */
+cu_EnumDeclaration
+:	'enum' [ cu_Derivation ] '{' [ cu_EnumDeclaratorList [ ';' [ cu_DeclarationList ] ] ] '}'
+;
+
+/* Possible sources: Java enum constant lists and Pascal/Modula-style enumerator lists.
+   Exact source unverified. */
+cu_EnumDeclaratorList
+:	cu_EnumDeclarator { ',' cu_EnumDeclarator }
+;
+
+/* Possible sources: Java enum constants and Pascal/Modula named enumeration members.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.9.1
+   and https://www.modula2.org/reference/typedeclar.php */
+cu_EnumDeclarator
+:	Identifier [ '=' Expression ]
+;
+
+/* Possible sources: Pascal subrange types and Modula subranges.
+   References: https://www.gnu-pascal.de/gpc/Type-Declaration.html
+   and https://www.modula2.org/reference/typedeclar.php */
+cu_SubrangeDeclaration
+:	'range' [ cu_Derivation ] '{' Expression '...' Expression [ ';' [ cu_DeclarationList ] ] '}'
+;
+
+/* Possible sources: Pascal set types and Modula-2 set types.
+   References: https://www.gnu-pascal.de/gpc/Type-Declaration.html
+   and https://www.modula2.org/reference/typedeclar.php */
+cu_SetDeclaration
+:	'set' [ cu_Derivation ] '{' cu_Type [ ';' [ cu_DeclarationList ] ] '}'
+;
+
+/* Possible sources: Pascal/Modula/Oberon array types, with a custom lambda-based element/bound shape.
+   References: https://www.gnu-pascal.de/gpc/Type-Declaration.html
+   https://www.modula2.org/reference/typedeclar.php
+   and https://online.oberon.org/oberon_en */
+cu_ArrayDeclaration
+:	'array' [ cu_Derivation ] '{' cu_Lambda [ ';' [ cu_DeclarationList ] ] '}'
+;
+
+/* Possible sources: C/C++ struct declarations and Pascal/Modula/Oberon record types.
+   References: https://learn.microsoft.com/en-us/cpp/c-language/structures
+   https://www.gnu-pascal.de/gpc/Type-Declaration.html
+   and https://online.oberon.org/oberon_en */
+cu_StructDeclaration
+:	'struct' [ cu_Derivation ] '{' [ cu_DeclarationList ] '}'
+;
+
+/* Possible sources: Java/C#/C++ declaration sequences and D declaration-definition lists; exact source unverified.
+   References: https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.1.3 */
+cu_DeclarationList
+:	cu_Declaration { cu_Declaration }
+;
+
+/* */
+
