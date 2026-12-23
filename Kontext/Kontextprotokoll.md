@@ -155,6 +155,7 @@ This log records the material context and evidence behind the current file class
 | SRC-139 | User request in this conversation | 2026-12-23 (+01:00) | Suggestion that future package formats probably follow ECMA-376; request to add a copy under `Proposals` and commit | A full-text copy was not added. Whether a citation-only proposal is acceptable remains open; no package-format rule was approved. |
 | SRC-140 | [ECMA-376 publication page](https://ecma-international.org/publications-and-standards/standards/ecma-376/), official Part 2 download archive, and [Ecma text copyright policy](https://ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/) | Checked 2026-12-23 (+01:00) | Part 2, 5th edition (December 2021), its official archive contents, and Ecma's terms for republishing standards with the default copyright notice | Policy permits republication unchanged and up to date; it prefers using the official source. This does not establish approval to adopt the standard's requirements in this project. |
 | SRC-141 | User request in this conversation | 2026-12-23 22:27 (+01:00) | Note-to-self: not entirely convinced by ECMA-376; logical overhead is high; look at alternate package formats | Personal design note, not a selection or rejection of ECMA-376; specific alternatives and a comparison method remain open. |
+| SRC-142 | User request in this conversation | 2026-12-23 22:44 (+01:00) | Suggests OCI Artifacts and BagIt as standards/formats to look at when comparing package-format alternatives | Candidate leads only; neither was researched, selected, or characterized in this update. |
 
 ## Entries
 
@@ -3257,3 +3258,15 @@ its logical overhead high, and wants alternative package formats examined.
 **Belegt:** Added this reservation and next-step reminder to the ECMA-376
 reference note. No alternatives have yet been researched or compared, and
 ECMA-376 remains a reference rather than an approved format.
+
+### KP-149 - Expand package-format comparison leads
+
+- Event/documentation date: 2026-12-23 22:44 (+01:00).
+- Source: SRC-142, the user's current request.
+- Status: comparison leads only; no format selected (Q-018).
+
+**Nutzerangabe:** Add OCI Artifacts and BagIt as standards/formats to look at.
+
+**Belegt:** Added both as initial candidates to the note-to-self in the
+[ECMA-376 reference](../Proposals/ECMA-376-2-reference.md). They have not yet
+been researched or evaluated.
