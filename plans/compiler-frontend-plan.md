@@ -10,6 +10,13 @@ The [original roadmap](../Kontext/Wissensstand.md#proposed-compiler-implementati
 contains the detailed acceptance categories. Approval is recorded in KP-092 in
 [project history](../Kontext/Kontextprotokoll.md).
 
+For future language-form design, use the combined
+[compilation-unit proposal](../Proposals/cu_files.ye) and
+[Java-type proposal](../Proposals/javatypes.ye), replacing the former
+`newlang.ye` grammar source (SEM-004/KP-143). These proposals do not expand this
+plan into semantic analysis or approve every production; the frontend remains
+a generic lexer and operator/operand parser.
+
 ### Execution contract
 
 Every behavior slice follows tests first, expected behavioral red, minimal

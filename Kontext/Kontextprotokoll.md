@@ -3116,3 +3116,88 @@ three edges, leaving entry 16 pointing to entry 47.
 **Verification:** Confirmed the selected RHS is from source line 248 and the
 removed definition was source line 92. Recomputed the graph at 225 retained
 entries and 517 edges; no compiler tests or build were needed.
+
+### KP-143 - Replace the grammar source pair
+
+- Event/documentation date: 2026-12-23 (+01:00).
+- Source: current conversation; user identified the staged
+  [cu_files.ye](../Proposals/cu_files.ye) and
+  [javatypes.ye](../Proposals/javatypes.ye) as an improved replacement for
+  `newlang.ye` and requested using the pair in plans and language designs.
+- Status: source-pair selection for future design work; not approval of every
+  production or authorization for parser/semantic implementation.
+
+**Nutzerangabe:** First commit the staged new proposal files unchanged, then
+replace `newlang.ye` with the combined `cu_files.ye` + `javatypes.ye` source in
+plans and language designs.
+
+**Belegt:** Committed the three staged proposal artifacts unchanged in
+`4dfaf27` (`cu_files.ye`, `javatypes.ye`, and their combined railroad
+reference). Updated DEC-019/SEM-004 and the compiler frontend plan to identify
+the pair as current grammar inputs. Marked SEM-003 and the compatibility and
+production documents as historical analyses of the former source; their
+adaptations and measurements have not been revalidated against the replacement.
+
+**Offen:** Reconcile the replacement productions with approved language
+decisions before adopting or adapting individual forms. No implementation or
+tests were changed.
+
+### KP-144 - Rebuild the grammar inventory and analysis
+
+- Event/documentation date: 2026-12-23 (+01:00).
+- Source: current conversation; user requested recreating the production
+  inventory and redoing the analysis for the replacement pair, then reporting
+  remaining references to the old rules in language plans.
+- Status: inventory and compatibility analysis rebuilt; no new language
+  behavior is approved by this request.
+
+**Belegt:** A search of `plans/*.md` found one explicit reference to
+`newlang.ye`, in the frontend plan's explanation of the replacement. Searching
+226 distinct old production names in those plan documents found no production
+references; two matches for `Type` were ordinary `Type-check` text. Language
+Design separately retains the explicitly historical SEM-003 adaptation.
+
+**Belegt:** Rebuilt the [inventory](../docs/newlang-production-overview.md)
+and [dependency graph](../docs/newlang-production-dependencies.md) for all 230
+replacement productions, including per-production dispositions, source links
+and exact RHSs. They contain 521 dependency edges, seven crossing source files,
+and six undefined names: the lexical categories `Identifier` and `Literal`
+and the missing productions `ImportDeclaration`, `cu_Derivation`, `cu_Lambda`
+and `cu_MixInDeclaration`. There are no duplicate inventory names;
+`cu_CompilationUnit` and `Type` are unreferenced by other entries.
+
+Rebuilt the [compatibility assessment](../docs/newlang-grammar-compatibility.md)
+with new lexical and CST probes, conflicts with approved decisions, and a
+source-name crosswalk to historical SEM-003. The crosswalk does not approve or
+implement new semantic forms. The old report and inventory are available in
+Git at `4dfaf27`; earlier history entries describe those former versions.
+
+**Verification:** Independently compared all 230 inventory blocks and source
+line links, D/U markers, and all 521 graph edges with the replacement sources.
+The analysis agent reports a successful build, 14 exact-tree/status/diagnostic
+probes, and checks of 107 distinct terminals (101 single-token matches).
+Three parser status/diagnostic cases were independently spot-checked. The
+inventory agent reports 605 tests passing and a successful type-check. Mermaid
+rendering was not tested; these checks do not establish grammar or semantic
+acceptance.
+
+### KP-145 - Make the dependency diagram manageable
+
+- Event/documentation date: 2026-12-23 (+01:00).
+- Source: current conversation; user reported that the diagram in the
+  [dependency graph](../docs/newlang-production-dependencies.md) seems broken.
+- Status: documentation/visualization fix; no grammar decision or compiler
+  change.
+
+**Belegt:** Mermaid 11.12.3 rendered the original graph locally, but its SVG
+viewBox was approximately 24,517 by 14,005 pixels. This confirms a size and
+legibility problem, not the precise cause of the user's preview issue. Split
+the graph into four sections by source production number, repeating referenced
+target nodes where necessary and retaining each arrow in its source's section.
+Updated the reproducible checker for section membership and duplicate labels.
+
+**Verification:** The checker matched 230 entries and all 521 edges, including
+seven cross-file edges. In a local browser with Mermaid 11.12.3, all four
+sections rendered and contained all their declared nodes; the source sections
+contained 128, 141, 151 and 101 arrows respectively. The user's exact preview
+environment was not tested.

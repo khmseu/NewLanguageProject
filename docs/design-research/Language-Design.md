@@ -546,7 +546,7 @@ The exact representation and semantics remain open: in particular, what “ident
 
 ## Object model
 
-**Decision DEC-019 — approved:** Adopt NewLang's language-level object model from `NewLang/IDEAS/OtherStuff.txt` and its class grammar in `NewLang/IDEAS/newlang.ye`. Do not adopt NewLang's bytecode, interpreter, compiler-backend, or native-interoperability architecture from `NewLang/IDEAS/Implementation.txt`.
+**Decision DEC-019 — approved:** Adopt NewLang's language-level object model from `NewLang/IDEAS/OtherStuff.txt`. Use the combined [compilation-unit grammar](../../Proposals/cu_files.ye) and [Java-type grammar](../../Proposals/javatypes.ye) as the replacement grammar sources, superseding `NewLang/IDEAS/newlang.ye` for future design work. This selects source material, not every production as approved language syntax. Do not adopt NewLang's bytecode, interpreter, compiler-backend, or native-interoperability architecture from `NewLang/IDEAS/Implementation.txt`.
 
 The selected model includes:
 
@@ -555,7 +555,7 @@ The selected model includes:
 - `Object` is the primitive reference type. Derived classes, `Class`, `Metaclass`, methods, and instantiations are among the proposed constructed reference types; constructed reference types may be parameterized, including container types. Mixins are not derived from `Object`, are not independently instantiable, and may also be parameterized.
 - Flat/value types include primitive integer, floating-point, and character types, and constructed enums (including boolean), subranges, sets of subranges, fixed-index arrays, and structs. Flat values have their exact declared type and are destroyed when they leave scope. Reference-typed variables may hold values of a subtype of their declared type; references retain the GC-like behavior in DEC-017.
 
-This adopts the model at the level described by the notes, not every Java-like construct in the separate Java 8 grammar/reference tree. Exact class-variable semantics, local functions as possible function objects, the role/type semantics of methods and instantiations as reference types, packed types, and details of package/import configuration and namespace components remain open (Q-012). Previously selected safety-first compatibility rules (DEC-014) and the user's field-collection requirement (REQ-002) continue to apply.
+This adopts the model at the level described by the notes, not every production in the replacement grammar sources. Exact class-variable semantics, local functions as possible function objects, the role/type semantics of methods and instantiations as reference types, packed types, and details of package/import configuration and namespace components remain open (Q-012). Previously selected safety-first compatibility rules (DEC-014) and the user's field-collection requirement (REQ-002) continue to apply.
 
 ## Control flow
 
@@ -839,12 +839,13 @@ requested at this stage.
 
 ### SEM-003 — First CST-compatible adaptation of the proposal grammar
 
-**Status: tentative specification, requested 2026-11-09 (KP-128); not an
-approved supersession or implemented semantic analyzer.** Adapt the directly
-usable subset of [newlang.ye](../../Proposals/newlang.ye) to the existing CST.
-The [compatibility assessment](../newlang-grammar-compatibility.md) remains the
-record of historical syntax and deferred conflicts. The proposal file itself
-is unchanged.
+**Status: historical tentative specification, requested 2026-11-09 (KP-128);
+not an approved supersession or implemented semantic analyzer.** This section
+adapts a subset of the former [newlang.ye](../../Proposals/newlang.ye) to the
+existing CST. It is not a mapping of the replacement grammar sources selected
+in SEM-004. The [compatibility assessment](../newlang-grammar-compatibility.md)
+and [production inventory](../newlang-production-overview.md) have since been
+rebuilt for those replacement sources; earlier versions remain in Git history.
 
 #### Recognition and boundaries
 
@@ -941,6 +942,24 @@ type constructor scopes, template/call application, grouped member access,
 function types, grouped return values and braced control forms. This demonstrates
 CST shape compatibility only; semantic recognition and runtime behavior are not
 implemented or tested.
+
+### SEM-004 — Replacement compilation-unit and type grammar sources
+
+**Status: user-directed source replacement, 2026-12-23 (KP-143); not a
+production-by-production approval or implemented semantic analyzer.** The
+combined [compilation-unit grammar](../../Proposals/cu_files.ye) and
+[Java-type grammar](../../Proposals/javatypes.ye) replace `newlang.ye` as the
+grammar source pair for future design work. Their
+[combined railroad reference](../../Proposals/combined-railroad.html) documents
+the source pair. The former grammar and its analyses remain available as
+historical material.
+
+Before adapting these sources to language forms, reconcile them with approved
+decisions, especially DEC-011's square-bracket templates and name-first
+bindings, DEC-012's predefined-identifier model, DEC-019's object model, and
+DEC-094's package manifests. The source replacement does not authorize new
+parser productions, semantic analysis, or implementation work; conflicting or
+unreviewed productions remain open.
 
 ## Questions to resolve before parser implementation
 

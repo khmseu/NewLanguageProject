@@ -1,23 +1,22 @@
-# `newlang.ye` production overview
+# Production overview: replacement source pair
 
-See the [production dependency graph](./newlang-production-dependencies.md)
-for references between the retained entries and undefined names.
+See the [production dependency graph](./newlang-production-dependencies.md).
+This inventory recreates the production occurrences in
+[`cu_files.ye`](../Proposals/cu_files.ye) followed by
+[`javatypes.ye`](../Proposals/javatypes.ye), the replacement grammar sources for
+future design work (SEM-004/KP-143). The former `newlang.ye` inventory was a
+historical analysis, not an endorsement of that file; this is a new inventory,
+not a reclassification of the old source. The source-pair selection approves
+neither these exact rules nor an implementation.
 
-This is an inventory of the 231 production occurrences in
-[`Proposals/newlang.ye`](../Proposals/newlang.ye), not an endorsement of that
-file as the current language grammar. Each entry gives its status,
-the verbatim source production, and a link to that occurrence in the source.
-Repeated names are listed separately at each definition.
+## Purpose and status
 
-## What is provisionally accepted
-
-DEC-019 approves NewLang's object model and class-form concepts, including
-classes with modifiers, optional type parameters, an optional superclass and
-implemented interfaces, and bodies that can contain fields, methods,
-constructors, and nested classes or interfaces. This is a model-level
-acceptance, not approval of every RHS below. The following EBNF records that
-accepted outline only; details such as member signatures and modifier
-restrictions remain open.
+DEC-019 approves the object model and class-form concepts, including classes
+with modifiers, optional type parameters, an optional superclass and implemented
+interfaces, and bodies containing fields, methods, constructors and nested
+classes or interfaces. This is model-level acceptance, not approval of any
+source RHS. The following EBNF is an accepted model-level outline, not a
+complete grammar; member signatures and modifier restrictions remain open:
 
 ```ebnf
 class-declaration =
@@ -34,3103 +33,3049 @@ class-body =
     "}" ;
 ```
 
-Square brackets for template parameters follow DEC-011; the angle-bracket
-`TypeParameters` and `TypeArguments` productions in the source are not accepted
-forms. This EBNF is deliberately an outline, not a complete grammar. DEC-076
-requires the parser to handle the language through the generic
-operator/operand model rather than these as dedicated parser productions.
+DEC-011 selects square brackets for template parameters and
+arguments, not the angle-bracket source forms; DEC-076 requires the generic
+operator/operand parser model, not construct-specific parser productions.
+Package manifests are governed by DEC-094; the proposal is not an approval of
+its package-file syntax. See [Language Design](./design-research/Language-Design.md#sem-004--replacement-compilation-unit-and-type-grammar-sources).
 
-## SEM-003 adaptation (tentative)
-
-SEM-003 maps a subset of the proposal's production names to source forms over
-the existing CST. It is a **tentative semantic specification**, not an approved
-supersession, a new parser grammar, or an implemented semantic analyzer. The
-EBNF below makes its proposed source forms explicit; it does not change the
-status of the verbatim source rules in the inventory. In particular, DEC-019's
-accepted class model remains distinct from SEM-003's tentative declaration
-syntax.
-
-```ebnf
-qualified-name = identifier, { ".", identifier } ;
-sequence = sequence-element, { ";", sequence-element }, [ ";" ] ;
-scope-body = "{", [ sequence ], "}" ;
-
-constant-binding = "@", identifier, ":", expression ;
-variable-binding = "@", identifier, ":=", ( type-expression | expression ) ;
-type-binding = "@", identifier, "::=", type-expression ;
-template-application = expression, "[", type-expression,
-    { ",", type-expression }, "]" ;
-parameterized-binding =
-    "@", identifier, ":", "[", parameter-list, "]", expression ;
-
-struct-definition =
-    "@", identifier, "::=", "struct", scope-body, ";" ;
-enum-definition =
-    "@", identifier, "::=", "enum", "{",
-    enumerator, { ",", enumerator }, "}", ";" ;
-enumerator = identifier, [ "=", expression ] ;
-set-definition =
-    "@", identifier, "::=", "set", "{", type-expression, "}", ";" ;
-class-definition =
-    "@", identifier, "::=", "class", scope-body, ";" ;
-interface-definition =
-    "@", identifier, "::=", "interface", scope-body, ";" ;
-
-function-value-binding = "@", identifier, ":", scope-body, ";" ;
-function-type =
-    "(", [ parameter-list ], ")", "->", "(", [ parameter-list ], ")" ;
-parameter-list = parameter, { ",", parameter } ;
-parameter = constant-binding | variable-binding ;
-call = expression, "(", [ argument-list ], ")" ;
-argument-list = expression, { ",", expression } ;
-field-access = expression, ".", identifier ;
-
-if-form =
-    "if", "(", expression, ")", scope-body,
-    [ "else", scope-body ], ";" ;
-while-form =
-    "while", "(", expression, ")", scope-body, ";" ;
-for-form =
-    "for", "(", [ expression ], ";", [ expression ], ";",
-    [ expression ], ")", scope-body, ";" ;
-return-form = "return", "(", [ expression ], ")", ";" ;
-throw-form = "throw", "(", expression, ")", ";" ;
-break-form = "break", ";" ;
-continue-form = "continue", ";" ;
-try-form =
-    "try", scope-body,
-    ( "catch", "(", type-expression, ")", scope-body,
-      { "catch", "(", type-expression, ")", scope-body },
-      [ "finally", scope-body ]
-    | "finally", scope-body ), ";" ;
-```
-
-In this notation, expressions, types, names, and scope bodies are context-bound
-operands rather than extra parser productions. Each form must be recognized
-within one semicolon-separated sequence element; newline or adjacency does not
-separate declarations. Empty parameter/argument groups denote empty lists in
-those contexts only, and the final semicolon may leave an accepted empty
-sequence tail. Lists, bindings, member/type validity, lookup, and transfer
-behavior remain semantic questions. Grouping and operator binding remain those
-of the approved parser rules.
-
-The following crosswalk records SEM-003's production-specific adaptations and
-limitations. `N`, `T`, `E`, and `B` in the source specification denote a name,
-type expression, expression, and scope body; they are metanotation, not
-predefined identifiers. The complete construct vocabulary and excluded forms
-remain in [SEM-003](./design-research/Language-Design.md#sem-003--first-cst-compatible-adaptation-of-the-proposal-grammar).
-
-| Proposal production names | SEM-003 source form | SEM-003 note |
-| --- | --- | --- |
-| `PackageInterfaceFile`, `RemotePackageDef` | No source-based manifest form | DEC-094 governs manifests; export-source syntax remains open. |
-| `Name`, `ModuleName`, `TypeName`, `PackageOrTypeName`, `ExpressionName`, `AmbiguousName` | `P.N` | Member paths use `.`; component resolution is contextual. |
-| `ContextDeclaration`, `ImportDeclaration` | `package P.N;`, `import P.N;` | Resolve package context/imports through manifests; source path literals and download operations are not implied. |
-| `DeclarationList`, `BlockStatements`, `BlockStatement`, `ClassBody`, `InterfaceBody`, `Block` | Semicolon-separated elements in `{ B }` scopes | No newline/adjacency separation; a final semicolon may leave an empty tail. |
-| `ClassBodyDeclaration`, `ClassMemberDeclaration` | Scope sequence of separately recognized forms | No Java alternative list is retained as a dedicated parser rule; forms use name-first bindings and bounded sequence elements. |
-| `FieldOrConstantDeclaration`, `FieldDeclaration`, `ConstantDeclaration`, `LocalVariableDeclaration`, `LocalVariableDeclarationStatement`, `VariableDeclarator`, `VariableDeclaratorId` | `@N : E`, `@N := T`, or `@N := E` | One name-first binding per sequence element; inference and initializer/type distinctions remain incomplete. |
-| `TypeDeclaration` | `@N ::= T;` | Replaces the proposal's `typedef T N` ordering. |
-| `Type`, `BasicType`, `UnannType`, `PrimitiveType`, `ReferenceType`, `ClassType`, `InterfaceType`, `TypeVariable` and related type aliases | Type-valued expressions, names/member paths, and applicable template application | The Java primitive-name list is not selected by this adaptation. |
-| `ValueTypeDeclaration`, `ComposedTypeDeclaration`, `StructDeclaration` | `@N ::= struct { B };` | Members use name-first bindings; derivation syntax is excluded. |
-| `OrdinalTypeDeclaration`, `EnumDeclaration`, `EnumDeclaratorList`, `EnumDeclarator` | `@N ::= enum { A, B };` with optional `A=E` | This is the custom enum shape, not the duplicate Java enum production; value rules remain open. |
-| `SetDeclaration` | `@N ::= set { T };` | The scope contains one type expression; element restrictions and representation remain open. |
-| `ReferenceTypeDeclaration`, `ClassDeclaration`, `NormalClassDeclaration` | `@N ::= class { B };` | Minimal class form; inheritance, modifiers, and constructors are deferred here. |
-| `Superclass`, `Superinterfaces`, `ClassModifier` and other modifier productions | No adapted source form | These Java-derived details are not part of this first subset; DEC-019's model-level superclass/interface/modifier concepts remain distinct. |
-| `InterfaceDeclaration`, `NormalInterfaceDeclaration`, `InterfaceMemberDeclaration` | `@N ::= interface { B };` | Requirements use binding/type forms, not Java method headers; conformance rules remain open. |
-| `TypeParameters`, `TypeParameterList`, `TypeParameter`, `TypeArguments`, `TypeArgumentList`, `TypeArgument` | `F[T]` or `@N : [PARAMS] E` | Uses DEC-011/063 square brackets; bounds, wildcards, and diamond syntax are excluded. |
-| `Result`, `MethodHeader`, `FormalParameterList`, `FormalParameters`, `FormalParameter`, `ArgumentList` | Parenthesized comma lists; `(INPARAMS)->(OUTPARAMS)` for function types | Uses name-first parameter bindings; varargs, receiver parameters, `void`, and throws clauses are excluded. |
-| `MethodDeclaration`, `MethodDeclarator`, `MethodBody`, `InterfaceMethodDeclaration`, `LambdaBody` | `@f : { B };` | Models a function value, not Java method headers or expression-body lambdas; no explicit type/body combination is invented. |
-| `ConstructorDeclaration`, `ConstructorDeclarator`, `ConstructorBody`, `ExplicitConstructorInvocation` | No adapted source form | Constructors and explicit `this`/`super` calls are deferred in SEM-003. |
-| `MethodInvocation`, selected `Primary`/`PostfixExpression` alternatives | `f(a,b)`; `obj.f(x)`; optionally `f[T](a,b)` | Calls are APPLY to a grouped argument list; other primary/postfix alternatives remain excluded unless separately adapted. |
-| `FieldAccess` | `obj.member`; `(f(x)).member` for access on a call result | Explicit grouping is needed for the latter tree shape; `super` forms are deferred. |
-| `Expression`, `AssignmentExpression`, `LeftHandSide`, `Assignment`, `AssignmentOperator`, `StatementExpression`, `StatementExpressionList`, `ConstantExpression`, arithmetic/comparison/logical productions | Existing expression, assignment, and comma-list trees | Use current binding and associativity; target mutability, assignability, types, and constant requirements remain semantic checks. `instanceof`, `>>>`, and `>>>=` are excluded. |
-| `ConditionalExpression` | `c ? a : b`; group a nested then-conditional, e.g. `c ? (d ? a : b) : e` | Follows DEC-056; no reassociation to the historical Java grammar. |
-| `EmptyStatement` | Final empty sequence tail or `EMPTY` in an empty scope | No independent statement node is added. |
-| `IfThenStatement`, `IfThenElseStatement`, `IfThenElseStatementNoShortIf`, `WhileStatement`, `WhileStatementNoShortIf` | `if(c){ B };`, `if(c){ B } else{ B };`, `while(c){ B };` | Braced-only forms; exact application spines are bounded to one sequence element; unbraced/dangling-else forms are excluded. |
-| `BasicForStatement`, `BasicForStatementNoShortIf`, `ForInit`, `ForUpdate` | `for(INIT;COND;UPDATE){ B };` | Three header positions; omitted `EMPTY` slots are allowed only in this context; enhanced-for is not adapted. |
-| `ReturnStatement`, `ThrowStatement`, `BreakStatement`, `ContinueStatement` | `return (E);`, `return ();`, `throw (E);`, `break;`, `continue;` | Grouping bounds return/throw operands; labels and transfer/exception behavior remain open. |
-| `TryStatement`, `Catches`, `CatchClause`, `Finally` | `try{ B } catch(T){ B } finally{ B };` | Restricted adaptation; caught-value binding, union catches, resources, and exception matching remain open. |
-
-SEM-003 also explicitly defers annotations, `@interface`, subranges, arrays and
-indexing, lambdas with ungrouped expression bodies, casts, method references,
-historical unary/postfix rules, unsigned shifts, `instanceof`, unbraced and
-labeled statements, switch, do/while, enhanced-for, synchronized blocks, and
-try-with-resources. See its deferred-production list for the full boundaries.
+SEM-003 is a tentative adaptation of the **former** `newlang.ye` source, not a
+mapping of this pair. Its examples and crosswalk have not been revalidated here:
+see [SEM-003](./design-research/Language-Design.md#sem-003--first-cst-compatible-adaptation-of-the-proposal-grammar).
+The source forms remain proposals to reconcile with approved decisions.
 
 ## Status key
 
-- **M — model-level provisional:** The concept is covered by the accepted
-  outline above. The linked production's exact RHS is not accepted verbatim;
-  its helper rules, restrictions, and detailed syntax are still open.
-- **O — open:** The source form is a proposal, and the current decisions do not
-  settle its details. Package/import configuration and namespace details remain
-  open under Q-012; declaration/type syntax is also constrained by DEC-011,
-  DEC-051, and DEC-076.
-- **J — not adopted:** This is from the Java-like grammar material in the file.
-  DEC-019 adopts the object model, not every Java-like construct; the grammar's
-  presence does not make these forms NewLang requirements.
-- **D — duplicate definition:** The name has more than one definition in this
-  inventory. Identical RHS occurrences are merged into their first listed entry;
-  differing RHS definitions remain separate.
-- **U — unreferenced:** The production name does not appear on the right-hand
-  side of any differently named production also listed in this inventory;
-  quoted terminals, comments, and self-references do not count. The productions
-  marked **U** have no incoming reference from another production retained here.
+- **M — model-level provisional:** The concept overlaps DEC-019's accepted
+  object model; the exact RHS, helper rules and detailed syntax are not adopted.
+- **O — open:** The source form has not been selected as a language rule.
+- **J — not adopted:** The Java-derived form is not adopted merely by appearing
+  here. This preserves the prior Java-material disposition by corresponding
+  name and unchanged RHS (apart from whitespace), not a fresh compatibility assessment.
+- **D — duplicate definition:** More than one occurrence of the exact name is
+  in this inventory (KP-141); every occurrence remains separate.
+- **U — unreferenced:** No differently named production in this inventory uses
+  the name on its RHS (KP-135). Quoted terminals, comments and self-references
+  do not count.
 
 ## Production inventory
 
-The entries below follow the source order of production definitions in [`newlang.ye`](../Proposals/newlang.ye), except for the omitted `CompilationUnit`, `PackageExportsFile`, and `ModuleDeclarationFile` entries, the `PackageName` at entry 2, the `VariableDeclarator` at entry 17, and the identical `VariableDeclaratorList` at entry 46 merged into entry 16. The original source-order numbers are retained, so gaps mark these omissions and the merged duplicate; the Java-like `PackageName` at entry 204 and `VariableDeclarator` at entry 47 remain. Every other occurrence is listed separately, including duplicate names, with its source RHS and an explicit provisional disposition. For each **M** entry, the linked EBNF is the accepted model-level outline only; for **O** and **J**, the note states why the proposal rule is not accepted. See the SEM-003 crosswalk above for tentative adaptations, which do not change these dispositions.
+Every definition occurrence is listed, including any identical occurrences,
+in source order: first `cu_files.ye`, then `javatypes.ye`, including definitions
+after `%%`. This explicit recreation supersedes the former inventory's
+source-specific omissions and merger (KP-133, KP-136–137, KP-142). Numbers
+are new inventory numbers, not old `newlang.ye` entry numbers. Each block
+reproduces the full source production, including its RHS, verbatim.
 
-### 3. `SubPackageName` — O
+There are 32 compilation-unit and 198 Java-type occurrences, all with
+distinct names; none is marked D. `cu_CompilationUnit` and `Type` are the
+only U names.
 
-[Original production in `newlang.ye` (line 14)](../Proposals/newlang.ye#L14).
+<!-- markdownlint-disable MD010 -->
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+### 1. `cu_CompilationUnit` — O / U
+
+[`cu_files.ye`, line 5](../Proposals/cu_files.ye#L5)
+
+**Disposition:** The pseudo-tokens select imports, exports, or a module file; these parser goals are not selected NewLang syntax.
 
 ```text
-SubPackageName
-: Identifier
+cu_CompilationUnit
+:	'=I=' cu_PackageImportsFile
+|	'=E=' cu_PackageExportsFile
+|	'=M=' cu_ModuleDeclarationFile
 ;
 ```
 
-### 4. `PackageInterfaceFile` — O / U
+### 2. `cu_PackageName` — O
 
-[Original production in `newlang.ye` (line 20)](../Proposals/newlang.ye#L20).
+[`cu_files.ye`, line 13](../Proposals/cu_files.ye#L13)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The RHS limits a package name to `Identifier`; package naming and manifest interpretation are not settled by this rule.
 
 ```text
-PackageInterfaceFile
-: 'package' PackageName { RemotePackageDef }
+cu_PackageName
+:	Identifier
 ;
 ```
 
-### 5. `RemotePackageDef` — O
+### 3. `cu_SubPackageName` — O
 
-[Original production in `newlang.ye` (line 24)](../Proposals/newlang.ye#L24).
+[`cu_files.ye`, line 19](../Proposals/cu_files.ye#L19)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The RHS limits a subpackage name to `Identifier`; namespace and package-name constraints remain open.
 
 ```text
-RemotePackageDef
-: Identifier Literal
+cu_SubPackageName
+:	Identifier
 ;
 ```
 
-### 7. `ModuleName` — O / U
+### 4. `cu_PackageImportsFile` — O
 
-[Original production in `newlang.ye` (line 34)](../Proposals/newlang.ye#L34).
+[`cu_files.ye`, line 26](../Proposals/cu_files.ye#L26)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `package` header and repeated remote-package definitions are a proposed file format, not a selected manifest syntax under DEC-094.
 
 ```text
-ModuleName
-: { SubPackageName '.' } Identifier
+cu_PackageImportsFile
+:	'package' cu_PackageName { cu_RemotePackageDef }
 ;
 ```
 
-### 9. `ContextDeclaration` — O / U
+### 5. `cu_RemotePackageDef` — O
 
-[Original production in `newlang.ye` (line 45)](../Proposals/newlang.ye#L45).
+[`cu_files.ye`, line 32](../Proposals/cu_files.ye#L32)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `Identifier Literal` pair does not itself select a manifest field, path format, or retrieval behavior; both names are undefined lexical categories here.
 
 ```text
-ContextDeclaration
-: 'package' PackageName { '.' SubPackageName } ';'
+cu_RemotePackageDef
+:	Identifier Literal
 ;
 ```
 
-### 10. `Declaration` — O
+### 6. `cu_PackageExportsFile` — O
 
-[Original production in `newlang.ye` (line 51)](../Proposals/newlang.ye#L51).
+[`cu_files.ye`, line 40](../Proposals/cu_files.ye#L40)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `package ... exports ... ;` file form and its module list have not been selected as export syntax.
 
 ```text
-Declaration
-: { Modifier } BasicDeclaration
+cu_PackageExportsFile
+:	'package' cu_PackageName 'exports' cu_ModuleName { ',' cu_ModuleName } ';'
 ;
 ```
 
-### 11. `Modifier` — O
+### 7. `cu_ModuleName` — O
 
-[Original production in `newlang.ye` (line 55)](../Proposals/newlang.ye#L55).
+[`cu_files.ye`, line 46](../Proposals/cu_files.ye#L46)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The RHS repeats dotted subpackage names before an identifier; the exact module naming and resolution rules remain open.
 
 ```text
-Modifier
-: 'abstract'
-| 'default'
-| 'final'
-| 'native'
-| 'private'
-| 'protected'
-| 'public'
-| 'static'
-| 'strictfp'
-| 'synchronized'
-| 'transient'
-| 'volatile'
+cu_ModuleName
+:	{ cu_SubPackageName '.' } Identifier
 ;
 ```
 
-### 12. `BasicDeclaration` — O
+### 8. `cu_ModuleDeclarationFile` — O
 
-[Original production in `newlang.ye` (line 70)](../Proposals/newlang.ye#L70).
+[`cu_files.ye`, line 54](../Proposals/cu_files.ye#L54)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The context followed by struct declarations proposes a module-file shape; neither this file syntax nor its struct-only restriction is selected.
 
 ```text
-BasicDeclaration
-: ImportDeclaration
-| FieldOrConstantDeclaration
-| TypeDeclaration
+cu_ModuleDeclarationFile
+:	cu_ContextDeclaration { cu_StructDeclaration }
 ;
 ```
 
-### 13. `ImportDeclaration` — O
+### 9. `cu_ContextDeclaration` — O
 
-[Original production in `newlang.ye` (line 76)](../Proposals/newlang.ye#L76).
+[`cu_files.ye`, line 60](../Proposals/cu_files.ye#L60)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `package` declaration and dotted subpackages propose a source-context form; package context and manifest mapping remain open.
 
 ```text
-ImportDeclaration
-: 'import' Name ';'
+cu_ContextDeclaration
+:	'package' cu_PackageName { '.' cu_SubPackageName } ';'
 ;
 ```
 
-### 14. `Name` — O
+### 10. `cu_Declaration` — O
 
-[Original production in `newlang.ye` (line 80)](../Proposals/newlang.ye#L80).
+[`cu_files.ye`, line 68](../Proposals/cu_files.ye#L68)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** A modifier sequence before a basic declaration is proposed; supported modifiers and declaration forms remain open.
 
 ```text
-Name
-: PackageName { '.' Identifier }
+cu_Declaration
+:	{ cu_Modifier } cu_BasicDeclaration
 ;
 ```
 
-### 15. `FieldOrConstantDeclaration` — O
+### 11. `cu_Modifier` — O
 
-[Original production in `newlang.ye` (line 84)](../Proposals/newlang.ye#L84).
+[`cu_files.ye`, line 74](../Proposals/cu_files.ye#L74)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The list includes Java-like modifiers such as `native` and `strictfp`; it is not an adopted modifier set.
 
 ```text
-FieldOrConstantDeclaration
-: [ TypeParameters ] Type VariableDeclaratorList ';'
+cu_Modifier
+:	'abstract'
+|	'default'
+|	'final'
+|	'native'
+|	'private'
+|	'protected'
+|	'public'
+|	'static'
+|	'strictfp'
+|	'synchronized'
+|	'transient'
+|	'volatile'
 ;
 ```
 
-### 16. `VariableDeclaratorList` — O
+### 12. `cu_BasicDeclaration` — O
 
-[Original production in `newlang.ye` (line 88)](../Proposals/newlang.ye#L88).
+[`cu_files.ye`, line 91](../Proposals/cu_files.ye#L91)
 
-The identical definition at [entry 46 (line 244)](../Proposals/newlang.ye#L244) is merged here.
-
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The import, field/constant, and type alternatives are proposed declaration categories, not an exhaustive selected grammar.
 
 ```text
-VariableDeclaratorList
-: VariableDeclarator { ',' VariableDeclarator }
+cu_BasicDeclaration
+:	cu_ImportDeclaration
+|	cu_FieldOrConstantDeclaration
+|	cu_TypeDeclaration
 ;
 ```
 
-### 18. `TypeDeclaration` — O
+### 13. `cu_ImportDeclaration` — O
 
-[Original production in `newlang.ye` (line 96)](../Proposals/newlang.ye#L96).
+[`cu_files.ye`, line 99](../Proposals/cu_files.ye#L99)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `import` plus `cu_Name` source form is proposed; imports and their manifest-based resolution require reconciliation with DEC-094.
 
 ```text
-TypeDeclaration
-: 'typedef' [ TypeParameters ] Type Identifier ';'
+cu_ImportDeclaration
+:	'import' cu_Name ';'
 ;
 ```
 
-### 19. `Type` — O / D
+### 14. `cu_Name` — O
 
-[Original production in `newlang.ye` (line 102)](../Proposals/newlang.ye#L102).
+[`cu_files.ye`, line 105](../Proposals/cu_files.ye#L105)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The RHS starts with `cu_PackageName` and permits dotted identifiers; that particular qualification constraint is not selected.
 
 ```text
-Type
-: BasicType [ TypeArguments ]
+cu_Name
+:	cu_PackageName { '.' Identifier }
 ;
 ```
 
-### 20. `BasicType` — O
+### 15. `cu_FieldOrConstantDeclaration` — O
 
-[Original production in `newlang.ye` (line 106)](../Proposals/newlang.ye#L106).
+[`cu_files.ye`, line 111](../Proposals/cu_files.ye#L111)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The RHS puts optional `TypeParameters` before a type and declarator list, unlike DEC-011/052's name-first bindings; the source form is not selected.
 
 ```text
-BasicType
-: Name
-| ValueTypeDeclaration
-| ReferenceTypeDeclaration
+cu_FieldOrConstantDeclaration
+:	[ TypeParameters ] cu_Type cu_VariableDeclaratorList ';'
 ;
 ```
 
-### 21. `ValueTypeDeclaration` — O
+### 16. `cu_VariableDeclaratorList` — O
 
-[Original production in `newlang.ye` (line 112)](../Proposals/newlang.ye#L112).
+[`cu_files.ye`, line 117](../Proposals/cu_files.ye#L117)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The comma-separated list uses `cu_VariableDeclarator`; this declaration syntax is not selected by the source replacement.
 
 ```text
-ValueTypeDeclaration
-: OrdinalTypeDeclaration
-| ComposedTypeDeclaration
+cu_VariableDeclaratorList
+:	cu_VariableDeclarator { ',' cu_VariableDeclarator }
 ;
 ```
 
-### 22. `OrdinalTypeDeclaration` — O
+### 17. `cu_VariableDeclarator` — O
 
-[Original production in `newlang.ye` (line 117)](../Proposals/newlang.ye#L117).
+[`cu_files.ye`, line 123](../Proposals/cu_files.ye#L123)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `Identifier` with optional initializer uses a declarator form rather than DEC-011/052's name-first binding; `Expression` is defined in the other source.
 
 ```text
-OrdinalTypeDeclaration
-: EnumDeclaration
-| SubrangeDeclaration
+cu_VariableDeclarator
+:	Identifier [ '=' Expression ]
 ;
 ```
 
-### 23. `ComposedTypeDeclaration` — O
+### 18. `cu_TypeDeclaration` — O
 
-[Original production in `newlang.ye` (line 122)](../Proposals/newlang.ye#L122).
+[`cu_files.ye`, line 130](../Proposals/cu_files.ye#L130)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `typedef` form places the type before its name and uses Java-style `TypeParameters`; DEC-011/052 select name-first bindings and square-bracket templates instead.
 
 ```text
-ComposedTypeDeclaration
-: SetDeclaration
-| ArrayDeclaration
-| StructDeclaration
+cu_TypeDeclaration
+:	'typedef' [ TypeParameters ] cu_Type Identifier ';'
 ;
 ```
 
-### 24. `ReferenceTypeDeclaration` — O
+### 19. `cu_Type` — O
 
-[Original production in `newlang.ye` (line 128)](../Proposals/newlang.ye#L128).
+[`cu_files.ye`, line 137](../Proposals/cu_files.ye#L137)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The optional `TypeArguments` reference crosses to the angle-bracket Java-type rule; DEC-011 selects square brackets for template arguments.
 
 ```text
-ReferenceTypeDeclaration
-: ClassDeclaration
-| MixInDeclaration
+cu_Type
+:	cu_BasicType [ TypeArguments ]
 ;
 ```
 
-### 25. `EnumDeclaration` — O / D
+### 20. `cu_BasicType` — O
 
-[Original production in `newlang.ye` (line 135)](../Proposals/newlang.ye#L135).
+[`cu_files.ye`, line 143](../Proposals/cu_files.ye#L143)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The alternatives combine a name with value- and reference-type declarations; this classification and exact source shape remain open.
 
 ```text
-EnumDeclaration
-: 'enum' [ Derivation ] '{' [ EnumDeclaratorList [ ';' [ DeclarationList ] ] ] '}'
+cu_BasicType
+:	cu_Name
+|	cu_ValueTypeDeclaration
+|	cu_ReferenceTypeDeclaration
 ;
 ```
 
-### 26. `EnumDeclaratorList` — O
+### 21. `cu_ValueTypeDeclaration` — O
 
-[Original production in `newlang.ye` (line 139)](../Proposals/newlang.ye#L139).
+[`cu_files.ye`, line 150](../Proposals/cu_files.ye#L150)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The split into ordinal and composed declarations is a proposed type classification, not an adopted rule.
 
 ```text
-EnumDeclaratorList
-: EnumDeclarator { ',' EnumDeclarator }
+cu_ValueTypeDeclaration
+:	cu_OrdinalTypeDeclaration
+|	cu_ComposedTypeDeclaration
 ;
 ```
 
-### 27. `EnumDeclarator` — O
+### 22. `cu_OrdinalTypeDeclaration` — O
 
-[Original production in `newlang.ye` (line 143)](../Proposals/newlang.ye#L143).
+[`cu_files.ye`, line 158](../Proposals/cu_files.ye#L158)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The enum/subrange alternatives are proposed categories; their detailed syntax and semantic restrictions remain open.
 
 ```text
-EnumDeclarator
-: Identifier [ '=' Expression ]
+cu_OrdinalTypeDeclaration
+:	cu_EnumDeclaration
+|	cu_SubrangeDeclaration
 ;
 ```
 
-### 28. `SubrangeDeclaration` — O
+### 23. `cu_ComposedTypeDeclaration` — O
 
-[Original production in `newlang.ye` (line 147)](../Proposals/newlang.ye#L147).
+[`cu_files.ye`, line 166](../Proposals/cu_files.ye#L166)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The set, array, and struct alternatives are proposed categories; the alternatives do not establish an approved type grammar.
 
 ```text
-SubrangeDeclaration
-: 'range' [ Derivation ] '{' Expression '...' Expression [ ';' [ DeclarationList ] ] '}'
+cu_ComposedTypeDeclaration
+:	cu_SetDeclaration
+|	cu_ArrayDeclaration
+|	cu_StructDeclaration
 ;
 ```
 
-### 29. `SetDeclaration` — O
+### 24. `cu_ReferenceTypeDeclaration` — O
 
-[Original production in `newlang.ye` (line 151)](../Proposals/newlang.ye#L151).
+[`cu_files.ye`, line 175](../Proposals/cu_files.ye#L175)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `ClassDeclaration` reference crosses into the Java-type source, while `cu_MixInDeclaration` is undefined; the alternatives are not adopted verbatim.
 
 ```text
-SetDeclaration
-: 'set' [ Derivation ] '{' Type [ ';' [ DeclarationList ] ] '}'
+cu_ReferenceTypeDeclaration
+:	ClassDeclaration
+|	cu_MixInDeclaration
 ;
 ```
 
-### 30. `ArrayDeclaration` — O
+### 25. `cu_EnumDeclaration` — O
 
-[Original production in `newlang.ye` (line 155)](../Proposals/newlang.ye#L155).
+[`cu_files.ye`, line 186](../Proposals/cu_files.ye#L186)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The `enum` body and optional derivation are proposed syntax; `cu_Derivation` is undefined in the source pair.
 
 ```text
-ArrayDeclaration
-: 'array' [ Derivation ] '{' Lambda [ ';' [ DeclarationList ] ] '}'
+cu_EnumDeclaration
+:	'enum' [ cu_Derivation ] '{' [ cu_EnumDeclaratorList [ ';' [ cu_DeclarationList ] ] ] '}'
 ;
 ```
 
-### 31. `StructDeclaration` — O
+### 26. `cu_EnumDeclaratorList` — O
 
-[Original production in `newlang.ye` (line 159)](../Proposals/newlang.ye#L159).
+[`cu_files.ye`, line 192](../Proposals/cu_files.ye#L192)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The comma-separated `cu_EnumDeclarator` list is a proposed source rule; enumerator syntax and value rules remain open.
 
 ```text
-StructDeclaration
-: 'struct' [ Derivation ] '{' [ DeclarationList ] '}'
+cu_EnumDeclaratorList
+:	cu_EnumDeclarator { ',' cu_EnumDeclarator }
 ;
 ```
 
-### 32. `DeclarationList` — O
+### 27. `cu_EnumDeclarator` — O
 
-[Original production in `newlang.ye` (line 163)](../Proposals/newlang.ye#L163).
+[`cu_files.ye`, line 199](../Proposals/cu_files.ye#L199)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** The identifier with optional `= Expression` uses the other source's `Expression`; its exact enum syntax and value semantics are not selected.
 
 ```text
-DeclarationList
-: Declaration { Declaration }
+cu_EnumDeclarator
+:	Identifier [ '=' Expression ]
+;
+```
+
+### 28. `cu_SubrangeDeclaration` — O
+
+[`cu_files.ye`, line 206](../Proposals/cu_files.ye#L206)
+
+**Disposition:** The `range` body uses `Expression` from the other source and undefined `cu_Derivation`; its source syntax and bounds remain open.
+
+```text
+cu_SubrangeDeclaration
+:	'range' [ cu_Derivation ] '{' Expression '...' Expression [ ';' [ cu_DeclarationList ] ] '}'
+;
+```
+
+### 29. `cu_SetDeclaration` — O
+
+[`cu_files.ye`, line 213](../Proposals/cu_files.ye#L213)
+
+**Disposition:** The `set` body uses `cu_Type` and undefined `cu_Derivation`; the syntax and element restrictions are not selected.
+
+```text
+cu_SetDeclaration
+:	'set' [ cu_Derivation ] '{' cu_Type [ ';' [ cu_DeclarationList ] ] '}'
+;
+```
+
+### 30. `cu_ArrayDeclaration` — O
+
+[`cu_files.ye`, line 221](../Proposals/cu_files.ye#L221)
+
+**Disposition:** The `array` body references undefined `cu_Lambda` and `cu_Derivation`; it does not establish a selected array syntax.
+
+```text
+cu_ArrayDeclaration
+:	'array' [ cu_Derivation ] '{' cu_Lambda [ ';' [ cu_DeclarationList ] ] '}'
+;
+```
+
+### 31. `cu_StructDeclaration` — O
+
+[`cu_files.ye`, line 229](../Proposals/cu_files.ye#L229)
+
+**Disposition:** The `struct` body and declaration list are proposed; `cu_Derivation` is undefined and this RHS is not an adopted struct form.
+
+```text
+cu_StructDeclaration
+:	'struct' [ cu_Derivation ] '{' [ cu_DeclarationList ] '}'
+;
+```
+
+### 32. `cu_DeclarationList` — O
+
+[`cu_files.ye`, line 235](../Proposals/cu_files.ye#L235)
+
+**Disposition:** The RHS permits adjacent declarations without a separator; DEC-076's operator/operand model does not adopt this sequence as a parser rule.
+
+```text
+cu_DeclarationList
+:	cu_Declaration { cu_Declaration }
 ;
 ```
 
 ### 33. `ClassDeclaration` — M
 
-[Original production in `newlang.ye` (line 169)](../Proposals/newlang.ye#L169).
+[`javatypes.ye`, line 1](../Proposals/javatypes.ye#L1)
 
-**Accepted outline (not this RHS verbatim):** the accepted class form outline; see the approved [`class-declaration` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its `NormalClassDeclaration` and `EnumDeclaration` alternatives are not themselves the approved class grammar.
 
 ```text
 ClassDeclaration
-: NormalClassDeclaration
-| EnumDeclaration
+:	NormalClassDeclaration
+|	EnumDeclaration
 ;
-```
-
-```ebnf
-class-declaration =
-    [ modifier-list ], "class", identifier,
-    [ template-parameters ], [ superclass ], [ implemented-interfaces ],
-    class-body ;
 ```
 
 ### 34. `NormalClassDeclaration` — M
 
-[Original production in `newlang.ye` (line 174)](../Proposals/newlang.ye#L174).
+[`javatypes.ye`, line 6](../Proposals/javatypes.ye#L6)
 
-**Accepted outline (not this RHS verbatim):** the accepted class form outline; see the approved [`class-declaration` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its modifier, superclass, interface and body sequence is an outline-related concept, not an adopted Java-style declaration RHS.
 
 ```text
 NormalClassDeclaration
-: { ClassModifier } 'class' Identifier [ TypeParameters ] [ Superclass ] [ Superinterfaces ] ClassBody
+:	{ ClassModifier } 'class' Identifier [ TypeParameters ] [ Superclass ] [ Superinterfaces ] ClassBody
 ;
 ```
 
 ### 35. `ClassModifier` — O
 
-[Original production in `newlang.ye` (line 178)](../Proposals/newlang.ye#L178).
+[`javatypes.ye`, line 10](../Proposals/javatypes.ye#L10)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'protected'`, `'private'`, `'abstract'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ClassModifier
-: Annotation
-| 'public'
-| 'protected'
-| 'private'
-| 'abstract'
-| 'static'
-| 'final'
-| 'strictfp'
+:	Annotation
+|	'public'
+|	'protected'
+|	'private'
+|	'abstract'
+|	'static'
+|	'final'
+|	'strictfp'
 ;
 ```
 
 ### 36. `TypeParameters` — O
 
-[Original production in `newlang.ye` (line 189)](../Proposals/newlang.ye#L189).
+[`javatypes.ye`, line 21](../Proposals/javatypes.ye#L21)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `TypeParameterList` and uses `'<'`, `'>'`. The angle-bracket form conflicts with DEC-011's square-bracket templates.
 
 ```text
 TypeParameters
-: '<' TypeParameterList '>'
+:	'<' TypeParameterList '>'
 ;
 ```
 
 ### 37. `TypeParameterList` — O
 
-[Original production in `newlang.ye` (line 193)](../Proposals/newlang.ye#L193).
+[`javatypes.ye`, line 25](../Proposals/javatypes.ye#L25)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `TypeParameter` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 TypeParameterList
-: TypeParameter { ',' TypeParameter }
+:	TypeParameter { ',' TypeParameter }
 ;
 ```
 
 ### 38. `Superclass` — M
 
-[Original production in `newlang.ye` (line 197)](../Proposals/newlang.ye#L197).
+[`javatypes.ye`, line 29](../Proposals/javatypes.ye#L29)
 
-**Accepted outline (not this RHS verbatim):** the accepted optional superclass outline; see the approved [`superclass` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The `extends ClassType` source form and class-type details are not selected by accepting the superclass concept.
 
 ```text
 Superclass
-: 'extends' ClassType
+:	'extends' ClassType
 ;
 ```
 
 ### 39. `Superinterfaces` — M
 
-[Original production in `newlang.ye` (line 201)](../Proposals/newlang.ye#L201).
+[`javatypes.ye`, line 33](../Proposals/javatypes.ye#L33)
 
-**Accepted outline (not this RHS verbatim):** the accepted implemented-interface outline; see the approved [`implemented-interfaces` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The `implements InterfaceTypeList` source form and list details are not selected by accepting implemented interfaces.
 
 ```text
 Superinterfaces
-: 'implements' InterfaceTypeList
+:	'implements' InterfaceTypeList
 ;
 ```
 
 ### 40. `InterfaceTypeList` — O
 
-[Original production in `newlang.ye` (line 205)](../Proposals/newlang.ye#L205).
+[`javatypes.ye`, line 37](../Proposals/javatypes.ye#L37)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `InterfaceType` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 InterfaceTypeList
-: InterfaceType { ',' InterfaceType }
+:	InterfaceType { ',' InterfaceType }
 ;
 ```
 
 ### 41. `ClassBody` — M
 
-[Original production in `newlang.ye` (line 209)](../Proposals/newlang.ye#L209).
+[`javatypes.ye`, line 41](../Proposals/javatypes.ye#L41)
 
-**Accepted outline (not this RHS verbatim):** the accepted class-body outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its repeated `ClassBodyDeclaration` form is not an approved exhaustive body grammar.
 
 ```text
 ClassBody
-: '{' { ClassBodyDeclaration } '}'
+:	'{' { ClassBodyDeclaration } '}'
 ;
 ```
 
 ### 42. `ClassBodyDeclaration` — M
 
-[Original production in `newlang.ye` (line 213)](../Proposals/newlang.ye#L213).
+[`javatypes.ye`, line 45](../Proposals/javatypes.ye#L45)
 
-**Accepted outline (not this RHS verbatim):** the accepted class-body member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its initializer and `ImportDeclaration` alternatives go beyond the outline; the latter is undefined in this source pair.
 
 ```text
 ClassBodyDeclaration
-: ClassMemberDeclaration
-| InstanceInitializer
-| StaticInitializer
-| ConstructorDeclaration
-| ImportDeclaration
+:	ClassMemberDeclaration
+|	InstanceInitializer
+|	StaticInitializer
+|	ConstructorDeclaration
+|	ImportDeclaration
 ;
 ```
 
 ### 43. `ClassMemberDeclaration` — M
 
-[Original production in `newlang.ye` (line 221)](../Proposals/newlang.ye#L221).
+[`javatypes.ye`, line 53](../Proposals/javatypes.ye#L53)
 
-**Accepted outline (not this RHS verbatim):** the accepted class-body member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its field, method, nested-type and empty-member alternatives are not adopted as an exhaustive member grammar.
 
 ```text
 ClassMemberDeclaration
-: FieldDeclaration
-| MethodDeclaration
-| ClassDeclaration
-| InterfaceDeclaration
-| ';'
+:	FieldDeclaration
+|	MethodDeclaration
+|	ClassDeclaration
+|	InterfaceDeclaration
+|	';'
 ;
 ```
 
 ### 44. `FieldDeclaration` — M
 
-[Original production in `newlang.ye` (line 229)](../Proposals/newlang.ye#L229).
+[`javatypes.ye`, line 61](../Proposals/javatypes.ye#L61)
 
-**Accepted outline (not this RHS verbatim):** the accepted field-member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The Java-style modifier/type/declarator ordering is not approved by accepting fields; DEC-011/052 select name-first bindings.
 
 ```text
 FieldDeclaration
-: { FieldModifier } UnannType VariableDeclaratorList ';'
+:	{ FieldModifier } UnannType VariableDeclaratorList ';'
 ;
 ```
 
 ### 45. `FieldModifier` — O
 
-[Original production in `newlang.ye` (line 233)](../Proposals/newlang.ye#L233).
+[`javatypes.ye`, line 65](../Proposals/javatypes.ye#L65)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'protected'`, `'private'`, `'static'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 FieldModifier
-: Annotation
-| 'public'
-| 'protected'
-| 'private'
-| 'static'
-| 'final'
-| 'transient'
-| 'volatile'
+:	Annotation
+|	'public'
+|	'protected'
+|	'private'
+|	'static'
+|	'final'
+|	'transient'
+|	'volatile'
+;
+```
+
+### 46. `VariableDeclaratorList` — O
+
+[`javatypes.ye`, line 76](../Proposals/javatypes.ye#L76)
+
+**Disposition:** Its RHS references `VariableDeclarator` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
+
+```text
+VariableDeclaratorList
+:	VariableDeclarator { ',' VariableDeclarator }
 ;
 ```
 
 ### 47. `VariableDeclarator` — O
 
-[Original production in `newlang.ye` (line 248)](../Proposals/newlang.ye#L248).
+[`javatypes.ye`, line 80](../Proposals/javatypes.ye#L80)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `VariableDeclaratorId`, `VariableInitializer` and uses `'='`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 VariableDeclarator
-: VariableDeclaratorId [ '=' VariableInitializer ]
+:	VariableDeclaratorId [ '=' VariableInitializer ]
 ;
 ```
 
 ### 48. `VariableDeclaratorId` — O
 
-[Original production in `newlang.ye` (line 252)](../Proposals/newlang.ye#L252).
+[`javatypes.ye`, line 84](../Proposals/javatypes.ye#L84)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Identifier`, `Dims`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 VariableDeclaratorId
-: Identifier [ Dims ]
+:	Identifier [ Dims ]
 ;
 ```
 
 ### 49. `VariableInitializer` — O
 
-[Original production in `newlang.ye` (line 256)](../Proposals/newlang.ye#L256).
+[`javatypes.ye`, line 88](../Proposals/javatypes.ye#L88)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Expression`, `ArrayInitializer`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 VariableInitializer
-: Expression
-| ArrayInitializer
+:	Expression
+|	ArrayInitializer
 ;
 ```
 
 ### 50. `UnannType` — O
 
-[Original production in `newlang.ye` (line 261)](../Proposals/newlang.ye#L261).
+[`javatypes.ye`, line 93](../Proposals/javatypes.ye#L93)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannPrimitiveType`, `UnannReferenceType`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannType
-: UnannPrimitiveType
-| UnannReferenceType
+:	UnannPrimitiveType
+|	UnannReferenceType
 ;
 ```
 
 ### 51. `UnannPrimitiveType` — O
 
-[Original production in `newlang.ye` (line 266)](../Proposals/newlang.ye#L266).
+[`javatypes.ye`, line 98](../Proposals/javatypes.ye#L98)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `NumericType` and uses `'boolean'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannPrimitiveType
-: NumericType
-| 'boolean'
+:	NumericType
+|	'boolean'
 ;
 ```
 
 ### 52. `UnannReferenceType` — O
 
-[Original production in `newlang.ye` (line 271)](../Proposals/newlang.ye#L271).
+[`javatypes.ye`, line 103](../Proposals/javatypes.ye#L103)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannClassOrInterfaceType`, `UnannTypeVariable`, `UnannArrayType`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannReferenceType
-: UnannClassOrInterfaceType
-| UnannTypeVariable
-| UnannArrayType
+:	UnannClassOrInterfaceType
+|	UnannTypeVariable
+|	UnannArrayType
 ;
 ```
 
 ### 53. `UnannClassOrInterfaceType` — O
 
-[Original production in `newlang.ye` (line 277)](../Proposals/newlang.ye#L277).
+[`javatypes.ye`, line 109](../Proposals/javatypes.ye#L109)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannClassType`, `UnannInterfaceType`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannClassOrInterfaceType
-: UnannClassType
-| UnannInterfaceType
+:	UnannClassType
+|	UnannInterfaceType
 ;
 ```
 
 ### 54. `UnannClassType` — O
 
-[Original production in `newlang.ye` (line 282)](../Proposals/newlang.ye#L282).
+[`javatypes.ye`, line 114](../Proposals/javatypes.ye#L114)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Identifier`, `TypeArguments`, `UnannClassOrInterfaceType`, `Annotation` and uses `'.'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannClassType
-: Identifier [ TypeArguments ]
-| UnannClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
+:	Identifier [ TypeArguments ]
+|	UnannClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
 ;
 ```
 
 ### 55. `UnannInterfaceType` — O
 
-[Original production in `newlang.ye` (line 287)](../Proposals/newlang.ye#L287).
+[`javatypes.ye`, line 119](../Proposals/javatypes.ye#L119)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannClassType`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannInterfaceType
-: UnannClassType
+:	UnannClassType
 ;
 ```
 
 ### 56. `UnannTypeVariable` — O
 
-[Original production in `newlang.ye` (line 291)](../Proposals/newlang.ye#L291).
+[`javatypes.ye`, line 123](../Proposals/javatypes.ye#L123)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Identifier`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannTypeVariable
-: Identifier
+:	Identifier
 ;
 ```
 
 ### 57. `UnannArrayType` — O
 
-[Original production in `newlang.ye` (line 295)](../Proposals/newlang.ye#L295).
+[`javatypes.ye`, line 127](../Proposals/javatypes.ye#L127)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannPrimitiveType`, `Dims`, `UnannClassOrInterfaceType`, `UnannTypeVariable`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 UnannArrayType
-: UnannPrimitiveType Dims
-| UnannClassOrInterfaceType Dims
-| UnannTypeVariable Dims
+:	UnannPrimitiveType Dims
+|	UnannClassOrInterfaceType Dims
+|	UnannTypeVariable Dims
 ;
 ```
 
 ### 58. `MethodDeclaration` — M
 
-[Original production in `newlang.ye` (line 301)](../Proposals/newlang.ye#L301).
+[`javatypes.ye`, line 133](../Proposals/javatypes.ye#L133)
 
-**Accepted outline (not this RHS verbatim):** the accepted method-member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The Java-style modifier/header/body sequence is not approved by accepting method concepts.
 
 ```text
 MethodDeclaration
-: { MethodModifier } MethodHeader MethodBody
+:	{ MethodModifier } MethodHeader MethodBody
 ;
 ```
 
 ### 59. `MethodModifier` — O
 
-[Original production in `newlang.ye` (line 305)](../Proposals/newlang.ye#L305).
+[`javatypes.ye`, line 137](../Proposals/javatypes.ye#L137)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'protected'`, `'private'`, `'abstract'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 MethodModifier
-: Annotation
-| 'public'
-| 'protected'
-| 'private'
-| 'abstract'
-| 'static'
-| 'final'
-| 'synchronized'
-| 'native'
-| 'strictfp'
+:	Annotation
+|	'public'
+|	'protected'
+|	'private'
+|	'abstract'
+|	'static'
+|	'final'
+|	'synchronized'
+|	'native'
+|	'strictfp'
 ;
 ```
 
 ### 60. `MethodHeader` — O
 
-[Original production in `newlang.ye` (line 318)](../Proposals/newlang.ye#L318).
+[`javatypes.ye`, line 150](../Proposals/javatypes.ye#L150)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Result`, `MethodDeclarator`, `Throws`, `TypeParameters`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 MethodHeader
-: Result MethodDeclarator [ Throws ]
-| TypeParameters { Annotation } Result MethodDeclarator [ Throws ]
+:	Result MethodDeclarator [ Throws ]
+|	TypeParameters { Annotation } Result MethodDeclarator [ Throws ]
 ;
 ```
 
 ### 61. `Result` — O
 
-[Original production in `newlang.ye` (line 323)](../Proposals/newlang.ye#L323).
+[`javatypes.ye`, line 155](../Proposals/javatypes.ye#L155)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `UnannType` and uses `'void'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 Result
-: UnannType
-| 'void'
+:	UnannType
+|	'void'
 ;
 ```
 
 ### 62. `MethodDeclarator` — O
 
-[Original production in `newlang.ye` (line 328)](../Proposals/newlang.ye#L328).
+[`javatypes.ye`, line 160](../Proposals/javatypes.ye#L160)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Identifier`, `FormalParameterList`, `Dims` and uses `'('`, `')'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 MethodDeclarator
-: Identifier '(' [ FormalParameterList ] ')' [ Dims ]
+:	Identifier '(' [ FormalParameterList ] ')' [ Dims ]
 ;
 ```
 
 ### 63. `FormalParameterList` — O
 
-[Original production in `newlang.ye` (line 332)](../Proposals/newlang.ye#L332).
+[`javatypes.ye`, line 164](../Proposals/javatypes.ye#L164)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `FormalParameters`, `LastFormalParameter` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 FormalParameterList
-: FormalParameters ',' LastFormalParameter
-| LastFormalParameter
+:	FormalParameters ',' LastFormalParameter
+|	LastFormalParameter
 ;
 ```
 
 ### 64. `FormalParameters` — O
 
-[Original production in `newlang.ye` (line 337)](../Proposals/newlang.ye#L337).
+[`javatypes.ye`, line 169](../Proposals/javatypes.ye#L169)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `FormalParameter`, `ReceiverParameter` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 FormalParameters
-: FormalParameter { ',' FormalParameter }
-| ReceiverParameter { ',' FormalParameter }
+:	FormalParameter { ',' FormalParameter }
+|	ReceiverParameter { ',' FormalParameter }
 ;
 ```
 
 ### 65. `FormalParameter` — O
 
-[Original production in `newlang.ye` (line 342)](../Proposals/newlang.ye#L342).
+[`javatypes.ye`, line 174](../Proposals/javatypes.ye#L174)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `VariableDeclaratorId`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 FormalParameter
-: { VariableModifier } UnannType VariableDeclaratorId
+:	{ VariableModifier } UnannType VariableDeclaratorId
 ;
 ```
 
 ### 66. `VariableModifier` — O
 
-[Original production in `newlang.ye` (line 346)](../Proposals/newlang.ye#L346).
+[`javatypes.ye`, line 178](../Proposals/javatypes.ye#L178)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'final'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 VariableModifier
-: Annotation
-| 'final'
+:	Annotation
+|	'final'
 ;
 ```
 
 ### 67. `LastFormalParameter` — O
 
-[Original production in `newlang.ye` (line 351)](../Proposals/newlang.ye#L351).
+[`javatypes.ye`, line 183](../Proposals/javatypes.ye#L183)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `Annotation`, `VariableDeclaratorId` and uses `'...'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 LastFormalParameter
-: { VariableModifier } UnannType { Annotation } '...' VariableDeclaratorId
-| FormalParameter
+:	{ VariableModifier } UnannType { Annotation } '...' VariableDeclaratorId
+|	FormalParameter
 ;
 ```
 
 ### 68. `ReceiverParameter` — O
 
-[Original production in `newlang.ye` (line 356)](../Proposals/newlang.ye#L356).
+[`javatypes.ye`, line 188](../Proposals/javatypes.ye#L188)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation`, `UnannType`, `Identifier` and uses `'.'`, `'this'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ReceiverParameter
-: { Annotation } UnannType [ Identifier '.' ] 'this'
+:	{ Annotation } UnannType [ Identifier '.' ] 'this'
 ;
 ```
 
 ### 69. `Throws` — O
 
-[Original production in `newlang.ye` (line 360)](../Proposals/newlang.ye#L360).
+[`javatypes.ye`, line 192](../Proposals/javatypes.ye#L192)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `ExceptionTypeList` and uses `'throws'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 Throws
-: 'throws' ExceptionTypeList
+:	'throws' ExceptionTypeList
 ;
 ```
 
 ### 70. `ExceptionTypeList` — O
 
-[Original production in `newlang.ye` (line 364)](../Proposals/newlang.ye#L364).
+[`javatypes.ye`, line 196](../Proposals/javatypes.ye#L196)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `ExceptionType` and uses `','`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ExceptionTypeList
-: ExceptionType { ',' ExceptionType }
+:	ExceptionType { ',' ExceptionType }
 ;
 ```
 
 ### 71. `ExceptionType` — O
 
-[Original production in `newlang.ye` (line 368)](../Proposals/newlang.ye#L368).
+[`javatypes.ye`, line 200](../Proposals/javatypes.ye#L200)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `ClassType`, `TypeVariable`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ExceptionType
-: ClassType
-| TypeVariable
+:	ClassType
+|	TypeVariable
 ;
 ```
 
 ### 72. `MethodBody` — O
 
-[Original production in `newlang.ye` (line 373)](../Proposals/newlang.ye#L373).
+[`javatypes.ye`, line 205](../Proposals/javatypes.ye#L205)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Block` and uses `';'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 MethodBody
-: Block
-| ';'
+:	Block
+|	';'
 ;
 ```
 
 ### 73. `InstanceInitializer` — O
 
-[Original production in `newlang.ye` (line 378)](../Proposals/newlang.ye#L378).
+[`javatypes.ye`, line 210](../Proposals/javatypes.ye#L210)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Block`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 InstanceInitializer
-: Block
+:	Block
 ;
 ```
 
 ### 74. `StaticInitializer` — O
 
-[Original production in `newlang.ye` (line 382)](../Proposals/newlang.ye#L382).
+[`javatypes.ye`, line 214](../Proposals/javatypes.ye#L214)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Block` and uses `'static'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 StaticInitializer
-: 'static' Block
+:	'static' Block
 ;
 ```
 
 ### 75. `ConstructorDeclaration` — M
 
-[Original production in `newlang.ye` (line 386)](../Proposals/newlang.ye#L386).
+[`javatypes.ye`, line 218](../Proposals/javatypes.ye#L218)
 
-**Accepted outline (not this RHS verbatim):** the accepted constructor-member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The modifier/declarator/throws/body sequence is not approved by accepting constructor concepts.
 
 ```text
 ConstructorDeclaration
-: { ConstructorModifier } ConstructorDeclarator [ Throws ] ConstructorBody
+:	{ ConstructorModifier } ConstructorDeclarator [ Throws ] ConstructorBody
 ;
 ```
 
 ### 76. `ConstructorModifier` — O
 
-[Original production in `newlang.ye` (line 390)](../Proposals/newlang.ye#L390).
+[`javatypes.ye`, line 222](../Proposals/javatypes.ye#L222)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'protected'`, `'private'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ConstructorModifier
-: Annotation
-| 'public'
-| 'protected'
-| 'private'
+:	Annotation
+|	'public'
+|	'protected'
+|	'private'
 ;
 ```
 
 ### 77. `ConstructorDeclarator` — O
 
-[Original production in `newlang.ye` (line 397)](../Proposals/newlang.ye#L397).
+[`javatypes.ye`, line 229](../Proposals/javatypes.ye#L229)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `TypeParameters`, `SimpleTypeName`, `FormalParameterList` and uses `'('`, `')'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ConstructorDeclarator
-: [ TypeParameters ] SimpleTypeName '(' [ FormalParameterList ] ')'
+:	[ TypeParameters ] SimpleTypeName '(' [ FormalParameterList ] ')'
 ;
 ```
 
 ### 78. `ConstructorBody` — O
 
-[Original production in `newlang.ye` (line 401)](../Proposals/newlang.ye#L401).
+[`javatypes.ye`, line 233](../Proposals/javatypes.ye#L233)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `ExplicitConstructorInvocation`, `BlockStatements` and uses `'{'`, `'}'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ConstructorBody
-: '{' [ ExplicitConstructorInvocation ] [ BlockStatements ] '}'
+:	'{' [ ExplicitConstructorInvocation ] [ BlockStatements ] '}'
 ;
 ```
 
 ### 79. `ExplicitConstructorInvocation` — O
 
-[Original production in `newlang.ye` (line 405)](../Proposals/newlang.ye#L405).
+[`javatypes.ye`, line 237](../Proposals/javatypes.ye#L237)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `TypeArguments`, `ArgumentList`, `ExpressionName`, `Primary` and uses `'this'`, `'('`, `')'`, `';'`. The explicit Java constructor-invocation forms are not selected.
 
 ```text
 ExplicitConstructorInvocation
-: [ TypeArguments ] 'this' '(' [ ArgumentList ] ')' ';'
-| [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
-| ExpressionName '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
-| Primary '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+:	[ TypeArguments ] 'this' '(' [ ArgumentList ] ')' ';'
+|	[ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+|	ExpressionName '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
+|	Primary '.' [ TypeArguments ] 'super' '(' [ ArgumentList ] ')' ';'
 ;
 ```
 
-### 80. `EnumDeclaration` — J / D
+### 80. `EnumDeclaration` — J
 
-[Original production in `newlang.ye` (line 412)](../Proposals/newlang.ye#L412).
+[`javatypes.ye`, line 244](../Proposals/javatypes.ye#L244)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ClassModifier`, `Identifier`, `Superinterfaces`, `EnumBody` and uses `'enum'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumDeclaration
-: { ClassModifier } 'enum' Identifier [ Superinterfaces ] EnumBody
+:	{ ClassModifier } 'enum' Identifier [ Superinterfaces ] EnumBody
 ;
 ```
 
 ### 81. `EnumBody` — J
 
-[Original production in `newlang.ye` (line 416)](../Proposals/newlang.ye#L416).
+[`javatypes.ye`, line 248](../Proposals/javatypes.ye#L248)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `EnumConstantList`, `EnumBodyDeclarations` and uses `'{'`, `','`, `'}'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumBody
-: '{' [ EnumConstantList ] [ ',' ] [ EnumBodyDeclarations ] '}'
+:	'{' [ EnumConstantList ] [ ',' ] [ EnumBodyDeclarations ] '}'
 ;
 ```
 
 ### 82. `EnumConstantList` — J
 
-[Original production in `newlang.ye` (line 420)](../Proposals/newlang.ye#L420).
+[`javatypes.ye`, line 252](../Proposals/javatypes.ye#L252)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `EnumConstant` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumConstantList
-: EnumConstant { ',' EnumConstant }
+:	EnumConstant { ',' EnumConstant }
 ;
 ```
 
 ### 83. `EnumConstant` — J
 
-[Original production in `newlang.ye` (line 424)](../Proposals/newlang.ye#L424).
+[`javatypes.ye`, line 256](../Proposals/javatypes.ye#L256)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `EnumConstantModifier`, `Identifier`, `ArgumentList`, `ClassBody` and uses `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumConstant
-: { EnumConstantModifier } Identifier [ '(' [ ArgumentList ] ')' ] [ ClassBody ]
+:	{ EnumConstantModifier } Identifier [ '(' [ ArgumentList ] ')' ] [ ClassBody ]
 ;
 ```
 
 ### 84. `EnumConstantModifier` — J
 
-[Original production in `newlang.ye` (line 428)](../Proposals/newlang.ye#L428).
+[`javatypes.ye`, line 260](../Proposals/javatypes.ye#L260)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumConstantModifier
-: Annotation
+:	Annotation
 ;
 ```
 
 ### 85. `EnumBodyDeclarations` — J
 
-[Original production in `newlang.ye` (line 432)](../Proposals/newlang.ye#L432).
+[`javatypes.ye`, line 264](../Proposals/javatypes.ye#L264)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ClassBodyDeclaration` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumBodyDeclarations
-: ';' { ClassBodyDeclaration }
+:	';' { ClassBodyDeclaration }
 ;
 ```
 
 ### 86. `InterfaceDeclaration` — M
 
-[Original production in `newlang.ye` (line 438)](../Proposals/newlang.ye#L438).
+[`javatypes.ye`, line 270](../Proposals/javatypes.ye#L270)
 
-**Accepted outline (not this RHS verbatim):** the accepted nested-interface outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The normal-interface and annotation-type alternatives are not approved merely by accepting nested interfaces.
 
 ```text
 InterfaceDeclaration
-: NormalInterfaceDeclaration
-| AnnotationTypeDeclaration
+:	NormalInterfaceDeclaration
+|	AnnotationTypeDeclaration
 ;
 ```
 
 ### 87. `NormalInterfaceDeclaration` — M
 
-[Original production in `newlang.ye` (line 443)](../Proposals/newlang.ye#L443).
+[`javatypes.ye`, line 275](../Proposals/javatypes.ye#L275)
 
-**Accepted outline (not this RHS verbatim):** the accepted nested-interface outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): The Java-style modifier, type-parameter, extension and body syntax is not selected by the interface concept.
 
 ```text
 NormalInterfaceDeclaration
-: { InterfaceModifier } 'interface' Identifier [ TypeParameters ] [ ExtendsInterfaces ] InterfaceBody
+:	{ InterfaceModifier } 'interface' Identifier [ TypeParameters ] [ ExtendsInterfaces ] InterfaceBody
 ;
 ```
 
 ### 88. `InterfaceModifier` — O
 
-[Original production in `newlang.ye` (line 447)](../Proposals/newlang.ye#L447).
+[`javatypes.ye`, line 279](../Proposals/javatypes.ye#L279)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'protected'`, `'private'`, `'abstract'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 InterfaceModifier
-: Annotation
-| 'public'
-| 'protected'
-| 'private'
-| 'abstract'
-| 'static'
-| 'strictfp'
+:	Annotation
+|	'public'
+|	'protected'
+|	'private'
+|	'abstract'
+|	'static'
+|	'strictfp'
 ;
 ```
 
 ### 89. `ExtendsInterfaces` — O
 
-[Original production in `newlang.ye` (line 457)](../Proposals/newlang.ye#L457).
+[`javatypes.ye`, line 289](../Proposals/javatypes.ye#L289)
 
-**Not provisionally accepted:** This proposal RHS is not a selected rule; its source spelling or detailed requirements remain unresolved and may conflict with DEC-011, DEC-051, DEC-076, or Q-012 as applicable. The SEM-003 crosswalk above records tentative alternatives only.
+**Disposition:** Its RHS references `InterfaceTypeList` and uses `'extends'`. This exact source rule and its detailed restrictions remain open, not provisionally accepted.
 
 ```text
 ExtendsInterfaces
-: 'extends' InterfaceTypeList
+:	'extends' InterfaceTypeList
 ;
 ```
 
 ### 90. `InterfaceBody` — M
 
-[Original production in `newlang.ye` (line 461)](../Proposals/newlang.ye#L461).
+[`javatypes.ye`, line 293](../Proposals/javatypes.ye#L293)
 
-**Accepted outline (not this RHS verbatim):** the accepted nested-interface body outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its repeated `InterfaceMemberDeclaration` form is not an approved exhaustive interface-body grammar.
 
 ```text
 InterfaceBody
-: '{' { InterfaceMemberDeclaration } '}'
+:	'{' { InterfaceMemberDeclaration } '}'
 ;
 ```
 
 ### 91. `InterfaceMemberDeclaration` — M
 
-[Original production in `newlang.ye` (line 465)](../Proposals/newlang.ye#L465).
+[`javatypes.ye`, line 297](../Proposals/javatypes.ye#L297)
 
-**Accepted outline (not this RHS verbatim):** the accepted nested-interface member outline; see the approved [`class-body` EBNF](#what-is-provisionally-accepted). Detailed syntax for this production remains open.
+**Disposition:** [Model-level only](#purpose-and-status): Its constant, method, nested-type and empty-member alternatives are not adopted as an exhaustive interface grammar.
 
 ```text
 InterfaceMemberDeclaration
-: ConstantDeclaration
-| InterfaceMethodDeclaration
-| ClassDeclaration
-| InterfaceDeclaration
-| ';'
+:	ConstantDeclaration
+|	InterfaceMethodDeclaration
+|	ClassDeclaration
+|	InterfaceDeclaration
+|	';'
 ;
 ```
 
 ### 92. `ConstantDeclaration` — J
 
-[Original production in `newlang.ye` (line 473)](../Proposals/newlang.ye#L473).
+[`javatypes.ye`, line 305](../Proposals/javatypes.ye#L305)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConstantModifier`, `UnannType`, `VariableDeclaratorList` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConstantDeclaration
-: { ConstantModifier } UnannType VariableDeclaratorList ';'
+:	{ ConstantModifier } UnannType VariableDeclaratorList ';'
 ;
 ```
 
 ### 93. `ConstantModifier` — J
 
-[Original production in `newlang.ye` (line 477)](../Proposals/newlang.ye#L477).
+[`javatypes.ye`, line 309](../Proposals/javatypes.ye#L309)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'static'`, `'final'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConstantModifier
-: Annotation
-| 'public'
-| 'static'
-| 'final'
+:	Annotation
+|	'public'
+|	'static'
+|	'final'
 ;
 ```
 
 ### 94. `InterfaceMethodDeclaration` — J
 
-[Original production in `newlang.ye` (line 484)](../Proposals/newlang.ye#L484).
+[`javatypes.ye`, line 316](../Proposals/javatypes.ye#L316)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `InterfaceMethodModifier`, `MethodHeader`, `MethodBody`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 InterfaceMethodDeclaration
-: { InterfaceMethodModifier } MethodHeader MethodBody
+:	{ InterfaceMethodModifier } MethodHeader MethodBody
 ;
 ```
 
 ### 95. `InterfaceMethodModifier` — J
 
-[Original production in `newlang.ye` (line 488)](../Proposals/newlang.ye#L488).
+[`javatypes.ye`, line 320](../Proposals/javatypes.ye#L320)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'abstract'`, `'default'`, `'static'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 InterfaceMethodModifier
-: Annotation
-| 'public'
-| 'abstract'
-| 'default'
-| 'static'
-| 'strictfp'
+:	Annotation
+|	'public'
+|	'abstract'
+|	'default'
+|	'static'
+|	'strictfp'
 ;
 ```
 
 ### 96. `AnnotationTypeDeclaration` — J
 
-[Original production in `newlang.ye` (line 497)](../Proposals/newlang.ye#L497).
+[`javatypes.ye`, line 329](../Proposals/javatypes.ye#L329)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `InterfaceModifier`, `Identifier`, `AnnotationTypeBody` and uses `'@'`, `'interface'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AnnotationTypeDeclaration
-: { InterfaceModifier } '@' 'interface' Identifier AnnotationTypeBody
+:	{ InterfaceModifier } '@' 'interface' Identifier AnnotationTypeBody
 ;
 ```
 
 ### 97. `AnnotationTypeBody` — J
 
-[Original production in `newlang.ye` (line 501)](../Proposals/newlang.ye#L501).
+[`javatypes.ye`, line 333](../Proposals/javatypes.ye#L333)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `AnnotationTypeMemberDeclaration` and uses `'{'`, `'}'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AnnotationTypeBody
-: '{' { AnnotationTypeMemberDeclaration } '}'
+:	'{' { AnnotationTypeMemberDeclaration } '}'
 ;
 ```
 
 ### 98. `AnnotationTypeMemberDeclaration` — J
 
-[Original production in `newlang.ye` (line 505)](../Proposals/newlang.ye#L505).
+[`javatypes.ye`, line 337](../Proposals/javatypes.ye#L337)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `AnnotationTypeElementDeclaration`, `ConstantDeclaration`, `ClassDeclaration`, `InterfaceDeclaration` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AnnotationTypeMemberDeclaration
-: AnnotationTypeElementDeclaration
-| ConstantDeclaration
-| ClassDeclaration
-| InterfaceDeclaration
-| ';'
+:	AnnotationTypeElementDeclaration
+|	ConstantDeclaration
+|	ClassDeclaration
+|	InterfaceDeclaration
+|	';'
 ;
 ```
 
 ### 99. `AnnotationTypeElementDeclaration` — J
 
-[Original production in `newlang.ye` (line 513)](../Proposals/newlang.ye#L513).
+[`javatypes.ye`, line 345](../Proposals/javatypes.ye#L345)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `AnnotationTypeElementModifier`, `UnannType`, `Identifier`, `Dims` and uses `'('`, `')'`, `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AnnotationTypeElementDeclaration
-: { AnnotationTypeElementModifier } UnannType Identifier '(' ')' [ Dims ] [ DefaultValue ] ';'
+:	{ AnnotationTypeElementModifier } UnannType Identifier '(' ')' [ Dims ] [ DefaultValue ] ';'
 ;
 ```
 
 ### 100. `AnnotationTypeElementModifier` — J
 
-[Original production in `newlang.ye` (line 517)](../Proposals/newlang.ye#L517).
+[`javatypes.ye`, line 349](../Proposals/javatypes.ye#L349)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation` and uses `'public'`, `'abstract'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AnnotationTypeElementModifier
-: Annotation
-| 'public'
-| 'abstract'
+:	Annotation
+|	'public'
+|	'abstract'
 ;
 ```
 
 ### 101. `DefaultValue` — J
 
-[Original production in `newlang.ye` (line 523)](../Proposals/newlang.ye#L523).
+[`javatypes.ye`, line 355](../Proposals/javatypes.ye#L355)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ElementValue` and uses `'default'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 DefaultValue
-: 'default' ElementValue
+:	'default' ElementValue
 ;
 ```
 
 ### 102. `Annotation` — J
 
-[Original production in `newlang.ye` (line 527)](../Proposals/newlang.ye#L527).
+[`javatypes.ye`, line 359](../Proposals/javatypes.ye#L359)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `NormalAnnotation`, `MarkerAnnotation`, `SingleElementAnnotation`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Annotation
-: NormalAnnotation
-| MarkerAnnotation
-| SingleElementAnnotation
+:	NormalAnnotation
+|	MarkerAnnotation
+|	SingleElementAnnotation
 ;
 ```
 
 ### 103. `NormalAnnotation` — J
 
-[Original production in `newlang.ye` (line 533)](../Proposals/newlang.ye#L533).
+[`javatypes.ye`, line 365](../Proposals/javatypes.ye#L365)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeName`, `ElementValuePairList` and uses `'@'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 NormalAnnotation
-: '@' TypeName '(' [ ElementValuePairList ] ')'
+:	'@' TypeName '(' [ ElementValuePairList ] ')'
 ;
 ```
 
 ### 104. `ElementValuePairList` — J
 
-[Original production in `newlang.ye` (line 537)](../Proposals/newlang.ye#L537).
+[`javatypes.ye`, line 369](../Proposals/javatypes.ye#L369)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ElementValuePair` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ElementValuePairList
-: ElementValuePair { ',' ElementValuePair }
+:	ElementValuePair { ',' ElementValuePair }
 ;
 ```
 
 ### 105. `ElementValuePair` — J
 
-[Original production in `newlang.ye` (line 541)](../Proposals/newlang.ye#L541).
+[`javatypes.ye`, line 373](../Proposals/javatypes.ye#L373)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `ElementValue` and uses `'='`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ElementValuePair
-: Identifier '=' ElementValue
+:	Identifier '=' ElementValue
 ;
 ```
 
 ### 106. `ElementValue` — J
 
-[Original production in `newlang.ye` (line 545)](../Proposals/newlang.ye#L545).
+[`javatypes.ye`, line 377](../Proposals/javatypes.ye#L377)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConditionalExpression`, `ElementValueArrayInitializer`, `Annotation`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ElementValue
-: ConditionalExpression
-| ElementValueArrayInitializer
-| Annotation
+:	ConditionalExpression
+|	ElementValueArrayInitializer
+|	Annotation
 ;
 ```
 
 ### 107. `ElementValueArrayInitializer` — J
 
-[Original production in `newlang.ye` (line 551)](../Proposals/newlang.ye#L551).
+[`javatypes.ye`, line 383](../Proposals/javatypes.ye#L383)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ElementValueList` and uses `'{'`, `','`, `'}'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ElementValueArrayInitializer
-: '{' [ ElementValueList ] [ ',' ] '}'
+:	'{' [ ElementValueList ] [ ',' ] '}'
 ;
 ```
 
 ### 108. `ElementValueList` — J
 
-[Original production in `newlang.ye` (line 555)](../Proposals/newlang.ye#L555).
+[`javatypes.ye`, line 387](../Proposals/javatypes.ye#L387)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ElementValue` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ElementValueList
-: ElementValue { ',' ElementValue }
+:	ElementValue { ',' ElementValue }
 ;
 ```
 
 ### 109. `MarkerAnnotation` — J
 
-[Original production in `newlang.ye` (line 559)](../Proposals/newlang.ye#L559).
+[`javatypes.ye`, line 391](../Proposals/javatypes.ye#L391)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeName` and uses `'@'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 MarkerAnnotation
-: '@' TypeName
+:	'@' TypeName
 ;
 ```
 
 ### 110. `SingleElementAnnotation` — J
 
-[Original production in `newlang.ye` (line 563)](../Proposals/newlang.ye#L563).
+[`javatypes.ye`, line 395](../Proposals/javatypes.ye#L395)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeName`, `ElementValue` and uses `'@'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SingleElementAnnotation
-: '@' TypeName '(' ElementValue ')'
+:	'@' TypeName '(' ElementValue ')'
 ;
 ```
 
 ### 111. `ArrayInitializer` — J
 
-[Original production in `newlang.ye` (line 569)](../Proposals/newlang.ye#L569).
+[`javatypes.ye`, line 401](../Proposals/javatypes.ye#L401)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableInitializerList` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ArrayInitializer
-: { [ VariableInitializerList ] [ ',' ] }
+:	{ [ VariableInitializerList ] [ ',' ] }
 ;
 ```
 
 ### 112. `VariableInitializerList` — J
 
-[Original production in `newlang.ye` (line 573)](../Proposals/newlang.ye#L573).
+[`javatypes.ye`, line 405](../Proposals/javatypes.ye#L405)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableInitializer` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 VariableInitializerList
-: VariableInitializer { ',' VariableInitializer }
+:	VariableInitializer { ',' VariableInitializer }
 ;
 ```
 
 ### 113. `Block` — J
 
-[Original production in `newlang.ye` (line 579)](../Proposals/newlang.ye#L579).
+[`javatypes.ye`, line 411](../Proposals/javatypes.ye#L411)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `BlockStatements` and uses `'{'`, `'}'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Block
-: '{' [ BlockStatements ] '}'
+:	'{' [ BlockStatements ] '}'
 ;
 ```
 
 ### 114. `BlockStatements` — J
 
-[Original production in `newlang.ye` (line 583)](../Proposals/newlang.ye#L583).
+[`javatypes.ye`, line 415](../Proposals/javatypes.ye#L415)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `BlockStatement`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 BlockStatements
-: BlockStatement { BlockStatement }
+:	BlockStatement { BlockStatement }
 ;
 ```
 
 ### 115. `BlockStatement` — J
 
-[Original production in `newlang.ye` (line 587)](../Proposals/newlang.ye#L587).
+[`javatypes.ye`, line 419](../Proposals/javatypes.ye#L419)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `LocalVariableDeclarationStatement`, `ClassDeclaration`, `Statement`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 BlockStatement
-: LocalVariableDeclarationStatement
-| ClassDeclaration
-| Statement
+:	LocalVariableDeclarationStatement
+|	ClassDeclaration
+|	Statement
 ;
 ```
 
 ### 116. `LocalVariableDeclarationStatement` — J
 
-[Original production in `newlang.ye` (line 593)](../Proposals/newlang.ye#L593).
+[`javatypes.ye`, line 425](../Proposals/javatypes.ye#L425)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `LocalVariableDeclaration` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LocalVariableDeclarationStatement
-: LocalVariableDeclaration ';'
+:	LocalVariableDeclaration ';'
 ;
 ```
 
 ### 117. `LocalVariableDeclaration` — J
 
-[Original production in `newlang.ye` (line 597)](../Proposals/newlang.ye#L597).
+[`javatypes.ye`, line 429](../Proposals/javatypes.ye#L429)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `VariableDeclaratorList`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LocalVariableDeclaration
-: { VariableModifier } UnannType VariableDeclaratorList
+:	{ VariableModifier } UnannType VariableDeclaratorList
 ;
 ```
 
 ### 118. `Statement` — J
 
-[Original production in `newlang.ye` (line 601)](../Proposals/newlang.ye#L601).
+[`javatypes.ye`, line 433](../Proposals/javatypes.ye#L433)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementWithoutTrailingSubstatement`, `LabeledStatement`, `IfThenStatement`, `IfThenElseStatement`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Statement
-: StatementWithoutTrailingSubstatement
-| LabeledStatement
-| IfThenStatement
-| IfThenElseStatement
-| WhileStatement
-| ForStatement
+:	StatementWithoutTrailingSubstatement
+|	LabeledStatement
+|	IfThenStatement
+|	IfThenElseStatement
+|	WhileStatement
+|	ForStatement
 ;
 ```
 
 ### 119. `StatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 610)](../Proposals/newlang.ye#L610).
+[`javatypes.ye`, line 442](../Proposals/javatypes.ye#L442)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementWithoutTrailingSubstatement`, `LabeledStatementNoShortIf`, `IfThenElseStatementNoShortIf`, `WhileStatementNoShortIf`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 StatementNoShortIf
-: StatementWithoutTrailingSubstatement
-| LabeledStatementNoShortIf
-| IfThenElseStatementNoShortIf
-| WhileStatementNoShortIf
-| ForStatementNoShortIf
+:	StatementWithoutTrailingSubstatement
+|	LabeledStatementNoShortIf
+|	IfThenElseStatementNoShortIf
+|	WhileStatementNoShortIf
+|	ForStatementNoShortIf
 ;
 ```
 
 ### 120. `StatementWithoutTrailingSubstatement` — J
 
-[Original production in `newlang.ye` (line 618)](../Proposals/newlang.ye#L618).
+[`javatypes.ye`, line 450](../Proposals/javatypes.ye#L450)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Block`, `EmptyStatement`, `ExpressionStatement`, `AssertStatement`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 StatementWithoutTrailingSubstatement
-: Block
-| EmptyStatement
-| ExpressionStatement
-| AssertStatement
-| SwitchStatement
-| DoStatement
-| BreakStatement
-| ContinueStatement
-| ReturnStatement
-| SynchronizedStatement
-| ThrowStatement
-| TryStatement
+:	Block
+|	EmptyStatement
+|	ExpressionStatement
+|	AssertStatement
+|	SwitchStatement
+|	DoStatement
+|	BreakStatement
+|	ContinueStatement
+|	ReturnStatement
+|	SynchronizedStatement
+|	ThrowStatement
+|	TryStatement
 ;
 ```
 
 ### 121. `EmptyStatement` — J
 
-[Original production in `newlang.ye` (line 633)](../Proposals/newlang.ye#L633).
+[`javatypes.ye`, line 465](../Proposals/javatypes.ye#L465)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EmptyStatement
-: ';'
+:	';'
 ;
 ```
 
 ### 122. `LabeledStatement` — J
 
-[Original production in `newlang.ye` (line 637)](../Proposals/newlang.ye#L637).
+[`javatypes.ye`, line 469](../Proposals/javatypes.ye#L469)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `Statement` and uses `':'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LabeledStatement
-: Identifier ':' Statement
+:	Identifier ':' Statement
 ;
 ```
 
 ### 123. `LabeledStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 641)](../Proposals/newlang.ye#L641).
+[`javatypes.ye`, line 473](../Proposals/javatypes.ye#L473)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `StatementNoShortIf` and uses `':'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LabeledStatementNoShortIf
-: Identifier ':' StatementNoShortIf
+:	Identifier ':' StatementNoShortIf
 ;
 ```
 
 ### 124. `ExpressionStatement` — J
 
-[Original production in `newlang.ye` (line 645)](../Proposals/newlang.ye#L645).
+[`javatypes.ye`, line 477](../Proposals/javatypes.ye#L477)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementExpression` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ExpressionStatement
-: StatementExpression ';'
+:	StatementExpression ';'
 ;
 ```
 
 ### 125. `StatementExpression` — J
 
-[Original production in `newlang.ye` (line 649)](../Proposals/newlang.ye#L649).
+[`javatypes.ye`, line 481](../Proposals/javatypes.ye#L481)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Assignment`, `PreIncrementExpression`, `PreDecrementExpression`, `PostIncrementExpression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 StatementExpression
-: Assignment
-| PreIncrementExpression
-| PreDecrementExpression
-| PostIncrementExpression
-| PostDecrementExpression
-| MethodInvocation
-| ClassInstanceCreationExpression
+:	Assignment
+|	PreIncrementExpression
+|	PreDecrementExpression
+|	PostIncrementExpression
+|	PostDecrementExpression
+|	MethodInvocation
+|	ClassInstanceCreationExpression
 ;
 ```
 
 ### 126. `IfThenStatement` — J
 
-[Original production in `newlang.ye` (line 659)](../Proposals/newlang.ye#L659).
+[`javatypes.ye`, line 491](../Proposals/javatypes.ye#L491)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `Statement` and uses `'if'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 IfThenStatement
-: 'if' '(' Expression ')' Statement
+:	'if' '(' Expression ')' Statement
 ;
 ```
 
 ### 127. `IfThenElseStatement` — J
 
-[Original production in `newlang.ye` (line 663)](../Proposals/newlang.ye#L663).
+[`javatypes.ye`, line 495](../Proposals/javatypes.ye#L495)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `StatementNoShortIf`, `Statement` and uses `'if'`, `'('`, `')'`, `'else'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 IfThenElseStatement
-: 'if' '(' Expression ')' StatementNoShortIf 'else' Statement
+:	'if' '(' Expression ')' StatementNoShortIf 'else' Statement
 ;
 ```
 
 ### 128. `IfThenElseStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 667)](../Proposals/newlang.ye#L667).
+[`javatypes.ye`, line 499](../Proposals/javatypes.ye#L499)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `StatementNoShortIf` and uses `'if'`, `'('`, `')'`, `'else'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 IfThenElseStatementNoShortIf
-: 'if' '(' Expression ')' StatementNoShortIf 'else' StatementNoShortIf
+:	'if' '(' Expression ')' StatementNoShortIf 'else' StatementNoShortIf
 ;
 ```
 
 ### 129. `AssertStatement` — J
 
-[Original production in `newlang.ye` (line 671)](../Proposals/newlang.ye#L671).
+[`javatypes.ye`, line 503](../Proposals/javatypes.ye#L503)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression` and uses `'assert'`, `';'`, `':'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AssertStatement
-: 'assert' Expression ';'
-| 'assert' Expression ':' Expression ';'
+:	'assert' Expression ';'
+|	'assert' Expression ':' Expression ';'
 ;
 ```
 
 ### 130. `SwitchStatement` — J
 
-[Original production in `newlang.ye` (line 676)](../Proposals/newlang.ye#L676).
+[`javatypes.ye`, line 508](../Proposals/javatypes.ye#L508)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `SwitchBlock` and uses `'switch'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SwitchStatement
-: 'switch' '(' Expression ')' SwitchBlock
+:	'switch' '(' Expression ')' SwitchBlock
 ;
 ```
 
 ### 131. `SwitchBlock` — J
 
-[Original production in `newlang.ye` (line 680)](../Proposals/newlang.ye#L680).
+[`javatypes.ye`, line 512](../Proposals/javatypes.ye#L512)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `SwitchBlockStatementGroup`, `SwitchLabel` and uses `'{'`, `'}'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SwitchBlock
-: '{' { SwitchBlockStatementGroup } { SwitchLabel } '}'
+:	'{' { SwitchBlockStatementGroup } { SwitchLabel } '}'
 ;
 ```
 
 ### 132. `SwitchBlockStatementGroup` — J
 
-[Original production in `newlang.ye` (line 684)](../Proposals/newlang.ye#L684).
+[`javatypes.ye`, line 516](../Proposals/javatypes.ye#L516)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `SwitchLabels`, `BlockStatements`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SwitchBlockStatementGroup
-: SwitchLabels BlockStatements
+:	SwitchLabels BlockStatements
 ;
 ```
 
 ### 133. `SwitchLabels` — J
 
-[Original production in `newlang.ye` (line 688)](../Proposals/newlang.ye#L688).
+[`javatypes.ye`, line 520](../Proposals/javatypes.ye#L520)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `SwitchLabel`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SwitchLabels
-: SwitchLabel { SwitchLabel }
+:	SwitchLabel { SwitchLabel }
 ;
 ```
 
 ### 134. `SwitchLabel` — J
 
-[Original production in `newlang.ye` (line 692)](../Proposals/newlang.ye#L692).
+[`javatypes.ye`, line 524](../Proposals/javatypes.ye#L524)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConstantExpression`, `EnumConstantName` and uses `'case'`, `':'`, `'default'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SwitchLabel
-: 'case' ConstantExpression ':'
-| 'case' EnumConstantName ':'
-| 'default' ':'
+:	'case' ConstantExpression ':'
+|	'case' EnumConstantName ':'
+|	'default' ':'
 ;
 ```
 
 ### 135. `EnumConstantName` — J
 
-[Original production in `newlang.ye` (line 698)](../Proposals/newlang.ye#L698).
+[`javatypes.ye`, line 530](../Proposals/javatypes.ye#L530)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnumConstantName
-: Identifier
+:	Identifier
 ;
 ```
 
 ### 136. `WhileStatement` — J
 
-[Original production in `newlang.ye` (line 702)](../Proposals/newlang.ye#L702).
+[`javatypes.ye`, line 534](../Proposals/javatypes.ye#L534)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `Statement` and uses `'while'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 WhileStatement
-: 'while' '(' Expression ')' Statement
+:	'while' '(' Expression ')' Statement
 ;
 ```
 
 ### 137. `WhileStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 706)](../Proposals/newlang.ye#L706).
+[`javatypes.ye`, line 538](../Proposals/javatypes.ye#L538)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `StatementNoShortIf` and uses `'while'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 WhileStatementNoShortIf
-: 'while' '(' Expression ')' StatementNoShortIf
+:	'while' '(' Expression ')' StatementNoShortIf
 ;
 ```
 
 ### 138. `DoStatement` — J
 
-[Original production in `newlang.ye` (line 710)](../Proposals/newlang.ye#L710).
+[`javatypes.ye`, line 542](../Proposals/javatypes.ye#L542)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Statement`, `Expression` and uses `'do'`, `'while'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 DoStatement
-: 'do' Statement 'while' '(' Expression ')' ';'
+:	'do' Statement 'while' '(' Expression ')' ';'
 ;
 ```
 
 ### 139. `ForStatement` — J
 
-[Original production in `newlang.ye` (line 714)](../Proposals/newlang.ye#L714).
+[`javatypes.ye`, line 546](../Proposals/javatypes.ye#L546)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `BasicForStatement`, `EnhancedForStatement`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ForStatement
-: BasicForStatement
-| EnhancedForStatement
+:	BasicForStatement
+|	EnhancedForStatement
 ;
 ```
 
 ### 140. `ForStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 719)](../Proposals/newlang.ye#L719).
+[`javatypes.ye`, line 551](../Proposals/javatypes.ye#L551)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `BasicForStatementNoShortIf`, `EnhancedForStatementNoShortIf`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ForStatementNoShortIf
-: BasicForStatementNoShortIf
-| EnhancedForStatementNoShortIf
+:	BasicForStatementNoShortIf
+|	EnhancedForStatementNoShortIf
 ;
 ```
 
 ### 141. `BasicForStatement` — J
 
-[Original production in `newlang.ye` (line 724)](../Proposals/newlang.ye#L724).
+[`javatypes.ye`, line 556](../Proposals/javatypes.ye#L556)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ForInit`, `Expression`, `ForUpdate`, `Statement` and uses `'for'`, `'('`, `';'`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 BasicForStatement
-: 'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' Statement
+:	'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' Statement
 ;
 ```
 
 ### 142. `BasicForStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 728)](../Proposals/newlang.ye#L728).
+[`javatypes.ye`, line 560](../Proposals/javatypes.ye#L560)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ForInit`, `Expression`, `ForUpdate`, `StatementNoShortIf` and uses `'for'`, `'('`, `';'`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 BasicForStatementNoShortIf
-: 'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' StatementNoShortIf
+:	'for' '(' [ ForInit ] ';' [ Expression ] ';' [ ForUpdate ] ')' StatementNoShortIf
 ;
 ```
 
 ### 143. `ForInit` — J
 
-[Original production in `newlang.ye` (line 732)](../Proposals/newlang.ye#L732).
+[`javatypes.ye`, line 564](../Proposals/javatypes.ye#L564)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementExpressionList`, `LocalVariableDeclaration`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ForInit
-: StatementExpressionList
-| LocalVariableDeclaration
+:	StatementExpressionList
+|	LocalVariableDeclaration
 ;
 ```
 
 ### 144. `ForUpdate` — J
 
-[Original production in `newlang.ye` (line 737)](../Proposals/newlang.ye#L737).
+[`javatypes.ye`, line 569](../Proposals/javatypes.ye#L569)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementExpressionList`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ForUpdate
-: StatementExpressionList
+:	StatementExpressionList
 ;
 ```
 
 ### 145. `StatementExpressionList` — J
 
-[Original production in `newlang.ye` (line 741)](../Proposals/newlang.ye#L741).
+[`javatypes.ye`, line 573](../Proposals/javatypes.ye#L573)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `StatementExpression` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 StatementExpressionList
-: StatementExpression { ',' StatementExpression }
+:	StatementExpression { ',' StatementExpression }
 ;
 ```
 
 ### 146. `EnhancedForStatement` — J
 
-[Original production in `newlang.ye` (line 745)](../Proposals/newlang.ye#L745).
+[`javatypes.ye`, line 577](../Proposals/javatypes.ye#L577)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `VariableDeclaratorId`, `Expression` and uses `'for'`, `'('`, `':'`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnhancedForStatement
-: 'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' Statement
+:	'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' Statement
 ;
 ```
 
 ### 147. `EnhancedForStatementNoShortIf` — J
 
-[Original production in `newlang.ye` (line 749)](../Proposals/newlang.ye#L749).
+[`javatypes.ye`, line 581](../Proposals/javatypes.ye#L581)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `VariableDeclaratorId`, `Expression` and uses `'for'`, `'('`, `':'`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EnhancedForStatementNoShortIf
-: 'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' StatementNoShortIf
+:	'for' '(' { VariableModifier } UnannType VariableDeclaratorId ':' Expression ')' StatementNoShortIf
 ;
 ```
 
 ### 148. `BreakStatement` — J
 
-[Original production in `newlang.ye` (line 753)](../Proposals/newlang.ye#L753).
+[`javatypes.ye`, line 585](../Proposals/javatypes.ye#L585)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier` and uses `'break'`, `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 BreakStatement
-: 'break' [ Identifier ] ';'
+:	'break' [ Identifier ] ';'
 ;
 ```
 
 ### 149. `ContinueStatement` — J
 
-[Original production in `newlang.ye` (line 757)](../Proposals/newlang.ye#L757).
+[`javatypes.ye`, line 589](../Proposals/javatypes.ye#L589)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier` and uses `'continue'`, `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ContinueStatement
-: 'continue' [ Identifier ] ';'
+:	'continue' [ Identifier ] ';'
 ;
 ```
 
 ### 150. `ReturnStatement` — J
 
-[Original production in `newlang.ye` (line 761)](../Proposals/newlang.ye#L761).
+[`javatypes.ye`, line 593](../Proposals/javatypes.ye#L593)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression` and uses `'return'`, `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ReturnStatement
-: 'return' [ Expression ] ';'
+:	'return' [ Expression ] ';'
 ;
 ```
 
 ### 151. `ThrowStatement` — J
 
-[Original production in `newlang.ye` (line 765)](../Proposals/newlang.ye#L765).
+[`javatypes.ye`, line 597](../Proposals/javatypes.ye#L597)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression` and uses `'throw'`, `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ThrowStatement
-: 'throw' Expression ';'
+:	'throw' Expression ';'
 ;
 ```
 
 ### 152. `SynchronizedStatement` — J
 
-[Original production in `newlang.ye` (line 769)](../Proposals/newlang.ye#L769).
+[`javatypes.ye`, line 601](../Proposals/javatypes.ye#L601)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `Block` and uses `'synchronized'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SynchronizedStatement
-: 'synchronized' '(' Expression ')' Block
+:	'synchronized' '(' Expression ')' Block
 ;
 ```
 
 ### 153. `TryStatement` — J
 
-[Original production in `newlang.ye` (line 773)](../Proposals/newlang.ye#L773).
+[`javatypes.ye`, line 605](../Proposals/javatypes.ye#L605)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Block`, `Catches`, `Finally`, `TryWithResourcesStatement` and uses `'try'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TryStatement
-: 'try' Block Catches
-| 'try' Block [ Catches ] Finally
-| TryWithResourcesStatement
+:	'try' Block Catches
+|	'try' Block [ Catches ] Finally
+|	TryWithResourcesStatement
 ;
 ```
 
 ### 154. `Catches` — J
 
-[Original production in `newlang.ye` (line 779)](../Proposals/newlang.ye#L779).
+[`javatypes.ye`, line 611](../Proposals/javatypes.ye#L611)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `CatchClause`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Catches
-: CatchClause { CatchClause }
+:	CatchClause { CatchClause }
 ;
 ```
 
 ### 155. `CatchClause` — J
 
-[Original production in `newlang.ye` (line 783)](../Proposals/newlang.ye#L783).
+[`javatypes.ye`, line 615](../Proposals/javatypes.ye#L615)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `CatchFormalParameter`, `Block` and uses `'catch'`, `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 CatchClause
-: 'catch' '(' CatchFormalParameter ')' Block
+:	'catch' '(' CatchFormalParameter ')' Block
 ;
 ```
 
 ### 156. `CatchFormalParameter` — J
 
-[Original production in `newlang.ye` (line 787)](../Proposals/newlang.ye#L787).
+[`javatypes.ye`, line 619](../Proposals/javatypes.ye#L619)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableModifier`, `CatchType`, `VariableDeclaratorId`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 CatchFormalParameter
-: { VariableModifier } CatchType VariableDeclaratorId
+:	{ VariableModifier } CatchType VariableDeclaratorId
 ;
 ```
 
 ### 157. `CatchType` — J
 
-[Original production in `newlang.ye` (line 791)](../Proposals/newlang.ye#L791).
+[`javatypes.ye`, line 623](../Proposals/javatypes.ye#L623)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `UnannClassType`, `ClassType` and uses `'|'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 CatchType
-: UnannClassType { '|' ClassType }
+:	UnannClassType { '|' ClassType }
 ;
 ```
 
 ### 158. `Finally` — J
 
-[Original production in `newlang.ye` (line 795)](../Proposals/newlang.ye#L795).
+[`javatypes.ye`, line 627](../Proposals/javatypes.ye#L627)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Block` and uses `'finally'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Finally
-: 'finally' Block
+:	'finally' Block
 ;
 ```
 
 ### 159. `TryWithResourcesStatement` — J
 
-[Original production in `newlang.ye` (line 799)](../Proposals/newlang.ye#L799).
+[`javatypes.ye`, line 631](../Proposals/javatypes.ye#L631)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ResourceSpecification`, `Block`, `Catches`, `Finally` and uses `'try'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TryWithResourcesStatement
-: 'try' ResourceSpecification Block [ Catches ] [ Finally ]
+:	'try' ResourceSpecification Block [ Catches ] [ Finally ]
 ;
 ```
 
 ### 160. `ResourceSpecification` — J
 
-[Original production in `newlang.ye` (line 803)](../Proposals/newlang.ye#L803).
+[`javatypes.ye`, line 635](../Proposals/javatypes.ye#L635)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ResourceList` and uses `'('`, `';'`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ResourceSpecification
-: '(' ResourceList [ ';' ] ')'
+:	'(' ResourceList [ ';' ] ')'
 ;
 ```
 
 ### 161. `ResourceList` — J
 
-[Original production in `newlang.ye` (line 807)](../Proposals/newlang.ye#L807).
+[`javatypes.ye`, line 639](../Proposals/javatypes.ye#L639)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Resource` and uses `';'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ResourceList
-: Resource { ';' Resource }
+:	Resource { ';' Resource }
 ;
 ```
 
 ### 162. `Resource` — J
 
-[Original production in `newlang.ye` (line 811)](../Proposals/newlang.ye#L811).
+[`javatypes.ye`, line 643](../Proposals/javatypes.ye#L643)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `VariableModifier`, `UnannType`, `VariableDeclaratorId`, `Expression` and uses `'='`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Resource
-: { VariableModifier } UnannType VariableDeclaratorId '=' Expression
+:	{ VariableModifier } UnannType VariableDeclaratorId '=' Expression
 ;
 ```
 
 ### 163. `Primary` — J
 
-[Original production in `newlang.ye` (line 817)](../Proposals/newlang.ye#L817).
+[`javatypes.ye`, line 649](../Proposals/javatypes.ye#L649)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PrimaryNoNewArray`, `ArrayCreationExpression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Primary
-: PrimaryNoNewArray
-| ArrayCreationExpression
+:	PrimaryNoNewArray
+|	ArrayCreationExpression
 ;
 ```
 
 ### 164. `PrimaryNoNewArray` — J
 
-[Original production in `newlang.ye` (line 822)](../Proposals/newlang.ye#L822).
+[`javatypes.ye`, line 654](../Proposals/javatypes.ye#L654)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Literal`, `TypeName`, `Expression`, `ClassInstanceCreationExpression` and uses `'['`, `']'`, `'.'`, `'class'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PrimaryNoNewArray
-: Literal
-| TypeName { '[' ']' } '.' 'class'
-| 'void' '.' 'class'
-| 'this'
-| TypeName '.' 'this'
-| '(' Expression ')'
-| ClassInstanceCreationExpression
-| FieldAccess
-| ArrayAccess
-| MethodInvocation
-| MethodReference
+:	Literal
+|	TypeName { '[' ']' } '.' 'class'
+|	'void' '.' 'class'
+|	'this'
+|	TypeName '.' 'this'
+|	'(' Expression ')'
+|	ClassInstanceCreationExpression
+|	FieldAccess
+|	ArrayAccess
+|	MethodInvocation
+|	MethodReference
 ;
 ```
 
 ### 165. `ClassInstanceCreationExpression` — J
 
-[Original production in `newlang.ye` (line 836)](../Proposals/newlang.ye#L836).
+[`javatypes.ye`, line 668](../Proposals/javatypes.ye#L668)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeArguments`, `Annotation`, `Identifier`, `TypeArgumentsOrDiamond` and uses `'new'`, `'('`, `')'`, `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ClassInstanceCreationExpression
-: 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
-| ExpressionName '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
-| Primary '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+:	'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+|	ExpressionName '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
+|	Primary '.' 'new' [ TypeArguments ] { Annotation } Identifier [ TypeArgumentsOrDiamond ] '(' [ ArgumentList ] ')' [ ClassBody ]
 ;
 ```
 
 ### 166. `TypeArgumentsOrDiamond` — J
 
-[Original production in `newlang.ye` (line 842)](../Proposals/newlang.ye#L842).
+[`javatypes.ye`, line 674](../Proposals/javatypes.ye#L674)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeArguments` and uses `'<'`, `'>'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeArgumentsOrDiamond
-: TypeArguments
-| '<' '>'
+:	TypeArguments
+|	'<' '>'
 ;
 ```
 
 ### 167. `FieldAccess` — J
 
-[Original production in `newlang.ye` (line 847)](../Proposals/newlang.ye#L847).
+[`javatypes.ye`, line 679](../Proposals/javatypes.ye#L679)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Primary`, `Identifier`, `TypeName` and uses `'.'`, `'super'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 FieldAccess
-: Primary '.' Identifier
-| 'super' '.' Identifier
-| TypeName '.' 'super' '.' Identifier
+:	Primary '.' Identifier
+|	'super' '.' Identifier
+|	TypeName '.' 'super' '.' Identifier
 ;
 ```
 
 ### 168. `ArrayAccess` — J
 
-[Original production in `newlang.ye` (line 853)](../Proposals/newlang.ye#L853).
+[`javatypes.ye`, line 685](../Proposals/javatypes.ye#L685)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ExpressionName`, `Expression`, `PrimaryNoNewArray` and uses `'['`, `']'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ArrayAccess
-: ExpressionName '[' Expression ']'
-| PrimaryNoNewArray '[' Expression ']'
+:	ExpressionName '[' Expression ']'
+|	PrimaryNoNewArray '[' Expression ']'
 ;
 ```
 
 ### 169. `MethodInvocation` — J
 
-[Original production in `newlang.ye` (line 858)](../Proposals/newlang.ye#L858).
+[`javatypes.ye`, line 690](../Proposals/javatypes.ye#L690)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `MethodName`, `ArgumentList`, `TypeName`, `TypeArguments` and uses `'('`, `')'`, `'.'`, `'super'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 MethodInvocation
-: MethodName '(' [ ArgumentList ] ')'
-| TypeName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-| ExpressionName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-| Primary '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-| 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
-| TypeName '.' 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+:	MethodName '(' [ ArgumentList ] ')'
+|	TypeName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+|	ExpressionName '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+|	Primary '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+|	'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
+|	TypeName '.' 'super' '.' [ TypeArguments ] Identifier '(' [ ArgumentList ] ')'
 ;
 ```
 
 ### 170. `ArgumentList` — J
 
-[Original production in `newlang.ye` (line 867)](../Proposals/newlang.ye#L867).
+[`javatypes.ye`, line 699](../Proposals/javatypes.ye#L699)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ArgumentList
-: Expression { ',' Expression }
+:	Expression { ',' Expression }
 ;
 ```
 
 ### 171. `MethodReference` — J
 
-[Original production in `newlang.ye` (line 871)](../Proposals/newlang.ye#L871).
+[`javatypes.ye`, line 703](../Proposals/javatypes.ye#L703)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ExpressionName`, `TypeArguments`, `Identifier`, `ReferenceType` and uses `'::'`, `'super'`, `'.'`, `'new'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 MethodReference
-: ExpressionName '::' [ TypeArguments ] Identifier
-| ReferenceType '::' [ TypeArguments ] Identifier
-| Primary '::' [ TypeArguments ] Identifier
-| 'super' '::' [ TypeArguments ] Identifier
-| TypeName '.' 'super' '::' [ TypeArguments ] Identifier
-| ClassType '::' [ TypeArguments ] 'new'
-| ArrayType '::' 'new'
+:	ExpressionName '::' [ TypeArguments ] Identifier
+|	ReferenceType '::' [ TypeArguments ] Identifier
+|	Primary '::' [ TypeArguments ] Identifier
+|	'super' '::' [ TypeArguments ] Identifier
+|	TypeName '.' 'super' '::' [ TypeArguments ] Identifier
+|	ClassType '::' [ TypeArguments ] 'new'
+|	ArrayType '::' 'new'
 ;
 ```
 
 ### 172. `ArrayCreationExpression` — J
 
-[Original production in `newlang.ye` (line 881)](../Proposals/newlang.ye#L881).
+[`javatypes.ye`, line 713](../Proposals/javatypes.ye#L713)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PrimitiveType`, `DimExprs`, `Dims`, `ClassOrInterfaceType` and uses `'new'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ArrayCreationExpression
-: 'new' PrimitiveType DimExprs [ Dims ]
-| 'new' ClassOrInterfaceType DimExprs [ Dims ]
-| 'new' PrimitiveType Dims ArrayInitializer
-| 'new' ClassOrInterfaceType Dims ArrayInitializer
+:	'new' PrimitiveType DimExprs [ Dims ]
+|	'new' ClassOrInterfaceType DimExprs [ Dims ]
+|	'new' PrimitiveType Dims ArrayInitializer
+|	'new' ClassOrInterfaceType Dims ArrayInitializer
 ;
 ```
 
 ### 173. `DimExprs` — J
 
-[Original production in `newlang.ye` (line 888)](../Proposals/newlang.ye#L888).
+[`javatypes.ye`, line 720](../Proposals/javatypes.ye#L720)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `DimExpr`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 DimExprs
-: DimExpr { DimExpr }
+:	DimExpr { DimExpr }
 ;
 ```
 
 ### 174. `DimExpr` — J
 
-[Original production in `newlang.ye` (line 892)](../Proposals/newlang.ye#L892).
+[`javatypes.ye`, line 724](../Proposals/javatypes.ye#L724)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`, `Expression` and uses `'['`, `']'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 DimExpr
-: { Annotation } '[' Expression ']'
+:	{ Annotation } '[' Expression ']'
 ;
 ```
 
 ### 175. `ConstantExpression` — J
 
-[Original production in `newlang.ye` (line 896)](../Proposals/newlang.ye#L896).
+[`javatypes.ye`, line 728](../Proposals/javatypes.ye#L728)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConstantExpression
-: Expression
+:	Expression
 ;
 ```
 
 ### 176. `Expression` — J
 
-[Original production in `newlang.ye` (line 900)](../Proposals/newlang.ye#L900).
+[`javatypes.ye`, line 732](../Proposals/javatypes.ye#L732)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `LambdaExpression`, `AssignmentExpression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Expression
-: LambdaExpression
-| AssignmentExpression
+:	LambdaExpression
+|	AssignmentExpression
 ;
 ```
 
 ### 177. `LambdaExpression` — J
 
-[Original production in `newlang.ye` (line 905)](../Proposals/newlang.ye#L905).
+[`javatypes.ye`, line 737](../Proposals/javatypes.ye#L737)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `LambdaParameters`, `LambdaBody` and uses `'->'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LambdaExpression
-: LambdaParameters '->' LambdaBody
+:	LambdaParameters '->' LambdaBody
 ;
 ```
 
 ### 178. `LambdaParameters` — J
 
-[Original production in `newlang.ye` (line 909)](../Proposals/newlang.ye#L909).
+[`javatypes.ye`, line 741](../Proposals/javatypes.ye#L741)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `FormalParameterList`, `InferredFormalParameterList` and uses `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LambdaParameters
-: Identifier
-| '(' [ FormalParameterList ] ')'
-| '(' InferredFormalParameterList ')'
+:	Identifier
+|	'(' [ FormalParameterList ] ')'
+|	'(' InferredFormalParameterList ')'
 ;
 ```
 
 ### 179. `InferredFormalParameterList` — J
 
-[Original production in `newlang.ye` (line 915)](../Proposals/newlang.ye#L915).
+[`javatypes.ye`, line 747](../Proposals/javatypes.ye#L747)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 InferredFormalParameterList
-: Identifier { ',' Identifier }
+:	Identifier { ',' Identifier }
 ;
 ```
 
 ### 180. `LambdaBody` — J
 
-[Original production in `newlang.ye` (line 919)](../Proposals/newlang.ye#L919).
+[`javatypes.ye`, line 751](../Proposals/javatypes.ye#L751)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Expression`, `Block`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LambdaBody
-: Expression
-| Block
+:	Expression
+|	Block
 ;
 ```
 
 ### 181. `AssignmentExpression` — J
 
-[Original production in `newlang.ye` (line 924)](../Proposals/newlang.ye#L924).
+[`javatypes.ye`, line 756](../Proposals/javatypes.ye#L756)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConditionalExpression`, `Assignment`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AssignmentExpression
-: ConditionalExpression
-| Assignment
+:	ConditionalExpression
+|	Assignment
 ;
 ```
 
 ### 182. `Assignment` — J
 
-[Original production in `newlang.ye` (line 929)](../Proposals/newlang.ye#L929).
+[`javatypes.ye`, line 761](../Proposals/javatypes.ye#L761)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `LeftHandSide`, `AssignmentOperator`, `Expression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Assignment
-: LeftHandSide AssignmentOperator Expression
+:	LeftHandSide AssignmentOperator Expression
 ;
 ```
 
 ### 183. `LeftHandSide` — J
 
-[Original production in `newlang.ye` (line 933)](../Proposals/newlang.ye#L933).
+[`javatypes.ye`, line 765](../Proposals/javatypes.ye#L765)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ExpressionName`, `FieldAccess`, `ArrayAccess`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 LeftHandSide
-: ExpressionName
-| FieldAccess
-| ArrayAccess
+:	ExpressionName
+|	FieldAccess
+|	ArrayAccess
 ;
 ```
 
 ### 184. `AssignmentOperator` — J
 
-[Original production in `newlang.ye` (line 939)](../Proposals/newlang.ye#L939).
+[`javatypes.ye`, line 771](../Proposals/javatypes.ye#L771)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS uses `'='`, `'*='`, `'/='`, `'%='`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AssignmentOperator
-: '='
-| '*='
-| '/='
-| '%='
-| '+='
-| '-='
-| '<<='
-| '>>='
-| '>>>='
-| '&='
-| '^='
-| '|='
+:	'='
+|	'*='
+|	'/='
+|	'%='
+|	'+='
+|	'-='
+|	'<<='
+|	'>>='
+|	'>>>='
+|	'&='
+|	'^='
+|	'|='
 ;
 ```
 
 ### 185. `ConditionalExpression` — J
 
-[Original production in `newlang.ye` (line 954)](../Proposals/newlang.ye#L954).
+[`javatypes.ye`, line 786](../Proposals/javatypes.ye#L786)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConditionalOrExpression`, `Expression`, `ConditionalExpression` and uses `'?'`, `':'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConditionalExpression
-: ConditionalOrExpression
-| ConditionalOrExpression '?' Expression ':' ConditionalExpression
+:	ConditionalOrExpression
+|	ConditionalOrExpression '?' Expression ':' ConditionalExpression
 ;
 ```
 
 ### 186. `ConditionalOrExpression` — J
 
-[Original production in `newlang.ye` (line 959)](../Proposals/newlang.ye#L959).
+[`javatypes.ye`, line 791](../Proposals/javatypes.ye#L791)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ConditionalAndExpression`, `ConditionalOrExpression` and uses `'||'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConditionalOrExpression
-: ConditionalAndExpression
-| ConditionalOrExpression '||' ConditionalAndExpression
+:	ConditionalAndExpression
+|	ConditionalOrExpression '||' ConditionalAndExpression
 ;
 ```
 
 ### 187. `ConditionalAndExpression` — J
 
-[Original production in `newlang.ye` (line 964)](../Proposals/newlang.ye#L964).
+[`javatypes.ye`, line 796](../Proposals/javatypes.ye#L796)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `InclusiveOrExpression`, `ConditionalAndExpression` and uses `'&&'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ConditionalAndExpression
-: InclusiveOrExpression
-| ConditionalAndExpression '&&' InclusiveOrExpression
+:	InclusiveOrExpression
+|	ConditionalAndExpression '&&' InclusiveOrExpression
 ;
 ```
 
 ### 188. `InclusiveOrExpression` — J
 
-[Original production in `newlang.ye` (line 969)](../Proposals/newlang.ye#L969).
+[`javatypes.ye`, line 801](../Proposals/javatypes.ye#L801)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ExclusiveOrExpression`, `InclusiveOrExpression` and uses `'|'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 InclusiveOrExpression
-: ExclusiveOrExpression
-| InclusiveOrExpression '|' ExclusiveOrExpression
+:	ExclusiveOrExpression
+|	InclusiveOrExpression '|' ExclusiveOrExpression
 ;
 ```
 
 ### 189. `ExclusiveOrExpression` — J
 
-[Original production in `newlang.ye` (line 974)](../Proposals/newlang.ye#L974).
+[`javatypes.ye`, line 806](../Proposals/javatypes.ye#L806)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `AndExpression`, `ExclusiveOrExpression` and uses `'^'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ExclusiveOrExpression
-: AndExpression
-| ExclusiveOrExpression '^' AndExpression
+:	AndExpression
+|	ExclusiveOrExpression '^' AndExpression
 ;
 ```
 
 ### 190. `AndExpression` — J
 
-[Original production in `newlang.ye` (line 979)](../Proposals/newlang.ye#L979).
+[`javatypes.ye`, line 811](../Proposals/javatypes.ye#L811)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `EqualityExpression`, `AndExpression` and uses `'&'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AndExpression
-: EqualityExpression
-| AndExpression '&' EqualityExpression
+:	EqualityExpression
+|	AndExpression '&' EqualityExpression
 ;
 ```
 
 ### 191. `EqualityExpression` — J
 
-[Original production in `newlang.ye` (line 984)](../Proposals/newlang.ye#L984).
+[`javatypes.ye`, line 816](../Proposals/javatypes.ye#L816)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `RelationalExpression`, `EqualityExpression` and uses `'=='`, `'!='`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 EqualityExpression
-: RelationalExpression
-| EqualityExpression '==' RelationalExpression
-| EqualityExpression '!=' RelationalExpression
+:	RelationalExpression
+|	EqualityExpression '==' RelationalExpression
+|	EqualityExpression '!=' RelationalExpression
 ;
 ```
 
 ### 192. `RelationalExpression` — J
 
-[Original production in `newlang.ye` (line 990)](../Proposals/newlang.ye#L990).
+[`javatypes.ye`, line 822](../Proposals/javatypes.ye#L822)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ShiftExpression`, `RelationalExpression`, `ReferenceType` and uses `'<'`, `'>'`, `'<='`, `'>='`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 RelationalExpression
-: ShiftExpression
-| RelationalExpression '<' ShiftExpression
-| RelationalExpression '>' ShiftExpression
-| RelationalExpression '<=' ShiftExpression
-| RelationalExpression '>=' ShiftExpression
-| RelationalExpression 'instanceof' ReferenceType
+:	ShiftExpression
+|	RelationalExpression '<' ShiftExpression
+|	RelationalExpression '>' ShiftExpression
+|	RelationalExpression '<=' ShiftExpression
+|	RelationalExpression '>=' ShiftExpression
+|	RelationalExpression 'instanceof' ReferenceType
 ;
 ```
 
 ### 193. `ShiftExpression` — J
 
-[Original production in `newlang.ye` (line 999)](../Proposals/newlang.ye#L999).
+[`javatypes.ye`, line 831](../Proposals/javatypes.ye#L831)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `AdditiveExpression`, `ShiftExpression` and uses `'<<'`, `'>>'`, `'>>>'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ShiftExpression
-: AdditiveExpression
-| ShiftExpression '<<' AdditiveExpression
-| ShiftExpression '>>' AdditiveExpression
-| ShiftExpression '>>>' AdditiveExpression
+:	AdditiveExpression
+|	ShiftExpression '<<' AdditiveExpression
+|	ShiftExpression '>>' AdditiveExpression
+|	ShiftExpression '>>>' AdditiveExpression
 ;
 ```
 
 ### 194. `AdditiveExpression` — J
 
-[Original production in `newlang.ye` (line 1006)](../Proposals/newlang.ye#L1006).
+[`javatypes.ye`, line 838](../Proposals/javatypes.ye#L838)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `MultiplicativeExpression`, `AdditiveExpression` and uses `'+'`, `'-'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AdditiveExpression
-: MultiplicativeExpression
-| AdditiveExpression '+' MultiplicativeExpression
-| AdditiveExpression '-' MultiplicativeExpression
+:	MultiplicativeExpression
+|	AdditiveExpression '+' MultiplicativeExpression
+|	AdditiveExpression '-' MultiplicativeExpression
 ;
 ```
 
 ### 195. `MultiplicativeExpression` — J
 
-[Original production in `newlang.ye` (line 1012)](../Proposals/newlang.ye#L1012).
+[`javatypes.ye`, line 844](../Proposals/javatypes.ye#L844)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `UnaryExpression`, `MultiplicativeExpression` and uses `'*'`, `'/'`, `'%'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 MultiplicativeExpression
-: UnaryExpression
-| MultiplicativeExpression '*' UnaryExpression
-| MultiplicativeExpression '/' UnaryExpression
-| MultiplicativeExpression '%' UnaryExpression
+:	UnaryExpression
+|	MultiplicativeExpression '*' UnaryExpression
+|	MultiplicativeExpression '/' UnaryExpression
+|	MultiplicativeExpression '%' UnaryExpression
 ;
 ```
 
 ### 196. `UnaryExpression` — J
 
-[Original production in `newlang.ye` (line 1019)](../Proposals/newlang.ye#L1019).
+[`javatypes.ye`, line 851](../Proposals/javatypes.ye#L851)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PreIncrementExpression`, `PreDecrementExpression`, `UnaryExpression`, `UnaryExpressionNotPlusMinus` and uses `'+'`, `'-'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 UnaryExpression
-: PreIncrementExpression
-| PreDecrementExpression
-| '+' UnaryExpression
-| '-' UnaryExpression
-| UnaryExpressionNotPlusMinus
+:	PreIncrementExpression
+|	PreDecrementExpression
+|	'+' UnaryExpression
+|	'-' UnaryExpression
+|	UnaryExpressionNotPlusMinus
 ;
 ```
 
 ### 197. `PreIncrementExpression` — J
 
-[Original production in `newlang.ye` (line 1027)](../Proposals/newlang.ye#L1027).
+[`javatypes.ye`, line 859](../Proposals/javatypes.ye#L859)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `UnaryExpression` and uses `'++'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PreIncrementExpression
-: '++' UnaryExpression
+:	'++' UnaryExpression
 ;
 ```
 
 ### 198. `PreDecrementExpression` — J
 
-[Original production in `newlang.ye` (line 1031)](../Proposals/newlang.ye#L1031).
+[`javatypes.ye`, line 863](../Proposals/javatypes.ye#L863)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `UnaryExpression` and uses `'--'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PreDecrementExpression
-: '--' UnaryExpression
+:	'--' UnaryExpression
 ;
 ```
 
 ### 199. `UnaryExpressionNotPlusMinus` — J
 
-[Original production in `newlang.ye` (line 1035)](../Proposals/newlang.ye#L1035).
+[`javatypes.ye`, line 867](../Proposals/javatypes.ye#L867)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PostfixExpression`, `UnaryExpression`, `CastExpression` and uses `'~'`, `'!'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 UnaryExpressionNotPlusMinus
-: PostfixExpression
-| '~' UnaryExpression
-| '!' UnaryExpression
-| CastExpression
+:	PostfixExpression
+|	'~' UnaryExpression
+|	'!' UnaryExpression
+|	CastExpression
 ;
 ```
 
 ### 200. `PostfixExpression` — J
 
-[Original production in `newlang.ye` (line 1042)](../Proposals/newlang.ye#L1042).
+[`javatypes.ye`, line 874](../Proposals/javatypes.ye#L874)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Primary`, `ExpressionName`, `PostIncrementExpression`, `PostDecrementExpression`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PostfixExpression
-: Primary
-| ExpressionName
-| PostIncrementExpression
-| PostDecrementExpression
+:	Primary
+|	ExpressionName
+|	PostIncrementExpression
+|	PostDecrementExpression
 ;
 ```
 
 ### 201. `PostIncrementExpression` — J
 
-[Original production in `newlang.ye` (line 1049)](../Proposals/newlang.ye#L1049).
+[`javatypes.ye`, line 881](../Proposals/javatypes.ye#L881)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PostfixExpression` and uses `'++'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PostIncrementExpression
-: PostfixExpression '++'
+:	PostfixExpression '++'
 ;
 ```
 
 ### 202. `PostDecrementExpression` — J
 
-[Original production in `newlang.ye` (line 1053)](../Proposals/newlang.ye#L1053).
+[`javatypes.ye`, line 885](../Proposals/javatypes.ye#L885)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PostfixExpression` and uses `'--'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PostDecrementExpression
-: PostfixExpression '--'
+:	PostfixExpression '--'
 ;
 ```
 
 ### 203. `CastExpression` — J
 
-[Original production in `newlang.ye` (line 1057)](../Proposals/newlang.ye#L1057).
+[`javatypes.ye`, line 889](../Proposals/javatypes.ye#L889)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PrimitiveType`, `UnaryExpression`, `ReferenceType`, `AdditionalBound` and uses `'('`, `')'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 CastExpression
-: '(' PrimitiveType ')' UnaryExpression
-| '(' ReferenceType { AdditionalBound } ')' UnaryExpressionNotPlusMinus
-| '(' ReferenceType { AdditionalBound } ')' LambdaExpression
+:	'(' PrimitiveType ')' UnaryExpression
+|	'(' ReferenceType { AdditionalBound } ')' UnaryExpressionNotPlusMinus
+|	'(' ReferenceType { AdditionalBound } ')' LambdaExpression
 ;
 ```
 
-### 204. `PackageName` — J
+### 204. `TypeName` — J
 
-[Original production in `newlang.ye` (line 1065)](../Proposals/newlang.ye#L1065).
+[`javatypes.ye`, line 897](../Proposals/javatypes.ye#L897)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
-
-```text
-PackageName
-: Identifier
-| PackageName '.' Identifier
-;
-```
-
-### 205. `TypeName` — J
-
-[Original production in `newlang.ye` (line 1070)](../Proposals/newlang.ye#L1070).
-
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `PackageOrTypeName` and uses `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeName
-: Identifier
-| PackageOrTypeName '.' Identifier
+:	Identifier
+|	PackageOrTypeName '.' Identifier
 ;
 ```
 
-### 206. `PackageOrTypeName` — J
+### 205. `PackageOrTypeName` — J
 
-[Original production in `newlang.ye` (line 1075)](../Proposals/newlang.ye#L1075).
+[`javatypes.ye`, line 902](../Proposals/javatypes.ye#L902)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `PackageOrTypeName` and uses `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PackageOrTypeName
-: Identifier
-| PackageOrTypeName '.' Identifier
+:	Identifier
+|	PackageOrTypeName '.' Identifier
 ;
 ```
 
-### 207. `ExpressionName` — J
+### 206. `ExpressionName` — J
 
-[Original production in `newlang.ye` (line 1080)](../Proposals/newlang.ye#L1080).
+[`javatypes.ye`, line 907](../Proposals/javatypes.ye#L907)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `AmbiguousName` and uses `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ExpressionName
-: Identifier
-| AmbiguousName '.' Identifier
+:	Identifier
+|	AmbiguousName '.' Identifier
 ;
 ```
 
-### 208. `MethodName` — J
+### 207. `MethodName` — J
 
-[Original production in `newlang.ye` (line 1085)](../Proposals/newlang.ye#L1085).
+[`javatypes.ye`, line 912](../Proposals/javatypes.ye#L912)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 MethodName
-: Identifier
+:	Identifier
 ;
 ```
 
-### 209. `AmbiguousName` — J
+### 208. `AmbiguousName` — J
 
-[Original production in `newlang.ye` (line 1089)](../Proposals/newlang.ye#L1089).
+[`javatypes.ye`, line 916](../Proposals/javatypes.ye#L916)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`, `AmbiguousName` and uses `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AmbiguousName
-: Identifier
-| AmbiguousName '.' Identifier
+:	Identifier
+|	AmbiguousName '.' Identifier
 ;
 ```
 
-### 210. `SimpleTypeName` — J
+### 209. `SimpleTypeName` — J
 
-[Original production in `newlang.ye` (line 1096)](../Proposals/newlang.ye#L1096).
+[`javatypes.ye`, line 923](../Proposals/javatypes.ye#L923)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Identifier`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 SimpleTypeName
-: Identifier
+:	Identifier
 ;
 ```
 
-### 211. `TypeParameterModifier` — J
+### 210. `TypeParameterModifier` — J
 
-[Original production in `newlang.ye` (line 1100)](../Proposals/newlang.ye#L1100).
+[`javatypes.ye`, line 927](../Proposals/javatypes.ye#L927)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeParameterModifier
-: Annotation
+:	Annotation
 ;
 ```
 
-### 212. `Type` — J / D
+### 211. `Type` — J / U
 
-[Original production in `newlang.ye` (line 1108)](../Proposals/newlang.ye#L1108).
+[`javatypes.ye`, line 934](../Proposals/javatypes.ye#L934)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PrimitiveType`, `ReferenceType`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Type
-: PrimitiveType
-| ReferenceType
+:	PrimitiveType
+|	ReferenceType
 ;
 ```
 
-### 213. `PrimitiveType` — J
+### 212. `PrimitiveType` — J
 
-[Original production in `newlang.ye` (line 1113)](../Proposals/newlang.ye#L1113).
+[`javatypes.ye`, line 939](../Proposals/javatypes.ye#L939)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`, `NumericType` and uses `'boolean'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 PrimitiveType
-: { Annotation } NumericType
-| { Annotation } 'boolean'
+:	{ Annotation } NumericType
+|	{ Annotation } 'boolean'
 ;
 ```
 
-### 214. `NumericType` — J
+### 213. `NumericType` — J
 
-[Original production in `newlang.ye` (line 1118)](../Proposals/newlang.ye#L1118).
+[`javatypes.ye`, line 944](../Proposals/javatypes.ye#L944)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `IntegralType`, `FloatingPointType`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 NumericType
-: IntegralType
-| FloatingPointType
+:	IntegralType
+|	FloatingPointType
 ;
 ```
 
-### 215. `IntegralType` — J
+### 214. `IntegralType` — J
 
-[Original production in `newlang.ye` (line 1123)](../Proposals/newlang.ye#L1123).
+[`javatypes.ye`, line 949](../Proposals/javatypes.ye#L949)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS uses `'byte'`, `'short'`, `'int'`, `'long'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 IntegralType
-: 'byte'
-| 'short'
-| 'int'
-| 'long'
-| 'char'
+:	'byte'
+|	'short'
+|	'int'
+|	'long'
+|	'char'
 ;
 ```
 
-### 216. `FloatingPointType` — J
+### 215. `FloatingPointType` — J
 
-[Original production in `newlang.ye` (line 1131)](../Proposals/newlang.ye#L1131).
+[`javatypes.ye`, line 957](../Proposals/javatypes.ye#L957)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS uses `'float'`, `'double'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 FloatingPointType
-: 'float'
-| 'double'
+:	'float'
+|	'double'
 ;
 ```
 
-### 217. `ReferenceType` — J
+### 216. `ReferenceType` — J
 
-[Original production in `newlang.ye` (line 1136)](../Proposals/newlang.ye#L1136).
+[`javatypes.ye`, line 962](../Proposals/javatypes.ye#L962)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ClassOrInterfaceType`, `TypeVariable`, `ArrayType`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ReferenceType
-: ClassOrInterfaceType
-| TypeVariable
-| ArrayType
+:	ClassOrInterfaceType
+|	TypeVariable
+|	ArrayType
 ;
 ```
 
-### 218. `ClassOrInterfaceType` — J
+### 217. `ClassOrInterfaceType` — J
 
-[Original production in `newlang.ye` (line 1142)](../Proposals/newlang.ye#L1142).
+[`javatypes.ye`, line 968](../Proposals/javatypes.ye#L968)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ClassType`, `InterfaceType`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ClassOrInterfaceType
-: ClassType
-| InterfaceType
+:	ClassType
+|	InterfaceType
 ;
 ```
 
-### 219. `ClassType` — J
+### 218. `ClassType` — J
 
-[Original production in `newlang.ye` (line 1147)](../Proposals/newlang.ye#L1147).
+[`javatypes.ye`, line 973](../Proposals/javatypes.ye#L973)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`, `Identifier`, `TypeArguments`, `ClassOrInterfaceType` and uses `'.'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ClassType
-: { Annotation } Identifier [ TypeArguments ]
-| ClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
+:	{ Annotation } Identifier [ TypeArguments ]
+|	ClassOrInterfaceType '.' { Annotation } Identifier [ TypeArguments ]
 ;
 ```
 
-### 220. `InterfaceType` — J
+### 219. `InterfaceType` — J
 
-[Original production in `newlang.ye` (line 1152)](../Proposals/newlang.ye#L1152).
+[`javatypes.ye`, line 978](../Proposals/javatypes.ye#L978)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ClassType`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 InterfaceType
-: ClassType
+:	ClassType
 ;
 ```
 
-### 221. `TypeVariable` — J
+### 220. `TypeVariable` — J
 
-[Original production in `newlang.ye` (line 1156)](../Proposals/newlang.ye#L1156).
+[`javatypes.ye`, line 982](../Proposals/javatypes.ye#L982)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`, `Identifier`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeVariable
-: { Annotation } Identifier
+:	{ Annotation } Identifier
 ;
 ```
 
-### 222. `ArrayType` — J
+### 221. `ArrayType` — J
 
-[Original production in `newlang.ye` (line 1160)](../Proposals/newlang.ye#L1160).
+[`javatypes.ye`, line 986](../Proposals/javatypes.ye#L986)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `PrimitiveType`, `Dims`, `ClassOrInterfaceType`, `TypeVariable`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 ArrayType
-: PrimitiveType Dims
-| ClassOrInterfaceType Dims
-| TypeVariable Dims
+:	PrimitiveType Dims
+|	ClassOrInterfaceType Dims
+|	TypeVariable Dims
 ;
 ```
 
-### 223. `Dims` — J
+### 222. `Dims` — J
 
-[Original production in `newlang.ye` (line 1166)](../Proposals/newlang.ye#L1166).
+[`javatypes.ye`, line 992](../Proposals/javatypes.ye#L992)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation` and uses `'['`, `']'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Dims
-: { Annotation } '[' ']' { { Annotation } '[' ']' }
+:	{ Annotation } '[' ']' { { Annotation } '[' ']' }
 ;
 ```
 
-### 224. `TypeParameter` — J
+### 223. `TypeParameter` — J
 
-[Original production in `newlang.ye` (line 1170)](../Proposals/newlang.ye#L1170).
+[`javatypes.ye`, line 996](../Proposals/javatypes.ye#L996)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeParameterModifier`, `Identifier`, `TypeBound`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeParameter
-: { TypeParameterModifier } Identifier [ TypeBound ]
+:	{ TypeParameterModifier } Identifier [ TypeBound ]
 ;
 ```
 
-### 225. `TypeBound` — J
+### 224. `TypeBound` — J
 
-[Original production in `newlang.ye` (line 1174)](../Proposals/newlang.ye#L1174).
+[`javatypes.ye`, line 1000](../Proposals/javatypes.ye#L1000)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeVariable`, `ClassOrInterfaceType`, `AdditionalBound` and uses `'extends'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeBound
-: 'extends' TypeVariable
-| 'extends' ClassOrInterfaceType { AdditionalBound }
+:	'extends' TypeVariable
+|	'extends' ClassOrInterfaceType { AdditionalBound }
 ;
 ```
 
-### 226. `AdditionalBound` — J
+### 225. `AdditionalBound` — J
 
-[Original production in `newlang.ye` (line 1179)](../Proposals/newlang.ye#L1179).
+[`javatypes.ye`, line 1005](../Proposals/javatypes.ye#L1005)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `InterfaceType` and uses `'&'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 AdditionalBound
-: '&' InterfaceType
+:	'&' InterfaceType
 ;
 ```
 
-### 227. `TypeArguments` — J
+### 226. `TypeArguments` — J
 
-[Original production in `newlang.ye` (line 1183)](../Proposals/newlang.ye#L1183).
+[`javatypes.ye`, line 1009](../Proposals/javatypes.ye#L1009)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeArgumentList` and uses `'<'`, `'>'`. The angle-bracket form conflicts with DEC-011's square-bracket templates.
 
 ```text
 TypeArguments
-: '<' TypeArgumentList '>'
+:	'<' TypeArgumentList '>'
 ;
 ```
 
-### 228. `TypeArgumentList` — J
+### 227. `TypeArgumentList` — J
 
-[Original production in `newlang.ye` (line 1187)](../Proposals/newlang.ye#L1187).
+[`javatypes.ye`, line 1013](../Proposals/javatypes.ye#L1013)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `TypeArgument` and uses `','`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeArgumentList
-: TypeArgument { ',' TypeArgument }
+:	TypeArgument { ',' TypeArgument }
 ;
 ```
 
-### 229. `TypeArgument` — J
+### 228. `TypeArgument` — J
 
-[Original production in `newlang.ye` (line 1191)](../Proposals/newlang.ye#L1191).
+[`javatypes.ye`, line 1017](../Proposals/javatypes.ye#L1017)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ReferenceType`, `Wildcard`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 TypeArgument
-: ReferenceType
-| Wildcard
+:	ReferenceType
+|	Wildcard
 ;
 ```
 
-### 230. `Wildcard` — J
+### 229. `Wildcard` — J
 
-[Original production in `newlang.ye` (line 1196)](../Proposals/newlang.ye#L1196).
+[`javatypes.ye`, line 1022](../Proposals/javatypes.ye#L1022)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `Annotation`, `WildcardBounds` and uses `'?'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 Wildcard
-: { Annotation } '?' [ WildcardBounds ]
+:	{ Annotation } '?' [ WildcardBounds ]
 ;
 ```
 
-### 231. `WildcardBounds` — J
+### 230. `WildcardBounds` — J
 
-[Original production in `newlang.ye` (line 1200)](../Proposals/newlang.ye#L1200).
+[`javatypes.ye`, line 1026](../Proposals/javatypes.ye#L1026)
 
-**Not provisionally accepted:** This Java-like rule is not selected by DEC-019, which accepts the NewLang object model rather than Java grammar. Related forms are deferred or governed by the generic syntax in DEC-076; see the deferrals and crosswalk above.
+**Disposition:** Its RHS references `ReferenceType` and uses `'extends'`, `'super'`. DEC-019 adopts the object model, not this Java-derived rule; DEC-076 uses the generic parser model.
 
 ```text
 WildcardBounds
-: 'extends' ReferenceType
-| 'super' ReferenceType
+:	'extends' ReferenceType
+|	'super' ReferenceType
 ;
 ```
 
-`newlang` at line 99 is a file marker, not a production. The source has two definitions each for `PackageName`, `Type`, `VariableDeclaratorList`, `VariableDeclarator`, and `EnumDeclaration`. The overview retains only `PackageName` entry 204 and `VariableDeclarator` entry 47; the identical `VariableDeclaratorList` at entry 46 is merged into entry 16. Both differing definitions of `Type` and `EnumDeclaration` remain listed. In addition to those duplicates, the Java-like sections introduce syntax and names that are not established by the NewLang proposal or current decisions. These gaps must be resolved before treating `newlang.ye` as a normative complete grammar.
+<!-- markdownlint-enable MD010 -->
