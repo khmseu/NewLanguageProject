@@ -3,6 +3,9 @@
 This is a proposed reference for future package-format design, not an approved
 decision to adopt or conform to ECMA-376.
 
+> **Note to self:** Not entirely convinced by ECMA-376; its logical overhead
+> seems high. Look at alternative package formats before choosing an approach.
+
 - **Local copy:** [ECMA-376 Part 2, 5th edition (December 2021)](./ECMA-376-2-5th-edition-2021.pdf)
 - **Official source:** [ECMA-376 publication page](https://ecma-international.org/publications-and-standards/standards/ecma-376/), [Part 2 download archive](https://ecma-international.org/wp-content/uploads/ECMA-376-2_5th_edition_december_2021.zip)
 - **Scope:** Part 2 defines Open Packaging Conventions for packaging interrelated byte streams as one resource. This is Part 2, not a local copy of all four ECMA-376 parts.

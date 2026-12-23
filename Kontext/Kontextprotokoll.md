@@ -154,6 +154,7 @@ This log records the material context and evidence behind the current file class
 | SRC-138 | User request and [OtherStuff.md](../Proposals/OtherStuff.md), compared with approved [Language Design](../docs/design-research/Language-Design.md), the idea bank, and KP-017/019/020/118/119 | 2026-11-08 13:00 (+01:00) | Complete local proposal; parser contracts and proposed/approved semantics; tentative incorporation and explicit compatibility cases | Not an exhaustive review of every experiment file. Selected source-form probes do not verify semantics or constitute a full regression suite. |
 | SRC-139 | User request in this conversation | 2026-12-23 (+01:00) | Suggestion that future package formats probably follow ECMA-376; request to add a copy under `Proposals` and commit | A full-text copy was not added. Whether a citation-only proposal is acceptable remains open; no package-format rule was approved. |
 | SRC-140 | [ECMA-376 publication page](https://ecma-international.org/publications-and-standards/standards/ecma-376/), official Part 2 download archive, and [Ecma text copyright policy](https://ecma-international.org/policies/by-ipr/ecma-text-copyright-policy/) | Checked 2026-12-23 (+01:00) | Part 2, 5th edition (December 2021), its official archive contents, and Ecma's terms for republishing standards with the default copyright notice | Policy permits republication unchanged and up to date; it prefers using the official source. This does not establish approval to adopt the standard's requirements in this project. |
+| SRC-141 | User request in this conversation | 2026-12-23 22:27 (+01:00) | Note-to-self: not entirely convinced by ECMA-376; logical overhead is high; look at alternate package formats | Personal design note, not a selection or rejection of ECMA-376; specific alternatives and a comparison method remain open. |
 
 ## Entries
 
@@ -3243,3 +3244,16 @@ a proposal, not a decision to conform.
 copyright prevented copying. Ecma's policy permits republishing this kind of
 standard under its stated conditions. The copied PDF itself is unmodified;
 the applicable notice and policy are included alongside it.
+
+### KP-148 - Record ECMA-376 reservations
+
+- Event/documentation date: 2026-12-23 22:27 (+01:00).
+- Source: SRC-141, the user's current request.
+- Status: note-to-self; no package-format choice or rejection made (Q-018).
+
+**Nutzerangabe:** The user is not entirely convinced by ECMA-376, considers
+its logical overhead high, and wants alternative package formats examined.
+
+**Belegt:** Added this reservation and next-step reminder to the ECMA-376
+reference note. No alternatives have yet been researched or compared, and
+ECMA-376 remains a reference rather than an approved format.
