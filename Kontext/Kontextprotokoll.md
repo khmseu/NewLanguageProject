@@ -3403,3 +3403,40 @@ and `git diff --check`.
 
 **Abgrenzung:** No Java annotation grammar, semantic meaning, or `@`
 precedence was selected or implemented. This change is not committed.
+
+**KP-155 — 2026-12-24:** Reviewed `javatypes.ye` `Type` and its
+`PrimitiveType`/`ReferenceType`/`ClassType`/`InterfaceType`/`TypeVariable`/
+`ArrayType`/`TypeParameter`/`TypeArguments`/`Wildcard` dependencies, together
+with the class and type sections of `Language-Design.md`.
+
+**Belegt:** The review found that the Java grammar is source material only,
+not an approved replacement for the selected design:
+
+- The proposal fixes Java primitive names (`byte`, `short`, `int`, `long`,
+  `char`, `float`, `double`, `boolean`) and a Java-style array form, while
+  DEC-019/SEM-004 explicitly leave exact primitive names and several value-type
+  forms unselected.
+- `<...>` parameters and arguments, bounds, wildcards, and diamond syntax
+  conflict with DEC-011/063's square-bracket template syntax and the explicit
+  exclusion of bounds/wildcards/diamond forms.
+- Java type-first and modifier/annotation declarations, `extends`,
+  `implements`, constructors, method headers, exceptions, arrays, and member
+  declarations conflict with DEC-011/012/076 and the SEM-004 adaptation table,
+  which uses name-first bindings, predefined identifiers, and semantic
+  interpretation rather than construct-specific productions.
+- `@` annotations conflict with DEC-096 for name-binding syntax: `#` replaces
+  `@` as the name marker, and Java-style `@` syntax/precedence is deferred.
+- The historical adaptation table still uses old `@` spellings for
+  name-first bindings. It is retained as historical SEM-003 context, not as
+  current DEC-096 behavior.
+- The proposal's qualified names, left-to-right member paths, class fields,
+  methods, constructors, nested classes/interfaces, parameterization, and
+  reference/value distinction do not by themselves contradict DEC-018/019.
+  They describe compatible high-level concepts but prescribe Java-specific
+  realizations that remain unapproved.
+
+**Ableitung/Offen:** This is a syntax-source compatibility review, not a
+semantic or implementation approval. A small set of open questions should
+be tracked before adopting any `javatypes.ye` forms: exact primitive names,
+array syntax, square-bracket generic semantics, and the realization of
+qualified type names and Java-specific declarations.

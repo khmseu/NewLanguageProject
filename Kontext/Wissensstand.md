@@ -36,6 +36,12 @@
   Fourteen selected frontend probes were checked; they do not prove semantic
   acceptance. The old compatibility and inventory measurements do not apply
   to the replacement.
+- Java-type compatibility review (KP-155): `javatypes.ye` `Type` and its
+  dependencies are compatible at a high level with qualified names and the
+  reference/value distinction, but the Java-specific primitive-name list,
+  postfix `[]` array syntax, angle-bracket templates, bounds/wildcards/diamond
+  forms, Java annotations, and type-first declarations conflict with approved
+  DEC-011/012/019/063/076/096 forms or remain explicitly unselected.
 - Compatibility recheck (KP-150): at the 2026-12-23 implementation state,
   `npm run build` passed and 14 documented frontend probes produced 13
   complete generic CST results and one non-associative arrow-chain diagnostic.
