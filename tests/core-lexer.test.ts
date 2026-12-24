@@ -82,6 +82,7 @@ describe("core lexer", () => {
       ":=",
       "::",
       "=",
+      "#",
       "@",
       "++",
       "--",
@@ -164,6 +165,12 @@ describe("core lexer", () => {
       ["operator", "."],
       ["operator", "."],
       ["operator", "."],
+    ]);
+    expect(tokenSummaries("#name @Override")).toEqual([
+      ["operator", "#"],
+      ["identifier", "name"],
+      ["operator", "@"],
+      ["identifier", "Override"],
     ]);
   });
 
@@ -370,11 +377,11 @@ describe("core lexer", () => {
   });
 
   it("reports genuinely unsupported input as an explicit unknown-character error", () => {
-    const result = lex("#");
+    const result = lex("$");
     expect(result.status).toBe("unsupported");
     expect(result.items[0]).toMatchObject({
       kind: "unsupported",
-      codePoint: 0x23,
+      codePoint: 0x24,
       range: { unitStart: 0, unitEnd: 1, bytes: { start: 0, end: 1 } },
     });
     expect(result.diagnostics).toMatchObject([

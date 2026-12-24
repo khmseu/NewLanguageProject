@@ -138,7 +138,7 @@ describe("numeric candidates DEC-028/033/047/057–061/089–091", () => {
       "37#foo#bar",
       [
         ["number", "37#foo"],
-        ["unsupported", "#"],
+        ["operator", "#"],
         ["identifier", "bar"],
       ],
     ],
@@ -146,7 +146,7 @@ describe("numeric candidates DEC-028/033/047/057–061/089–091", () => {
       "16#ff#I32#x",
       [
         ["number", "16#ff#I32"],
-        ["unsupported", "#"],
+        ["operator", "#"],
         ["identifier", "x"],
       ],
     ],
@@ -257,7 +257,7 @@ describe("numeric candidates DEC-028/033/047/057–061/089–091", () => {
   it("keeps Unicode error units distinct from fallback runs and operands", () => {
     const result = lexCore(
       new SourceInput(
-        Uint8Array.from([0x31, 0xff, 0xfe, 0x32, 0x20, 0x23, 0x24, 0x61]),
+        Uint8Array.from([0x31, 0xff, 0xfe, 0x32, 0x20, 0x24, 0x5f, 0x61]),
       ),
     );
     expect(result.items.map((item) => [item.kind, item.spelling])).toEqual([
@@ -266,7 +266,7 @@ describe("numeric candidates DEC-028/033/047/057–061/089–091", () => {
       ["unsupported", "�"],
       ["token", "2"],
       ["trivia", " "],
-      ["unsupported", "#$"],
+      ["unsupported", "$_"],
       ["token", "a"],
     ]);
   });

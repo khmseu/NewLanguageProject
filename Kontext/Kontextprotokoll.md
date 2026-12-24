@@ -3365,3 +3365,41 @@ followed by the selected opener syntax (for example, `` `""` ``). Thus, among
 raw printable non-whitespace characters that never start a token, the verified
 set is `#`, `$`, and `_`; the backslash/backtick single-character results are
 incomplete-prefix cases, not exclusions from all possible token starts.
+
+### KP-154 - Replace the name-declaration marker with hash
+
+- Event date: 2026-12-24; exact time not retained in the supplied continuation.
+- Documentation date: 2026-12-24 (+01:00).
+- Source: user request in this conversation and the preceding clarification
+  summarized in its supplied handoff. The user stated: “design change: switch
+  our `@` operator to `#` instead, in preparation for the `@` operator in the
+  java-style productions.”
+- Status: DEC-096 approved, implemented, documented, and fully verified.
+
+**Nutzerangabe/beschlossen:** Replace the name-declaration operator `@` with
+`#`; preserve the existing numeric radix/suffix rules; remove `@` from
+expression precedence and defer its Java-style syntax. Preserve the former
+tightest, non-associative binding level for `#`.
+
+**Belegt:** Added `#` as a recognized operator token and assigned it the
+former `@` precedence. The lexer still tokenizes `@`, but the generic parser
+now reports `unknown-operator-precedence` rather than constructing an
+expression for `@Override`. The numeric scanner is unchanged: hashes consumed
+inside numeric candidates retain their DEC-047/091 role, while an extra
+unconsumed `#` is now an operator instead of a fallback error. Updated the
+DEC-086 recovery fixture to use the current `#` spelling.
+
+**Belegt:** Updated DEC-096 and current name-binding examples in Language
+Design, the operator-binding and railroad references, the current proposal
+compatibility assessment, and both continuity views. Old `@` spellings in
+SEM-003 and the 2026-12-23 compatibility probes remain explicitly historical;
+they were not rewritten as though they had been current at the time.
+
+**Belegt / verification:** One full-suite attempt exposed the stale DEC-086
+fixture, which was corrected. A subsequent full-suite run narrowly timed out
+the existing scale test; that test passed alone in 4.70 seconds. The final
+validation passed all 607 tests, type-check, build, public-export smoke test,
+and `git diff --check`.
+
+**Abgrenzung:** No Java annotation grammar, semantic meaning, or `@`
+precedence was selected or implemented. This change is not committed.

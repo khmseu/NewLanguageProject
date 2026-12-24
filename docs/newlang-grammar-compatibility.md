@@ -1,6 +1,7 @@
 # Current proposal grammars and frontend compatibility
 
-Assessment date: 2026-12-23. This report reassesses the user-selected
+Assessment date: 2026-12-23, with the DEC-096 parser update noted below
+(2026-12-24). This report reassesses the user-selected
 [compilation-unit proposal](../Proposals/cu_files.ye) together with the
 [Java-type proposal](../Proposals/javatypes.ye) against the current TypeScript
 frontend and approved decisions in the [Language Design](./design-research/Language-Design.md).
@@ -9,6 +10,14 @@ that selection does **not** approve every production or authorize semantic
 analysis. The former [newlang.ye](../Proposals/newlang.ye) report is not evidence
 about these inputs. Old measurements and probe conclusions are not carried
 forward unless restated and rechecked here.
+
+**DEC-096 update:** The name-declaration marker is now `#name`, retaining the
+former tightest non-associative precedence. Numeric radix/suffix interpretation
+of `#` is unchanged; an unconsumed `#` after a numeric candidate is now an
+operator. `@` remains a lexer token but has no expression precedence, so Java
+annotation spellings such as `@Ann` do not currently produce a complete
+expression tree. The lexer/parser change has focused regression tests; this
+update does not rerun the 14 historical proposal probes.
 
 ## Bottom line
 
@@ -149,15 +158,15 @@ parser.
 | Proposal area | Current frontend and approved-rule assessment |
 | --- | --- |
 | Package/import/export files and `cu_CompilationUnit` | Generic identifier/application/operator trees are available, but `=I=`, `=E=`, `=M=` are split tokens. DEC-094 selects JSON package manifests for package configuration; the proposal's package-path configuration is not an approved replacement. Export-source declaration syntax remains open. `package` and `import` may be semantic heads, not parser keywords. |
-| Type-first fields, constants, typedefs, methods, constructors | The parser can retain the words, groups, assignments, and sequences but does not bind type/name/declarator roles. Java type-first declarations do not match DEC-011/052's name-first binding with an `@name` left operand. Multi-declarator type propagation and Java modifier/signature rules are not approved behavior. |
+| Type-first fields, constants, typedefs, methods, constructors | The parser can retain the words, groups, assignments, and sequences but does not bind type/name/declarator roles. Java type-first declarations do not match DEC-011/052/096's name-first binding with a `#name` left operand. Multi-declarator type propagation and Java modifier/signature rules are not approved behavior. |
 | Classes, interfaces, structs, enums and modifiers | These forms are relevant to the approved broad model in DEC-019, but the exact Java-shaped syntax and meanings remain unapproved. The frontend produces generic application and brace-group trees, not declaration nodes or scopes with Java member categories. Class definitions and inheritance forms need mapping into approved bindings/semantics, not assumed acceptance. |
 | Java type parameters and arguments | The proposal uses `<...>`, but DEC-011/063 selects `[...]` for templates. The current lexer treats `<` and `>` as operators; nested closing `>>` is one shift token. Do not reinterpret comparison/shift trees as Java generics. Bounds, wildcards, and diamond syntax are not selected. |
 | Arrays, dimensions, and indexing | Square brackets form generic delimiter groups and are assigned template roles by DEC-011/063. The parser sees `a[i]` as application to a group, not a dedicated indexing node. No array-indexing meaning or precedence is established by that tree. Java dimension and initializer syntax is not reproduced by the generic parser. |
-| Annotations | `@Ann` uses the selected `@` operator with an inserted empty operand; DEC-052 gives `@name` a name-declaration role. Java annotations and `@interface` are not approved by virtue of parsing. |
+| Annotations | `@` remains a lexer token, but DEC-096 removes it from expression precedence; `@Ann` therefore gets an unknown-precedence parse error, not an expression tree. Java annotations and `@interface` are not approved or implemented by virtue of tokenization. |
 | Java lambdas and function arrows | DEC-037/066 selects non-associative `->`; the approved uses include function types and definitions, with additional details open. Java's expression-bodied lambda does not bind its right-hand expression as the proposal intends. A Java-style nested unparenthesized lambda chain is rejected by the current parser. |
 | `::` method references | The current parser builds a `::` binary operator tree, but DEC-050/074 reserves `::` with no valid operands; semantic analysis is to diagnose its use. A syntactically complete tree is not a valid method-reference meaning. |
 | Java unary and postfix expressions | DEC-010/073 represents prefix/postfix uses through ordinary operators and `EMPTY`, not recursive Java unary productions. Current binding deliberately retains the unusual tree for `a * -b` (DEC-065). Java unary grammar is not matched by accepting its tokens. |
-| Java operator precedence and `instanceof` | The Java grammar's ordering is not the approved operator table (DEC-022/066/093); a predefined identifier such as `instanceof` is not an infix operator in the current parser. The examples below show actual tree differences. |
+| Java operator precedence and `instanceof` | The Java grammar's ordering is not the approved operator table (DEC-022/066/093/096); a predefined identifier such as `instanceof` is not an infix operator in the current parser. The examples below show actual tree differences. |
 | Statements and terminators | `;` is a left-associative sequencing operator, not a required statement terminator (DEC-051/064/066); newlines are whitespace and there is no automatic semicolon insertion (DEC-037). A bare construct head plus groups can be recognized semantically if a future design specifies the exact shape and extent. The parser does not perform Java statement matching, dangling-`else` attachment, or switch/loop/try grammar. |
 | Java expression list and control forms | Parentheses, braces, commas, and semicolons are retained as groups/operators. This permits later interpretation of selected braced forms, but does not establish Java's parameter/argument distinction, statement boundaries, catch rules, or evaluation semantics. |
 
@@ -221,12 +230,13 @@ for future analysis, not as an updated SEM-003 specification. No proposed CST
 pattern, predefined-identifier list, restriction, or unresolved semantic
 question from SEM-003 is newly approved by the name matches above.
 
-## Fresh frontend probes
+## Historical frontend probes (2026-12-23)
 
-The following exact inputs were freshly parsed against the built frontend.
-Every row was checked for parser status, diagnostic codes, and the shown tree;
-the error row was checked for its diagnostic as well. Except for the last row,
-all returned `status: complete` and `diagnostics: []`.
+These exact inputs and outputs record the built frontend before DEC-096.
+Every row was checked then for parser status, diagnostic codes, and the shown
+tree; the error row was checked for its diagnostic as well. The `@x` binding
+row is superseded: current binding syntax uses `#x`, and `@` has no expression
+precedence. See the DEC-096 update above and KP-154 for current behavior.
 
 | Source | Status / diagnostics | Actual tree |
 | --- | --- | --- |
@@ -272,16 +282,17 @@ Concrete implications:
 
 ## Verification commands
 
-The build was run successfully:
+The build was run successfully at the assessment date:
 
 ```sh
 npm run build
 ```
 
-The following assertion-based probe command was run against `dist/index.js`;
-its output is the status/diagnostic/tree evidence in the table above. It
-asserts the documented tree for all 14 cases, including the error case. This is
-a small selected probe set, not the project's full test suite.
+The following historical assertion-based probe command was run against
+`dist/index.js`; it reproduces the pre-DEC-096 table above, including the
+then-valid `@x` binding example. Do not treat it as a current conformance
+command. It asserted the documented tree for all 14 cases, including the error
+case. This is a small selected probe set, not the project's full test suite.
 
 ```sh
 node --input-type=module <<'NODE'

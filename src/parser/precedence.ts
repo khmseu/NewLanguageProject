@@ -38,12 +38,12 @@ export interface OperatorPrecedence {
 }
 
 /**
- * Approved DEC-022/066/093/095 precedence table, tightest first. `APPLY`
+ * Approved DEC-022/066/093/095/096 precedence table, tightest first. `APPLY`
  * denotes the implicit operator inserted by structural grouping, not a source
  * spelling.
  */
 export const OPERATOR_PRECEDENCE = Object.freeze({
-  "@": binding(0, "non-associative"),
+  "#": binding(0, "non-associative"),
   ".": binding(1, "left"),
   "->": binding(2, "non-associative"),
   APPLY: binding(3, "left"),

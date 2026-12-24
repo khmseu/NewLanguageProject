@@ -45,7 +45,7 @@ function signature(node: CstExpression): string {
 }
 
 const operatorsFromTightToLoose = [
-  "@",
+  "#",
   ".",
   "->",
   "APPLY",
@@ -74,7 +74,7 @@ const expectedPrecedenceLevels: readonly {
   associativity: "left" | "right" | "non-associative";
   operators: readonly string[];
 }[] = [
-  { priority: 0, associativity: "non-associative", operators: ["@"] },
+  { priority: 0, associativity: "non-associative", operators: ["#"] },
   { priority: 1, associativity: "left", operators: ["."] },
   { priority: 2, associativity: "non-associative", operators: ["->"] },
   { priority: 3, associativity: "left", operators: ["APPLY"] },
@@ -258,13 +258,22 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
       "non-associative-operator-chain",
     ]);
 
-    for (const source of ["a @ b @ c", "a <- b <- c"]) {
+    for (const source of ["a # b # c", "a <- b <- c"]) {
       const chained = parse(source);
       expect(chained.status).toBe("error");
       expect(chained.diagnostics.map(({ code }) => code)).toEqual([
         "non-associative-operator-chain",
       ]);
     }
+  });
+
+  it("does not assign expression precedence to @ while retaining its token", () => {
+    const result = parse("@Override");
+    expect(result.status).toBe("error");
+    expect(result.root.expression).toBeUndefined();
+    expect(result.diagnostics.map(({ code }) => code)).toEqual([
+      "unknown-operator-precedence",
+    ]);
   });
 
   it("treats a group as an operand and parses its interior independently", () => {
@@ -301,8 +310,8 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
       "(: (? a b) (: (? c d) e))",
     );
     expect(signature(expression(parse("a,b,c;d")))).toBe("(; (, (, a b) c) d)");
-    expect(signature(expression(parse("@name := value")))).toBe(
-      "(:= (@ EMPTY name) value)",
+    expect(signature(expression(parse("#name := value")))).toBe(
+      "(:= (# EMPTY name) value)",
     );
     expect(signature(expression(parse("function(x) -> y")))).toBe(
       "(APPLY function (-> group(x) y))",

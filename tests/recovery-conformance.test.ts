@@ -215,7 +215,7 @@ describe("DEC-068/079 contextual error roles", () => {
 describe("DEC-086 tightest left-associative operator errors", () => {
   it("binds an operator-classified error tighter than every source operator", () => {
     expect(treeOf("a § b + c")).toBe("(+ (E[§] a b) c)");
-    expect(treeOf("@x § y")).toBe("(@ EMPTY (E[§] x y))");
+    expect(treeOf("#x § y")).toBe("(# EMPTY (E[§] x y))");
     expect(treeOf("a § b § c")).toBe("(E[§] (E[§] a b) c)");
   });
 
