@@ -120,8 +120,9 @@ const expectedPrecedenceLevels: readonly {
       ">>=",
     ],
   },
-  { priority: 20, associativity: "left", operators: [","] },
-  { priority: 21, associativity: "left", operators: [";"] },
+  { priority: 20, associativity: "non-associative", operators: ["..."] },
+  { priority: 21, associativity: "left", operators: [","] },
+  { priority: 22, associativity: "left", operators: [";"] },
 ];
 
 function operandsWith(operators: readonly string[]): string {
@@ -133,7 +134,7 @@ function operandsWith(operators: readonly string[]): string {
   return source;
 }
 
-describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/088/093)", () => {
+describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/088/093/095)", () => {
   it("publishes every approved operator, priority, and level associativity", () => {
     const levels = new Map<
       number,
@@ -204,6 +205,39 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
     expect(signature(expression(parse("a ** b ** c")))).toBe("(** a (** b c))");
     expect(signature(expression(parse("a = b = c")))).toBe("(= a (= b c))");
     expect(signature(expression(parse("a : b :: c")))).toBe("(: a (:: b c))");
+  });
+
+  it("parses prefix spread at its approved level (DEC-095)", () => {
+    const spread = parse("...x");
+    expect(spread.status).toBe("complete");
+    expect(spread.diagnostics).toEqual([]);
+    expect(signature(expression(spread))).toBe("(... EMPTY x)");
+
+    expect(signature(expression(parse("...x = y")))).toBe(
+      "(... EMPTY (= x y))",
+    );
+    expect(signature(expression(parse("...x + y")))).toBe(
+      "(... EMPTY (+ x y))",
+    );
+    expect(signature(expression(parse("...c ? a : b")))).toBe(
+      "(... EMPTY (: (? c a) b))",
+    );
+    expect(signature(expression(parse("...x,y")))).toBe(
+      "(, (... EMPTY x) y)",
+    );
+    expect(signature(expression(parse("...(a,b)")))).toBe(
+      "(... EMPTY group((, a b)))",
+    );
+
+    const chain = parse("... ...xs");
+    expect(chain.status).toBe("error");
+    expect(chain.diagnostics.map(({ code }) => code)).toEqual([
+      "non-associative-operator-chain",
+    ]);
+
+    expect(
+      signature(expression(parse("f(...xs,...ys)"))),
+    ).toBe("(APPLY f group((, (... EMPTY xs) (... EMPTY ys))))");
   });
 
   it("diagnoses mixed non-associative operators while retaining a deterministic tree", () => {

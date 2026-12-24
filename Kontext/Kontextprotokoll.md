@@ -3314,3 +3314,54 @@ proposal range, varargs, or other ellipsis roles.
 DEC-094 governs package configuration. `>>>` and `>>>=` are explicitly excluded
 from the replacement-source adaptation. The compatibility report now records
 these statuses alongside the current lexer output.
+
+### KP-152 - Implement approved spread parsing
+
+- Event/documentation date: 2026-12-24 04:22 (+01:00).
+- Source: user request to make the current parser follow the approved decisions
+  in [Language Design](../docs/design-research/Language-Design.md), especially
+  the selected `>>>` passage at the arithmetic-operator inventory.
+- Status: DEC-095 lexer/parser behavior implemented and verified; semantic
+  spread validation remains deferred.
+
+**Nutzerangabe:** Ensure the current parser follows the approved language
+decisions. This explicitly authorized implementation beyond DEC-095's original
+documentation-only scope.
+
+**Belegt:** The parser-relevant review identified DEC-095 as an approved
+precedence/operator decision absent from the current implementation. Added
+longest-match `...` token recognition and its non-associative binding level
+between assignment and comma. The existing grouping machinery inserts `EMPTY`,
+so prefix spread produces `(... EMPTY expression)` without a special unary
+parser path. No keyword or construct-specific parser behavior was introduced.
+
+Focused tests first failed for the missing lexer token, precedence level, and
+tree behavior; after implementation, lexer, precedence and numeric-boundary
+tests passed (125 tests), and type-check passed. Full verification passed:
+606 tests, build, export smoke, and `git diff --check`. The proposal-pair
+terminal check now counts 102/107 single diagnostic-free tokens; only
+`=I=`, `=E=`, `=M=`, `>>>`, and `>>>=` remain split. Numeric adjacency
+`1...x` retains its existing lexing. Updated Language Design's implementation
+status, operator binding, and grammar compatibility records.
+
+**Abgrenzung:** Parser shape and non-associative-chain diagnostics do not
+validate legal spread contexts, operand types, iterable behavior, or the
+proposal's range/varargs uses. No other semantic rules or language forms were
+added.
+
+### KP-153 - Printable ASCII token-start characters
+
+- Event/documentation date: 2026-12-24 04:55 (+01:00).
+- Source: user's question about printable ASCII characters that cannot start
+  any parser token.
+- Status: implementation fact verified by probing each ASCII code point
+  U+0020 through U+007E as source input; no language decision changed.
+
+**Belegt:** When tested as single-character input, `#`, `$`, `_`, `\`, and
+backtick produce unsupported regions. Space is whitespace trivia. A backslash
+can begin a valid global Unicode escape such as `\u0061`, which translates to
+an identifier before token recognition. Backtick can begin a raw string when
+followed by the selected opener syntax (for example, `` `""` ``). Thus, among
+raw printable non-whitespace characters that never start a token, the verified
+set is `#`, `$`, and `_`; the backslash/backtick single-character results are
+incomplete-prefix cases, not exclusions from all possible token starts.

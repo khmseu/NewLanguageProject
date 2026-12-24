@@ -153,6 +153,7 @@ export interface CoreLexResult {
 
 /** Fixed operator spellings, stably sorted longest-first for maximal matching. */
 const operators = [
+  "...",
   "<<=",
   ">>=",
   "::=",

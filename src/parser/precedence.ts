@@ -38,8 +38,9 @@ export interface OperatorPrecedence {
 }
 
 /**
- * Approved DEC-022/066/093 precedence table, tightest first. `APPLY` denotes
- * the implicit operator inserted by structural grouping, not a source spelling.
+ * Approved DEC-022/066/093/095 precedence table, tightest first. `APPLY`
+ * denotes the implicit operator inserted by structural grouping, not a source
+ * spelling.
  */
 export const OPERATOR_PRECEDENCE = Object.freeze({
   "@": binding(0, "non-associative"),
@@ -86,8 +87,9 @@ export const OPERATOR_PRECEDENCE = Object.freeze({
   "^=": binding(19, "right"),
   "<<=": binding(19, "right"),
   ">>=": binding(19, "right"),
-  ",": binding(20, "left"),
-  ";": binding(21, "left"),
+  "...": binding(20, "non-associative"),
+  ",": binding(21, "left"),
+  ";": binding(22, "left"),
 } satisfies Readonly<Record<string, OperatorPrecedence>>);
 
 /**

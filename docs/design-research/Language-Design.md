@@ -251,7 +251,7 @@ This table consolidates the currently agreed source forms; it is an inventory, n
 | Numeric suffix                                        | `#` followed by `[A-Za-z0-9]+`                                                                                                                                                              | ASCII case-insensitive; no empty body or underscore. After an unmarked integer from 2 through 36, the first `#` selects radix notation and a second `#` selects a suffix. Use `0d` to force decimal interpretation (DEC-047).                                                                                                                                                                                                                                                                                                                                                                                   |
 | Grouping / template / block delimiters                | `(` `)`, `{` `}`, `[` `]`                                                                                                                                                                   | Parentheses group; braces define blocks/scopes; square brackets delimit template parameters and arguments (DEC-011/063). Each pair encloses an operator tree, with an interior loosest-operator boundary, and acts as one operand outside. Empty groups contain one `EMPTY`; pairs must match, with missing closers inserted at EOF and diagnosed (DEC-072). Concrete CST layout remains open (Q-015).                                                                                                                                                                                                          |
 | Member-access / dot operator                          | `.`                                                                                                                                                                                         | Left-associative; exact operator form/semantics remain open (Q-007).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Spread operator | `...` | Prefix spread, with left `EMPTY`; non-associative between assignment and comma (DEC-095). Specification only: not yet implemented. |
+| Spread operator | `...` | Prefix spread, with left `EMPTY`; non-associative between assignment and comma (DEC-095). Implemented in the generic lexer/parser on 2026-12-24; semantic context validation remains deferred. |
 | Function type arrow                                   | `->`                                                                                                                                                                                        | Used in `(INPARAMS) -> (OUTPARAMS)` and as a function-definition operator; non-associative (DEC-037). `.` binds tighter (DEC-049); other form details remain open (Q-007).                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Binding operators                                     | `:` `:=` `::=`                                                                                                                                                                              | Constant, variable, and type binding meanings respectively; each requires a left `@name` operand (DEC-052). Other binding/type/initializer semantics remain open (Q-009/010).                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Initializer / assignment                              | `=`                                                                                                                                                                                         | Also appears as the initializer marker within a type form; expression form and semantics are tracked in Q-007/009.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -394,7 +394,7 @@ Consequences: `1e2e+3` gives error operand `1e2e`, `+`, `3`; `1fooE+2` gives err
 |                                 | `?`                                                                                | Right-associative; begins a ternary conditional.                                                                                 |
 |                                 | `:` `::`                                                                           | Right-associative; `:` has conditional and binding meanings, while `::` is reserved (DEC-050/052/066).                           |
 |                                 | `=` `:=` `::=` `+=` `-=` `*=` `/=` `%=` `&=` <code>&#124;=</code> `^=` `<<=` `>>=` | Assignment/binding operators are right-associative. Binding meanings of `:=` and `::=` require a left `@name` operand (DEC-052). |
-|                                 | `...` | Non-associative prefix spread; looser than assignment and tighter than comma (DEC-095). Not implemented yet. |
+|                                 | `...` | Non-associative prefix spread; looser than assignment and tighter than comma (DEC-095). |
 |                                 | `,`                                                                                | Left-associative list operator; expressions may be evaluated in parallel (DEC-064).                                              |
 | Loosest                         | `;`                                                                                | Left-associative expression sequence; left expression is evaluated before the right (DEC-051/064/066).                           |
 
@@ -410,11 +410,12 @@ The table adopts GenLang's relative order for bitwise versus comparison operator
 
 ### Spread binding
 
-**Decision DEC-095 — approved, specification only:** Add TypeScript-like prefix
-spread `...` at a dedicated **non-associative** level, looser than all
-assignment/binding operators and tighter than `,`. The user confirmed this
-placement and documentation-only scope on 2026-11-10 (KP-129). No compiler
-implementation is authorized by this step.
+**Decision DEC-095 — approved:** Add TypeScript-like prefix spread `...` at a
+dedicated **non-associative** level, looser than all assignment/binding
+operators and tighter than `,`. The user confirmed this placement and
+documentation-only scope on 2026-11-10 (KP-129). A later user request on
+2026-12-24 (KP-152) authorized implementing approved parser decisions; this
+expanded implementation scope without changing spread's specified behavior.
 
 Represent spread in the existing binary CST as `(... EMPTY expression)`.
 The left operand must be implicit `EMPTY`, and the right operand must be
@@ -434,7 +435,7 @@ TypeScript specifies a non-associative binary operator.
 See [ECMAScript SpreadElement grammar](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#prod-SpreadElement)
 and [MDN precedence table and spread note](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence).
 
-Expected trees after implementation (not current parser output):
+Expected generic CST binding:
 
 | Source | Intended binding |
 | --- | --- |
@@ -453,13 +454,13 @@ Legal spread contexts, iterable versus property expansion, accepted
 types, evaluation order, duplicate names, argument matching and nested-spread
 rules remain open. No new predefined identifier is needed.
 
-Lexically, `...` is to become one longest-match operator, taking precedence
-over three dots; comments still separate spellings. This supersedes the
-three-dot tokenization in KP-127's historical measurement once implemented,
-but does not alter numeric-candidate rules or select a `..` operator.
-Numeric adjacency such as `1...x` needs regression coverage when implementing.
-The current lexer/parser still lack `...`; historical probe results and
-SEM-003's original subset remain evidence of that earlier inventory.
+Lexically, `...` is one longest-match operator, taking precedence over three
+dots; comments still separate spellings. This supersedes the three-dot
+tokenization in KP-127's historical measurement, but does not alter
+numeric-candidate rules or select a `..` operator. The implementation retains
+the existing numeric boundary for `1...x`, covered by a lexer regression test.
+The parser represents spread as `(... EMPTY expression)` using ordinary
+insertion and precedence; it does not validate semantic spread contexts.
 
 **Rest-parameter direction — tentative (KP-130):** Reuse the same prefix
 `...` and binding level in parameter declarations. Since `:` binds tighter,

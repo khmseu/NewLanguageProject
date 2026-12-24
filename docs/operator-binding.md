@@ -10,9 +10,10 @@ order); `APPLY` is the synthetic operator inserted between adjacent operands.
 The delimiters `(` `)` `{` `}` `[` `]` group syntax and are not precedence
 operators, so they have no binding level or associativity.
 
-**Specification versus implementation:** DEC-095 adds `...` at level 21.
-This addition is not implemented yet: the current lexer still splits `...`
-into dots, and the parser still uses its previous 22-level inventory.
+DEC-095 adds `...` at level 21; the generic lexer and parser implement this
+decision. The parser uses the existing binary CST with an inserted `EMPTY` on
+the left and reports ungrouped chains as non-associative errors. Spread-context
+legality remains semantic work.
 
 | Operator | Binding level | Associativity | Notes |
 |---|---:|---|---|
@@ -60,7 +61,7 @@ into dots, and the parser still uses its previous 22-level inventory.
 | `>>=` | 20 | Right | Compound assignment. |
 | `^=` | 20 | Right | Compound assignment. |
 | <code>&#124;=</code> | 20 | Right | Compound assignment. |
-| `...` | 21 | Non-associative | Prefix spread: left `EMPTY`, right expression; looser than assignment, tighter than comma (DEC-095). Specification only; not implemented. |
+| `...` | 21 | Non-associative | Prefix spread: left `EMPTY`, right expression; looser than assignment, tighter than comma (DEC-095). |
 | `,` | 22 | Left | List operator; expressions may be evaluated in parallel, but need not be (DEC-064). |
 | `;` | 23 | Left | Expression sequence; evaluate the left expression before the right (DEC-051/064/066). |
 

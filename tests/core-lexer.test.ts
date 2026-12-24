@@ -122,6 +122,7 @@ describe("core lexer", () => {
       ">>=",
       ",",
       ";",
+      "...",
       ".",
     ];
     expect(tokenSummaries(inventory.join(" "))).toEqual(
@@ -136,6 +137,33 @@ describe("core lexer", () => {
       ["operator", "--"],
       ["operator", "**"],
       ["operator", "::="],
+    ]);
+    expect(tokenSummaries("... .. .")).toEqual([
+      ["operator", "..."],
+      ["operator", "."],
+      ["operator", "."],
+      ["operator", "."],
+    ]);
+    expect(tokenSummaries(">>> >>>=")).toEqual([
+      ["operator", ">>"],
+      ["operator", ">"],
+      ["operator", ">>"],
+      ["operator", ">="],
+    ]);
+    expect(
+      lex("...x").items.filter((item) => item.kind === "token"),
+    ).toMatchObject([
+      {
+        tokenKind: "operator",
+        spelling: "...",
+        range: { unitStart: 0, unitEnd: 3, bytes: { start: 0, end: 3 } },
+      },
+      { tokenKind: "identifier", spelling: "x" },
+    ]);
+    expect(tokenSummaries("../*gap*/.")).toEqual([
+      ["operator", "."],
+      ["operator", "."],
+      ["operator", "."],
     ]);
   });
 

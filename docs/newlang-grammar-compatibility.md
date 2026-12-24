@@ -32,8 +32,8 @@ There are also concrete source-completeness issues: three `cu_` nonterminals
 are undefined; Java's unprefixed `ImportDeclaration` has no exact definition
 in the pair, despite a prefixed `cu_ImportDeclaration`; `Identifier` and
 `Literal` are external lexical categories rather than productions; and the
-goal markers, ellipsis, and unsigned shifts are not each one current lexer
-token. The pair is an informative design source, not a directly executable
+goal markers and unsigned shifts are not each one current lexer token. The pair
+is an informative design source, not a directly executable
 grammar or a specification of all accepted NewLang source.
 
 ## Scope and evidence
@@ -65,7 +65,7 @@ measurement does not imply semantic acceptance.
 | `javatypes.ye` production definitions | 198 | Includes the post-`%%` type productions. |
 | Combined definitions / distinct defined names | 230 / 230 | No exact duplicate production name across the pair. |
 | Distinct quoted terminal spellings | 107 | Includes the three pseudo-goal markers. |
-| Quoted spellings lexed as one diagnostic-free token | 101/107 | This is lexical coverage, not grammar recognition. |
+| Quoted spellings lexed as one diagnostic-free token | 102/107 | Rechecked 2026-12-24 after DEC-095 implementation; this is lexical coverage, not grammar recognition. |
 | Fresh parse probes | 14 | The selected cases and actual results are recorded below. |
 | Probe status complete / error | 13 / 1 | The one error is the unparenthesized arrow chain. |
 
@@ -108,14 +108,17 @@ claimed from that rule without clarification or correction.
 
 ### Quoted terminals versus lexer tokens
 
-The six quoted spellings that do not lex as one diagnostic-free token are:
+The `...` spelling now lexes as one operator token under DEC-095. The five
+quoted spellings that still do not lex as one diagnostic-free token are:
 
 | Proposal spelling | Approved status | Current lexer output | Consequence |
 | --- | --- | --- | --- |
 | `=I=`, `=E=`, `=M=` | Rejected/excluded | `=`, identifier, `=` | These pseudo-goal selectors are excluded; DEC-094 governs package configuration instead. |
-| `...` | Accepted by DEC-095 | `.`, `.`, `.` | Prefix spread is specified as a dedicated non-associative concept, but proposal range/varargs roles are not selected and lexer/parser implementation is not authorized or present. |
 | `>>>` | Rejected/excluded | `>>`, `>` | Java unsigned right shift is not selected or one operator token. |
 | `>>>=` | Rejected/excluded | `>>`, `>=` | Java unsigned-shift assignment is excluded and not one operator token. |
+
+DEC-095 implements prefix spread's lexer token and generic CST binding, but
+does not select ellipsis in the proposal's range or Java varargs productions.
 
 The quoted-spelling count is based on single-quoted terminal literals found
 outside comments, not a raw quote search across source text. The
@@ -123,7 +126,7 @@ comment-aware extraction and lexer check are reproducible with the command in
 “Verification commands” below; it skips both block and line comments (the
 current proposals use block comments, with reference URLs inside them). Each
 distinct extracted spelling is passed on its own as UTF-8 input to `lexCore`;
-the 101 count requires zero diagnostics, exactly one token item, and that
+the 102 count requires zero diagnostics, exactly one token item, and that
 token's spelling to equal the extracted spelling.
 
 Other terminals, including Java-like words such as `class`, `return`, and
@@ -321,9 +324,9 @@ for (const [source, expectedTree, expectedStatus, expectedCodes] of cases) {
 NODE
 ```
 
-This command extracts distinct quoted terminals while skipping block- and
+this command extracts distinct quoted terminals while skipping block- and
 line-comment contents, checks each spelling with the current lexer, and asserts
-the 107 and 101 totals:
+the 107 and 102 totals:
 
 ```sh
 node --input-type=module <<'NODE'
@@ -380,12 +383,13 @@ for (const spelling of terms) {
   }
 }
 assert.equal(terms.size, 107);
-assert.equal(oneTokenNoDiagnostic, 101);
+assert.equal(oneTokenNoDiagnostic, 102);
 console.log(JSON.stringify({ distinctQuotedSpellings: terms.size, oneTokenNoDiagnostic, split }, null, 2));
 NODE
 ```
 
-`npm run build` passed; all 14 parse probes and both terminal-count assertions
-passed. The six split spellings are the ones listed in the terminal table. No
-full-suite result is claimed. No source or test files were changed; this report
-assesses the proposal inputs and current frontend behavior only.
+The 14 parse probes and terminal-count assertions were originally run on
+2026-12-23. The one-token count was updated and rechecked on 2026-12-24 after
+DEC-095 implementation; the five split spellings are the ones listed above.
+That proposal analysis does not claim semantic or grammar-production
+recognition.

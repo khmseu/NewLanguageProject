@@ -4,8 +4,9 @@
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
 - Design and research documents: [Language Design](../docs/design-research/Language-Design.md) and [langlist](../docs/design-research/langlist), relocated from the project root (KP-090).
-- Last substantive update: 2026-12-23 (+01:00); the user replaced `newlang.ye` as the grammar source for future design work with the combined [cu_files.ye](../Proposals/cu_files.ye) and [javatypes.ye](../Proposals/javatypes.ye) proposals (SEM-004/KP-143). The source selection does not approve every production.
-- Latest documentation update: 2026-12-23; rebuilt the [production inventory](../docs/newlang-production-overview.md), [dependency graph](../docs/newlang-production-dependencies.md), and [compatibility analysis](../docs/newlang-grammar-compatibility.md) for the replacement pair (KP-144). The historical SEM-003 adaptation remains explicitly tied to the former grammar; earlier versions of the reports are in Git at `4dfaf27`.
+- Last substantive update: 2026-12-24 (+01:00); at the user's request, implemented approved DEC-095 prefix spread in the generic lexer and parser (KP-152). No semantic spread-context validation was added.
+- Latest lexer-start check (KP-153): direct probes of all printable ASCII characters identify raw `#`, `$`, and `_` as unsupported token starts. Space is trivia; standalone backslash/backtick are incomplete prefixes, but can begin Unicode-escape translation and a raw string respectively.
+- Latest documentation update: 2026-12-24; synchronized [Language Design](../docs/design-research/Language-Design.md), the [operator binding reference](../docs/operator-binding.md), and [grammar compatibility report](../docs/newlang-grammar-compatibility.md) with the implementation. The replacement-pair production inventory and its analysis remain in KP-144; the historical SEM-003 adaptation remains tied to the former grammar.
 - Package-format proposal (KP-146–149, Q-018): ECMA-376 Part 2, 5th edition is retained as a reference, not an approved choice. The user is not fully convinced because the logical overhead seems high; compare alternatives, initially OCI Artifacts and BagIt, before selecting an approach. These are candidates to investigate, not selected formats; see the [ECMA-376 reference note](../Proposals/ECMA-376-2-reference.md).
 - Status-key audit: **D** describes duplicate names within the retained inventory (KP-141); **U** means no reference from a differently named retained production (KP-135). In the replacement inventory there are no D names; `cu_CompilationUnit` and `Type` are U (KP-144). Previous inventory counts and annotations remain historical in KP-133–142.
 - Sources reviewed: [langlist](../docs/design-research/langlist), the four listed directory roots, project manifests/readmes, and selected source files noted below.
@@ -34,17 +35,23 @@
   Fourteen selected frontend probes were checked; they do not prove semantic
   acceptance. The old compatibility and inventory measurements do not apply
   to the replacement.
-- Compatibility recheck (KP-150): `npm run build` passed. A fresh rerun of the
-  14 documented frontend probes again produced 13 complete generic CST results
-  and one non-associative arrow-chain diagnostic. The pair has 107 distinct
-  quoted terminal spellings; 101 are one current lexer token. The six split
-  spellings are `=I=`, `=E=`, `=M=`, `...`, `>>>`, and `>>>=`. This confirms
-  lexical/structural coverage only, not proposal production or semantic coverage.
-- Split-terminal clarification (KP-151): `...` is accepted as the DEC-095
-  prefix-spread specification, but is not currently implemented and no proposal
-  range/varargs role is thereby selected. `=I=`, `=E=`, `=M=` are excluded in
-  favor of DEC-094 package configuration, while `>>>` and `>>>=` are excluded
-  unsigned-shift forms.
+- Compatibility recheck (KP-150): at the 2026-12-23 implementation state,
+  `npm run build` passed and 14 documented frontend probes produced 13
+  complete generic CST results and one non-associative arrow-chain diagnostic.
+  At that time, 101/107 proposal terminals lexed as one token.
+- Split-terminal clarification (KP-151): DEC-095 accepts prefix spread only;
+  proposal range/varargs roles remain unselected. `=I=`, `=E=`, `=M=` are
+  excluded in favor of DEC-094 package configuration, while `>>>` and `>>>=`
+  are excluded unsigned-shift forms.
+- Parser conformance update (KP-152): implements DEC-095 longest-match `...`
+  tokenization and its non-associative precedence between assignment and comma,
+  using `(... EMPTY expression)`. Lexer/parser tests cover token boundaries,
+  numeric adjacency, assignment/conditional/comma extent, grouping, multiple
+  comma-separated spreads, and chain diagnostics. The terminal recheck now
+  finds 102/107 spellings as one token; the five remaining splits are the goal
+  markers and unsigned-shift forms. Full suite: 606 tests passed; build,
+  type-check, export smoke, and `git diff --check` passed. Semantic spread
+  legality is not implemented.
 - Diagram rendering (KP-145): the dependency graph is divided into four
   source-number ranges, repeating target nodes across sections as necessary;
   all 521 arrows remain present exactly once. Mermaid 11.12.3 rendered all
