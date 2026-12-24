@@ -3440,3 +3440,39 @@ semantic or implementation approval. A small set of open questions should
 be tracked before adopting any `javatypes.ye` forms: exact primitive names,
 array syntax, square-bracket generic semantics, and the realization of
 qualified type names and Java-specific declarations.
+
+**KP-156 — 2026-12-24:** Created
+[javatypes-reviewed.ye](../Proposals/javatypes-reviewed.ye) as a review draft
+derived from `javatypes.ye`. The draft applies the approved name-first,
+square-bracket, and predefined-identifier directions visible in DEC-011,
+DEC-012, DEC-063, DEC-096, DEC-019, and SEM-004.
+
+**Belegt:** The draft preserves the original production inventory and makes
+targeted production replacements rather than reducing the file to a sample
+subset. The revised file is 1048 lines and retains all 198 production names. It replaces Java fixed primitive-name
+alternatives with identifier-based flat types, removes active bounds,
+wildcards, annotations, and Java modifiers, uses `[]` for type parameters and
+arguments, and expresses class/interface, field, enum, and function forms with
+name-first `#` bindings where the design has approved adaptations. Java arrays,
+exact primitive names, inheritance realizations, constructors, exceptions,
+annotations, and full member semantics remain marked deferred or open.
+
+**Abgrenzung:** The draft is documentation/grammar-review source, not a
+parseable implementation target and not evidence that a parser or semantic
+checker has been updated.
+
+**KP-157 — 2026-12-24:** The user asked what has been decided about array
+indexing. Verified DEC-019, REQ-002, DEC-011/063/072/076, historical SEM-003,
+and the array row and `a[i]` probe in the proposal compatibility report.
+
+**Belegt:** Fixed-index flat arrays and indexed fields are selected at the
+model/requirement level. Indexing source syntax and detailed semantics remain
+open. The frontend parses `a[i]` as generic application to a bracket group;
+that does not establish semantic indexing. Square brackets have a selected
+template role, but no reviewed decision explicitly makes that role exclusive.
+
+**Korrektur zu KP-155 und der vorherigen Antwort:** Claiming that DEC-063's
+template brackets themselves conflict with or reserve out `a[i]` indexing
+overstated the decision. Java array/indexing forms are unselected, not thereby
+rejected. Historical SEM-003's deferred indexing is not an approved prohibition.
+No new language decision was made.

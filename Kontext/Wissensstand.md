@@ -42,6 +42,20 @@
   postfix `[]` array syntax, angle-bracket templates, bounds/wildcards/diamond
   forms, Java annotations, and type-first declarations conflict with approved
   DEC-011/012/019/063/076/096 forms or remain explicitly unselected.
+- Array-indexing clarification (KP-157): DEC-019 includes fixed-index flat
+  arrays and REQ-002 requires indexed fields, but indexing syntax and semantics
+  remain open. DEC-011/063 select `[]` for templates; they do not explicitly
+  prohibit another contextual use. The earlier claim that this alone excludes
+  `a[i]` as indexing was incorrect. The generic parser's `APPLY` tree does not
+  itself select an indexing meaning.
+- Review draft (KP-156): [javatypes-reviewed.ye](../Proposals/javatypes-reviewed.ye)
+  preserves the original production inventory and applies targeted
+  production replacements rather than reducing the source to a small subset.
+  The 1048-line draft retains all 198 production names and adds name-first `#` declarations, square-bracket
+  templates, identifier-based flat types, and semantic predefined names.
+  Java annotations/modifiers, bounds/wildcards, fixed primitive names, Java
+  arrays, inheritance/member realizations, and other unselected forms are
+  explicitly marked adapted or deferred. It is for review only.
 - Compatibility recheck (KP-150): at the 2026-12-23 implementation state,
   `npm run build` passed and 14 documented frontend probes produced 13
   complete generic CST results and one non-associative arrow-chain diagnostic.
