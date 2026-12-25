@@ -1,0 +1,248 @@
+# Current Language Design
+
+This document summarizes the language decisions that are currently approved,
+organized by subject. It omits the decision history, unapproved proposals, and
+open questions; omission does not imply that a question has been settled.
+
+The detailed decision text and its qualifications are in
+[Language Design](./Language-Design.md). The complete precedence table is in
+[Operator binding](../operator-binding.md). This summary is not a replacement
+for either source.
+
+## Language structure and implementation boundary
+
+- The language uses an operator/operand syntax model. The selected syntax for
+  declarations, functions, types, blocks, classes, packages, and imports is
+  interpreted within that model; no separate keyword-token category or
+  construct-specific parser syntax is required.
+- Keyword-like forms are predefined identifiers. Their special meaning comes
+  from semantic name lookup, not lexical or parser keyword recognition.
+- TypeScript is the selected implementation language. The initial compiler
+  foundation is the source layer, lexer, and parser; an AST, semantic analyzer,
+  runtime, and code generator are not part of that initial scope.
+
+## Source text, Unicode, and identifiers
+
+- Source is UTF-8. An initial UTF-8 BOM is ignored as a token but retained in
+  original-source offsets; malformed UTF-8 is diagnosed.
+- Unicode behavior uses Unicode 18.0.0. Physical line endings are LF, CR,
+  CRLF, NEL, VT, FF, LS, and PS; CRLF counts as one. Unicode `White_Space`
+  characters separate tokens, with those line endings retaining their
+  line-ending behavior.
+- `\uXXXX` and `\UXXXXXXXX` are translated globally before tokenization using
+  the selected Java-style eligibility rule and one pass. Malformed escapes
+  and non-scalar values are errors. Generated hard line breaks have the
+  relevant lexical effects of physical line endings.
+- Identifiers match `XID_Start XID_Continue*`, are case-sensitive, and are
+  tokenized before normalization. Their internal lookup/equality form is
+  NFKC; their user-facing form is NFC. There is no whole-source normalization.
+- Tokens and syntax nodes retain original-source spans as zero-based,
+  half-open UTF-8 byte ranges. Diagnostics use one-based physical lines and
+  columns counted in Unicode scalar values; a tab counts as one column.
+
+## Comments and literals
+
+- `//` starts a line comment. `/* ... */` is a non-nesting block comment.
+  Comments separate tokens and do not join text on either side.
+- Character literals use `'...'`; ordinary strings use `"..."`. Literal
+  content is NFC-normalized after global Unicode translation and before
+  ordinary escape processing. It is not normalized again after escapes.
+- A character literal must decode to exactly one Unicode scalar. Ordinary
+  quoted literals cannot contain unescaped line endings. An ordinary string
+  may continue across a backslash followed by a line ending; the backslash,
+  ending, and immediately following spaces and tabs are removed.
+- Ordinary character and string literals support quote and backslash escapes,
+  `\a`, `\b`, `\e`, `\f`, `\n`, `\r`, `\t`, `\v`, `\cX`, `\x{hex}`, and
+  Unicode 18 character names and official aliases via `\N{name}`. Unknown or
+  malformed escapes are errors. Named sequences and `\N{U+...}` are not
+  supported.
+- Raw strings have the form `` `TAG"content"TAG` ``. `TAG` is zero or more
+  ASCII letters, digits, or underscores, with no length limit. Raw strings
+  can span lines; recognized line endings in their values become LF. Global
+  Unicode escapes still apply, but other backslashes are literal. String
+  content, including raw-string content, is NFC-normalized as above.
+
+## Numeric literals
+
+- Integers are unmarked decimal, prefixed with `0b`, `0o`, `0d`, or `0x`
+  (prefix letters may be either case), or written `base#number`. Bases are
+  2 through 36; radix digits use ASCII `0`–`9` and case-insensitive `A`–`Z`.
+  Unmarked leading zeros remain decimal. A single underscore may separate
+  digits, but not occur at a component edge or doubled.
+- Decimal floats support decimal points and `e`/`E` exponents. Hexadecimal
+  floats use `0x` and require a `p`/`P` binary exponent. Leading `+` and `-`
+  are operators; an exponent may contain its own sign. IEEE 754-2019
+  (ISO/IEC 60559:2020) is the selected floating-point reference.
+- A numeric suffix is `#` followed by one or more ASCII letters or digits,
+  case-insensitively. It cannot be empty or contain underscores. For an
+  unmarked decimal integer whose value is 2–36, the first `#` selects radix
+  notation and a further `#` introduces the suffix; `0d` forces decimal
+  interpretation.
+- Integers and floats use one unified numeric candidate, matched before
+  classification and validation. Invalid or incomplete candidates are
+  diagnosed without falling back to a shorter valid token. Directly touching
+  identifier/number token runs form one error operand.
+
+## Expressions, delimiters, and operators
+
+- The source is treated as an operand/operator sequence. Insert only the
+  implicit elements needed for alternation: `APPLY` between adjacent operands
+  and `EMPTY` between adjacent operators. Prefix and postfix forms use `EMPTY`
+  for the missing operand. Whether such a form is semantically legal is not a
+  parsing decision.
+- Parentheses group expressions, braces define blocks/scopes, and square
+  brackets delimit template parameters and arguments. Each matched pair
+  encloses an operator tree and acts as one operand outside it. Empty groups
+  contain `EMPTY`; mismatched delimiters are errors and missing closers at EOF
+  are diagnosed.
+- Newlines do not insert semicolons. `;` sequences expressions left-to-right
+  and is the loosest operator. `,` forms a list whose expressions may, but
+  need not, be evaluated in parallel.
+- Binding levels, tightest to loosest:
+
+  | Level | Operators | Associativity |
+  | --- | --- | --- |
+  | 1 | `#` | Non-associative |
+  | 2 | `.` | Left |
+  | 3 | `->` | Non-associative |
+  | 4 | implicit `APPLY` | Left |
+  | 5 | `!`, `++`, `--`, `~` | Non-associative |
+  | 6 | `**` | Right |
+  | 7 | `*`, `/`, `%` | Left |
+  | 8 | `+`, `-` | Left |
+  | 9 | `<<`, `>>` | Left |
+  | 10–12 | `&`; `^`; ` | ` | Left |
+  | 13–16 | `<`, `<=`, `>`, `>=`; `==`, `!=`; `&&`; ` | | ` | Left |
+  | 17 | `<-` | Non-associative |
+  | 18 | `?` | Right |
+  | 19 | `:`, `::` | Right |
+  | 20 | `=`, `:=`, `::=`, compound assignments | Right |
+  | 21 | `...` | Non-associative |
+  | 22 | `,` | Left |
+  | 23 | `;` | Left |
+
+- Operators at a shared level share its associativity. Ungrouped chains of
+  non-associative operators are rejected. The conditional then-branch requires
+  parentheses when it contains another conditional.
+- `...` is prefix spread: it has an implicit `EMPTY` left operand and a
+  required right operand. Its legal semantic contexts are not defined here.
+- `#name` is the required left operand for the binding meanings of `:`
+  (constant), `:=` (variable), and `::=` (type). `:` also separates
+  conditional arms. `::` is reserved, parses as an operator, and has no valid
+  operands. `@` remains lexically recognized but has no expression precedence.
+
+## Declarations, types, and name resolution
+
+- The selected declaration model is name-first: `#NAME : ...` binds a
+  constant, `#NAME := ...` a variable, and `#NAME ::= ...` a type.
+  Square brackets delimit template parameters and arguments. Function
+  expressions use `{ BODY }`; function types use
+  `(INPARAMS) -> (OUTPARAMS)`.
+- The language is statically typed. Types may be explicit or inferred.
+  Operations are allowed only when their safety can be proven; otherwise they
+  are rejected.
+- Lookup searches predefined, imported, and block-related namespaces,
+  preferring the closest namespace. Same-named functions form an overload
+  group only through an explicit overload declaration. Resolution uses type
+  compatibility, prefers identical types, and succeeds only when exactly one
+  candidate remains.
+
+## Values and object model
+
+- The language distinguishes value (flat) types and reference types. A
+  reference value is an implicit pointer-like value identifying a variable.
+  Flat values have their exact declared type and are destroyed when they leave
+  scope. Reference values behave as if garbage-collected; lifetime-based
+  optimizations are allowed only when they preserve that behavior.
+- Modules are classes. Packages contain modules and expose one or more
+  interfaces. The selected model includes classes with fields, methods,
+  constructors, modifiers, nested classes/interfaces, optional superclass,
+  interfaces, and type parameters. Parameterizations have distinct class
+  objects, created when first needed.
+- The model includes `Object` as a primitive reference type; constructed
+  reference types may be parameterized. Mixins are not derived from `Object`
+  and are not independently instantiable. Flat/value types include primitive
+  integer, floating-point, and character types, plus enums (including
+  boolean), subranges, sets of subranges, fixed-index arrays, and structs.
+- Collections of fields identified by names or indices are required.
+  Multiple parameters and multiple return values are each modeled logically
+  as one temporary collection.
+- Proper tail calls are a semantic guarantee, and continuations are required
+  language/runtime capabilities.
+
+## Packages and manifests
+
+- A package is a directory containing source files and possibly subpackages.
+  Its `package.json` lists its canonical URL (an absolute directory URL or
+  `"."`), immediate subpackages, imports, and export source. Each subpackage
+  has its own `subpackage.json` listing its immediate subpackages and export
+  source; it has no canonical URL or import list.
+- Root-package imports map internal package identifiers to local package
+  directories. Relative import paths use URL-path syntax and are resolved from
+  the root manifest; subpackages share that map. Export-file paths use URL
+  paths relative to their own manifest and must stay within its directory
+  tree.
+- Each subpackage list is complete for its immediate children, and the tree is
+  traversed recursively. Sibling names must be unique under a
+  case-insensitive comparison; the exact Unicode comparison rule remains
+  unsettled. Subpackage exports are package-local unless re-exported by the
+  root.
+- Manifest validation must report malformed or duplicate JSON fields, unknown
+  or wrongly typed fields, invalid paths or names, missing listed files, and
+  unresolved imports. A manifest editing tool (or compiler-equivalent
+  functionality) and package retrieval from a URL are required.
+
+### Manifest examples
+
+These examples show the selected manifest shapes. `exports.nl` is illustrative;
+it does not select a source-file extension.
+
+Root `package.json`:
+
+```json
+{
+  "canonicalUrl": "https://example.org/packages/demo/",
+  "subpackages": ["text", "math"],
+  "imports": {
+    "collections": "../collections",
+    "graphics": "/opt/language/graphics"
+  },
+  "exportFile": "exports.nl"
+}
+```
+
+Subpackage `text/subpackage.json`:
+
+```json
+{
+  "subpackages": ["format"],
+  "exportFile": "exports.nl"
+}
+```
+
+Leaf `text/format/subpackage.json`:
+
+```json
+{
+  "subpackages": [],
+  "exportFile": "exports.nl"
+}
+```
+
+For a local-only root, `canonicalUrl` may instead be `"."`. The subpackage
+lists name immediate children, so the complete example tree is:
+
+```text
+demo/
+  package.json
+  exports.nl
+  text/
+    subpackage.json
+    exports.nl
+    format/
+      subpackage.json
+      exports.nl
+  math/
+    subpackage.json
+    exports.nl
+```

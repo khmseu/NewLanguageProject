@@ -4,6 +4,10 @@
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
 - Design and research documents: [Language Design](../docs/design-research/Language-Design.md) and [langlist](../docs/design-research/langlist), relocated from the project root (KP-090).
+- Current language decisions: [subject-ordered summary](../docs/design-research/Language-Design-Current.md), derived from approved decisions in Language Design; it intentionally omits history, proposals, and open questions (KP-159).
+- Documentation checkpoint: 2026-12-25 (+01:00); created the current-decision summary and linked it from the detailed design. Documentation only; no language decisions or implementation behavior changed (KP-159).
+- Manifest-schema proposal (KP-160): Draft 2020-12 JSON Schemas for `package.json` and `subpackage.json` were proposed in chat only, not adopted or saved as schema files. Schemas cover structure and basic types; duplicate-key detection and path, identifier, filesystem, and sibling-collision rules require validation outside JSON Schema. The exact Unicode rule for case-insensitive sibling uniqueness remains open.
+- Manifest examples follow-up (KP-161): Added the approved root, nested subpackage, leaf, and directory-tree examples from Language Design to the subject-ordered summary. They conform to the proposed schema shapes; no schema rule or language decision changed. Schema examples remain proposals and are not saved as files.
 - Last substantive update: 2026-12-24 (+01:00); DEC-096 changes the name-declaration marker from `@` to `#` while preserving numeric `#` syntax and the former tightest precedence level. Implementation and docs are verified by 607 tests, type-check, build, export smoke, and `git diff --check` (KP-154).
 - Latest lexer-start check (KP-153), superseded in part by KP-154: the then-current probe identified raw `#`, `$`, and `_` as unsupported token starts. `#` is now an operator token; `$` and `_` remain unsupported. Space is trivia; standalone backslash/backtick are incomplete prefixes, but can begin Unicode-escape translation and a raw string respectively.
 - Latest documentation update: 2026-12-24; synchronized [Language Design](../docs/design-research/Language-Design.md), the [operator binding reference](../docs/operator-binding.md), and the DEC-096 notes in the [grammar compatibility report](../docs/newlang-grammar-compatibility.md). Its 2026-12-23 probe output remains explicitly historical. The replacement-pair production inventory remains in KP-144; the historical SEM-003 adaptation remains tied to the former grammar.
@@ -42,6 +46,12 @@
   postfix `[]` array syntax, angle-bracket templates, bounds/wildcards/diamond
   forms, Java annotations, and type-first declarations conflict with approved
   DEC-011/012/019/063/076/096 forms or remain explicitly unselected.
+- Proposed-grammar recheck (KP-158): `javatypes-proposed.ye` removed angle
+  brackets and changed array/template spellings in parts of the source, but
+  fixed Java primitive names, `()` dimensions, annotations, bounds/wildcards,
+  diamond forms, and type-first class/interface declarations remain conflicts
+  or unselected adaptations. Qualified names and square-bracket type arguments
+  are compatible at a high level.
 - Array-indexing clarification (KP-157): DEC-019 includes fixed-index flat
   arrays and REQ-002 requires indexed fields, but indexing syntax and semantics
   remain open. DEC-011/063 select `[]` for templates; they do not explicitly

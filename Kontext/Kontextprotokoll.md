@@ -3476,3 +3476,87 @@ template brackets themselves conflict with or reserve out `a[i]` indexing
 overstated the decision. Java array/indexing forms are unselected, not thereby
 rejected. Historical SEM-003's deferred indexing is not an approved prohibition.
 No new language decision was made.
+
+**KP-158 — 2026-12-25:** Compared `javatypes-proposed.ye` `Type` and its
+`PrimitiveType`/`ReferenceType`/`ClassType`/`InterfaceType`/`TypeVariable`/
+`ArrayType`/`TypeParameter`/`TypeArgument` dependencies with
+`Language-Design.md`.
+
+**Belegt:** The proposed grammar has already replaced angle-bracket templates
+and Java array brackets with square brackets and parentheses, but those edits
+do not make the Java forms approved. Direct conflicts remain for Java primitive
+names, Java-style postfix/`()` array dimensions, annotations, wildcard/bounds
+and diamond forms, and Java type-first class/interface declarations.
+Qualified identifier/member paths and the primitive/reference split are
+compatible at a high level. A type argument in `[]` is compatible with
+DEC-011/063. The remaining exact names and array syntax are open in DEC-019;
+parenthesized array dimensions collide with DEC-063's general expression-group
+role and should not be promoted as the selected array syntax.
+
+### KP-159 - Subject-ordered current language decisions
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation: create a new file describing
+  only decisions already made about the language, ordered by subject, without
+  the history.
+- Status: documentation created; no language decision or implementation
+  behavior changed.
+
+**Nutzerangabe:** The requested artifact should present the current agreed
+language design by subject and leave out the decision chronology.
+
+**Belegt:** Added
+[Language-Design-Current.md](../docs/design-research/Language-Design-Current.md),
+a summary derived from approved decisions in
+[Language-Design.md](../docs/design-research/Language-Design.md) and the
+[operator binding reference](../docs/operator-binding.md). The summary keeps
+approval distinct from unsettled semantics by stating that omissions do not
+imply a decision; it does not reproduce the history, unapproved proposals, or
+open-question catalogue. Added links from the detailed design and current
+knowledge view.
+
+### KP-160 - Manifest JSON Schema proposal
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to propose schemas for the
+  `package.json` and `subpackage.json` files described in
+  [Language-Design-Current.md](../docs/design-research/Language-Design-Current.md).
+- Status: proposal only; not adopted, implemented, or saved as schema files.
+
+**Vorschlag:** Use JSON Schema Draft 2020-12 for structural validation. The
+root schema requires `canonicalUrl`, `subpackages`, `imports`, and
+`exportFile`; the subpackage schema requires `subpackages` and `exportFile`
+and rejects the root-only fields. Both reject unknown properties.
+
+**Abgrenzung:** JSON Schema cannot establish duplicate JSON object keys after
+ordinary parsing, file existence/containment, URL-path decoding, recursive
+manifest/tree correspondence, or filesystem-specific name collisions.
+Language-identifier validation and the approved case-insensitive sibling
+uniqueness rule need semantic validation; the exact Unicode comparison rule
+remains open. The proposal does not change DEC-094 or authorize schema-file
+creation.
+
+### KP-161 - Manifest examples and schema comparison
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to compare the manifest examples
+  in `Language-Design.md` with the schema proposal and the descriptions in
+  `Language-Design-Current.md`.
+- Status: summary updated with existing examples; no schema or language
+  decision changed.
+
+**Belegt:** The root example has `canonicalUrl`, `subpackages`, `imports`, and
+`exportFile`; the nested and leaf examples have only `subpackages` and
+`exportFile`. All three satisfy the proposed Draft 2020-12 schemas' structural
+requirements. `exports.nl` is illustrative, not an approved source extension.
+The example tree shows that each subpackage manifest lists immediate children
+and that traversal is recursive.
+
+**Ergebnis:** Added the root, nested-subpackage, leaf, and directory-tree
+examples to [Language-Design-Current.md](../docs/design-research/Language-Design-Current.md).
+The schema shape needs no field changes; the earlier proposal can expose the
+examples through JSON Schema's non-validating `examples` annotation.
+Path containment/decoding, language identifier rules, duplicate-key
+detection, and sibling name collisions remain external semantic checks; the
+exact Unicode comparison for case-insensitive sibling uniqueness is still
+open. No schema file was created or approved.
