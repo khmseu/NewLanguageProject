@@ -189,7 +189,7 @@ rules, canonical URL including `"."`, root-owned non-system import locations,
 export-declaration files, package-local subpackage exports, file-URL path
 spelling and case-insensitively distinct subpackage names. These are recorded
 in [SEM-002](../docs/design-research/Language-Design.md#sem-002--package-manifests)
-(KP-123; approved as DEC-094 in KP-124). Names are `package.json` /
+(KP-123; approved as DEC-094 in KP-124). Names are `rootpackage.json` /
 `subpackage.json`; fields are `canonicalUrl`, `subpackages`, `imports`,
 `exportFile`. DEC-097 replaces import paths with `nlimport:` or `file:` URIs
 and introduces user-level registry configuration and `packagemap.json`

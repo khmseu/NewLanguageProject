@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "package.schema.json",
+  "$id": "rootpackage.schema.json",
   "title": "Source-language root package manifest (structural draft)",
   "description": "Partial structural checks only; see schemas/README.md for supplemental validation.",
   "type": "object",

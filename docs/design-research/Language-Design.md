@@ -684,7 +684,7 @@ this review; these cases identify the decisions needed next.
 **Decision DEC-094 — approved; amended by DEC-097–101:** The user approved
 the package-manifest proposal on 2026-11-08 (KP-124), following its introduction
 in KP-123.
-Use `package.json` / `subpackage.json` and the fields, recursive child listing,
+Use `rootpackage.json` / `subpackage.json` and the fields, recursive child listing,
 export-file path resolution, sibling case-insensitive uniqueness, and
 validation rules below. DEC-097 replaces local-path import values with package
 URIs and introduces a local package map. Explicitly unresolved details remain
@@ -693,7 +693,7 @@ SEM-001's broader notes remain
 intact; this section refines its package configuration topic without changing
 parser syntax, DEC-018's namespace precedence, or DEC-019's module/class model.
 
-**Decision DEC-097 — approved:** Root `package.json` imports map local package
+**Decision DEC-097 — approved:** Root `rootpackage.json` imports map local package
 names to either `nlimport:` or `file:` URIs, replacing DEC-094's local
 filesystem path values. An `nlimport:` URI names a registry in its host, a
 package in its path, and a version specification in a query parameter. Version
@@ -786,9 +786,10 @@ narrows DEC-100's general reference to SPDX expressions by excluding
 
 #### Manifest names and fields
 
-Use **`package.json`** at the package root and **`subpackage.json`** at each
-subpackage root. Distinct names make the two roles explicit. These describe
-source-language packages, not npm packages; no manifest is being added to the
+Use **`rootpackage.json`** at the package root and **`subpackage.json`** at each
+subpackage root. Distinct names make the two roles explicit and avoid confusion
+with JavaScript npm manifests. These describe source-language packages, not npm
+packages; no manifest is being added to the
 compiler repository root, whose existing package.json is npm configuration.
 
 | Field | Root package | Subpackage | Meaning |
@@ -1006,7 +1007,7 @@ such as `"file:///home/example/demo/"`. The physical tree in the examples is:
 
 ```text
 demo/
-  package.json
+  rootpackage.json
   exports.nl
   text/
     subpackage.json

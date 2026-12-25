@@ -3879,7 +3879,7 @@ this question.
 **Nutzerangabe:** Generate the draft structural schemas discussed for root
 and subpackage manifests.
 
-**Belegt:** Added [root](../schemas/package.schema.json),
+**Belegt:** Added [root](../schemas/rootpackage.schema.json),
 [subpackage](../schemas/subpackage.schema.json), and
 [shared](../schemas/manifest-common.schema.json) Draft 2020-12 schemas;
 [schema documentation](../schemas/README.md) identifies their scope and
@@ -3898,6 +3898,21 @@ An online `npm audit --json` reported one critical advisory in the existing
 transitive Vite dependency (GHSA-p4f5-76q4-ffq7); this was not remediated as
 part of the schema work. An offline audit returned no advisories and is not
 evidence that the online finding is absent.
+
+### KP-176 - Root package manifest name distinction
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user request in this conversation.
+- Status: approved naming clarification for source-language manifests; npm
+  tooling retains the repository's `package.json`.
+
+**Nutzerangabe:** Rename the source-language root manifest filename from
+`package.json` to `rootpackage.json` so it is not confused with JavaScript/npm
+`package.json`. The subpackage filename remains `subpackage.json`.
+
+**Belegt:** Updated the current package-manifest decisions and examples,
+source-language manifest schema documentation, and the root schema name.
+The repository-level npm manifest is unchanged.
 
 **Offen:** Exact import URI grammar, remaining metadata proposals, duplicate
 keys, URI/email/SPDX semantics, identifier and collision checks, filesystem

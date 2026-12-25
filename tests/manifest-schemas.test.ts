@@ -7,7 +7,7 @@ const readSchema = (name: string): object =>
 
 const ajv = new Ajv2020({ strict: true, allErrors: true });
 ajv.addSchema(readSchema("manifest-common"), "manifest-common.schema.json");
-const root = ajv.compile(readSchema("package"));
+const root = ajv.compile(readSchema("rootpackage"));
 const sub = ajv.compile(readSchema("subpackage"));
 
 const base = {

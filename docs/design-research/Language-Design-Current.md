@@ -173,7 +173,7 @@ for either source.
 ## Packages and manifests
 
 - A package is a directory containing source files and possibly subpackages.
-  Its `package.json` lists its canonical URL (an absolute directory URL or
+  Its `rootpackage.json` lists its canonical URL (an absolute directory URL or
   `"."`), required version, immediate subpackages, imports, and export source.
   Each subpackage has its own `subpackage.json` listing its immediate
   subpackages and export source; it has no canonical URL or import list.
@@ -226,7 +226,7 @@ for either source.
 These examples show the selected manifest shapes. `exports.nl` is illustrative;
 it does not select a source-file extension.
 
-Root `package.json`:
+Root `rootpackage.json`:
 
 ```json
 {
@@ -267,7 +267,7 @@ tree is:
 
 ```text
 demo/
-  package.json
+  rootpackage.json
   exports.nl
   text/
     subpackage.json

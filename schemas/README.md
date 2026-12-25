@@ -1,8 +1,8 @@
 # Source-language manifest schemas
 
 These are **draft structural** JSON Schemas (Draft 2020-12), not schemas for
-this repository's npm `package.json`. `package.schema.json` describes a
-source-language root `package.json`; `subpackage.schema.json` describes a
+this repository's npm `package.json`. `rootpackage.schema.json` describes a
+source-language root `rootpackage.json`; `subpackage.schema.json` describes a
 `subpackage.json`. Both reference `manifest-common.schema.json` by relative
 URI. A validator must resolve that file alongside the selected schema and
 support the 2020-12 `unevaluatedProperties` keyword. The automated tests use
