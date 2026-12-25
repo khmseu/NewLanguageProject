@@ -3560,3 +3560,346 @@ Path containment/decoding, language identifier rules, duplicate-key
 detection, and sibling name collisions remain external semantic checks; the
 exact Unicode comparison for case-insensitive sibling uniqueness is still
 open. No schema file was created or approved.
+
+### KP-162 - Existing `import:` URI-scheme usage
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user question in this conversation asking whether anyone uses an
+  `import` URI scheme.
+- Status: research finding; no language or package design decision.
+
+**Belegt:** The [IANA URI Schemes registry](https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml)
+did not list `import` when checked. Registry absence is not evidence that the
+name is unused or reserved for this project.
+
+**Belegt:** The public
+[bim-ootb import key implementation](https://github.com/red1oon/bim-ootb/blob/88a4cdad0b297e8de40af4e0977d5e9e590079bb/common/import_key.js)
+constructs `import://` identifiers for imported building data and storage.
+The unrelated
+[Ghost Map URL normalizer](https://github.com/uppifyagency/ghostmap/blob/5350291e5bd92d5ca9f71c3fb169228a20031bac/lib/urlNormalizer.js)
+recognizes synthetic `import://` URLs for bulk imports. These are examples
+of application-specific usage, not evidence of an interoperable standard.
+Search coverage was limited and not an exhaustive audit. No scheme or URI
+semantics have been selected for this project.
+
+### KP-163 - Check `nlimport` and `nl-import` scheme candidates
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's follow-up asking whether `nlimport` or `nl-import` are
+  unused as URI schemes.
+- Status: limited research; no selection or registration.
+
+**Belegt:** Exact, case-insensitive name checks against the
+[IANA URI Schemes registry CSV](https://www.iana.org/assignments/uri-schemes/uri-schemes-1.csv)
+found neither name. Limited public web searches and indexed public-code
+searches for these spellings and URI prefixes found no confirmed use of either
+as a URI scheme. The latter searches also returned irrelevant substring
+matches, including `jsonl-import://` and identifiers such as `nlImport`.
+
+**Abgrenzung:** Search results and the registry cannot establish absence from
+private, unindexed, or undocumented systems, nor reserve either name. No URI
+syntax, semantics, or project scheme was approved.
+
+### KP-164 - Registry import URIs and local package map
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to define `nlimport` and revise
+  package imports and local resolution.
+- Status: DEC-097 approved as stated; detailed URI/config/map rules remain open.
+  Documentation only; no package manager or compiler changes.
+
+**Nutzerangabe / beschlossen:** An `nlimport:` URI names a registry in its
+host, a package in its path, and a version specification in a query
+parameter. Version specifications should work very similarly to JavaScript
+`package.json` dependency specifications. A future user-level configuration
+file supplies information needed to locate packages from these URIs; its
+details are deferred.
+
+Root `package.json` `imports` values must be `nlimport:` or `file:` URIs.
+`packagemap.json` maps the same local names to objects with a local directory
+as a `file:` URI; an original `file:` import already provides that location.
+The package manager may keep other internal data in map entries. This replaces
+DEC-094's local filesystem path import values, without changing its other
+manifest decisions.
+
+**Offen:** Version query key and precise encoding/grammar, exact npm
+compatibility, registry and package naming constraints, supported `file:` URI
+forms, config and map locations/formats, map field names, optional map entries
+for direct file imports, and resolution/retrieval details. Do not infer a
+specific query key, map schema, lockfile, provider protocol, or automatic
+download. The earlier unapproved JSON Schema proposal requires revision.
+
+**Belegt:** Updated the detailed and current language-design documents,
+replacing now-invalid import-path examples with `file:` URI examples. The
+npm version-range comparison is documented as a reference, not an adoption
+of all npm package-specification forms.
+
+**Verification:** Parsed the three JSON manifest examples in each design
+document and checked that every example import starts with `file:` or
+`nlimport:`; all six parsed successfully. `git diff --check` passed. This
+does not validate URI resolution or implementation behavior.
+
+### KP-165 - Package metadata field plan
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to plan npm-like metadata
+  fields, including author and copyright, for the language's `package.json`
+  and review the list and specifications before finalizing.
+- Status: proposal for discussion, not an approved change to DEC-094/097,
+  the JSON Schema proposal, or any implementation.
+
+**Nutzerangabe:** Add metadata such as author and copyright that does not
+affect how the package works; propose the list and field specifications for
+adjustment before finalization.
+
+**Vorschlag:** Optional root fields `description` (nonempty string),
+`keywords` (array of nonempty strings), `homepage` (absolute URI), `license`
+(SPDX expression, `UNLICENSED`, or npm-style `SEE LICENSE IN <filename>`),
+`copyright` (nonempty notice string), `author` (person), `contributors` and
+`maintainers` (arrays of people), `bugs` (URI string or object with `url`
+and/or `email`), `repository` (object with `type`, `url`, and optional
+`directory`), and `funding` (URI, object with `url` and optional `type`, or
+array of either). Proposed person representation: object with required
+nonempty `name` and optional `email` and `url`. Unknown keys in these objects
+would be rejected, consistently with the existing manifest validation rule.
+
+The metadata is informational and its links are not fetched or executed
+automatically. Propose no defaults; omitted fields stay absent. Exact URI,
+email, license-file, and length validation and whether subpackages may carry
+metadata need review. `copyright` is a project-specific proposal, not a
+standard npm field. `name`, `version`, `private`, scripts, dependency fields,
+and package entry points are not proposed as descriptive-only additions;
+identity/version and operational behavior remain separate design work.
+
+**Belegt:** [npm package.json documentation](https://docs.npmjs.com/cli/v11/configuring-npm/package-json/)
+describes description, keywords, homepage, bugs, license, author,
+contributors, maintainers, repository, and funding. The proposed person and
+repository shapes are a deliberately narrower subset of npm's accepted
+shorthands; npm sets maintainers from registry user information. npm's
+documented standard fields do not include a top-level `copyright` field.
+
+**Offen:** Approve or adjust field selection, metadata in subpackages, person
+string shorthand versus objects, exact SPDX/custom-license and URI/email
+validation, repository/funding variants, and whether metadata is optional or
+required for publication. The existing unknown-field prohibition is not
+changed until the proposal is approved.
+
+### KP-166 - Package version and metadata-plan refinements
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's follow-up in this conversation.
+- Status: DEC-098 records the stated direction; detailed schemas remain under
+  review, with no implementation authorized.
+
+**Nutzerangabe / beschlossen:** Add a `version` field for dependency
+specifications; it is a different kind of field from descriptive metadata and
+is required in the root package. Allow the discussed metadata fields in
+subpackages too, with no shorthands. Whether metadata is required for
+publication remains open and could be registry-specific. The specification
+itself should be strict, while validation can initially be limited to what is
+easy to check.
+
+**Offen:** Exact version representation and grammar, compatibility and
+matching against `nlimport` version specifications, whether a subpackage
+version is required and how it relates to the root version, detailed
+non-shorthand shapes of `bugs`, `funding`, and other metadata, and the precise
+strict requirements and initial validation subset. Limited validation must
+not be represented as a complete conformance check. No registry policy,
+implementation, or full JSON Schema was approved.
+
+**Belegt:** Updated both language-design documents to capture the agreed
+direction and added illustrative root versions to their manifest examples;
+the example does not settle version grammar. The earlier KP-165 proposal and
+its proposed shorthands remain historical, not approved forms.
+
+**Vorschlag:** Consider a SemVer 2.0.0 version string for each concrete
+package version, separate from a dependency range; and consistent object-only
+shapes for contact and repository entries, with an array of objects for
+multiple funding links. These details require user review, not assumed
+approval.
+
+**Verification:** All six JSON manifest examples in the two design documents
+parsed, and both root examples contained a `version` field. `git diff --check`
+passed. No version or package-resolution implementation was tested.
+
+### KP-167 - SemVer package versions
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's follow-up accepting SemVer 2.0.0 and clarifying subpackage
+  version policy.
+- Status: DEC-099 approved; documentation only, not implemented.
+
+**Nutzerangabe / beschlossen:** Root package versions use SemVer. Subpackage
+versions are optional, and the only further specification for them is that
+they use the same syntax. The user responded to the explicit SemVer 2.0.0
+proposal in KP-166.
+
+**Belegt:** Both language-design documents now specify a required root and
+optional subpackage SemVer version, and illustrate a subpackage version without
+implying a relationship to the root. The
+[SemVer 2.0.0 specification](https://semver.org/spec/v2.0.0.html)
+defines concrete version syntax, including optional pre-release and build
+metadata.
+
+**Abgrenzung:** This does not select `nlimport:` range grammar or matching
+rules, require subpackage versions to match or inherit root versions, or add
+other subpackage-version semantics. Detailed metadata schemas and validation
+coverage remain under review.
+
+### KP-168 - Add descriptive metadata fields
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to add the extra fields as
+  discussed, following KP-165–167.
+- Status: DEC-100 records the field list and discussed non-shorthand shapes;
+  documentation only, not implemented.
+
+**Nutzerangabe / beschlossen:** Add the discussed descriptive metadata fields
+to both root and subpackage manifests. In accordance with the preceding
+direction, structured metadata has no shorthand forms. Root version remains
+required and subpackage versions remain optional under DEC-099.
+
+**Belegt:** Added `description`, `keywords`, `author`, `contributors`,
+`maintainers`, `copyright`, `license`, `homepage`, `bugs`, `repository`, and
+`funding`, their object/array shapes, and associated field constraints to
+[Language Design](../docs/design-research/Language-Design.md#descriptive-metadata).
+The [current summary](../docs/design-research/Language-Design-Current.md#packages-and-manifests)
+lists the fields and links to the details. Multiple funding links use the
+array-of-objects form proposed in KP-166; person, bug-report, and repository
+information uses objects. Metadata links do not trigger automatic access.
+
+**Offen:** Exact email syntax, URI restrictions beyond absolute form, SPDX
+data/version policy, custom-license location, filename and file checks, initial
+validation coverage, and publication requirements remain to be specified.
+No implementation or complete JSON Schema was approved.
+
+### KP-169 - Explain license field contents
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to look more closely at the
+  `license` field and briefly describe its possible contents.
+- Status: explanation of DEC-100, not a new or revised decision.
+
+**Belegt:** The existing specification permits an SPDX license expression,
+`UNLICENSED`, or `SEE LICENSE IN <filename>` for a custom license file.
+SPDX expressions can name one license or combine choices or obligations;
+`UNLICENSED` is not a public-domain declaration.
+
+**Offen:** The SPDX data/version policy and custom-license location,
+filename restrictions, and file checks remain unresolved. No implementation
+or additional validation policy was selected.
+
+### KP-170 - Schema-ready metadata descriptions
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to use the existing generic
+  field descriptions as a base for sufficiently strict schema definitions.
+- Status: metadata refinement proposed for review; no new decision, schema,
+  or implementation.
+
+**Nutzerangabe:** Enhance the existing descriptions so they can be used to
+create schema definitions.
+
+**Vorschlag:** Added a field-by-field draft and shared rules to
+[Language Design](../docs/design-research/Language-Design.md#schema-ready-metadata-refinement--proposal).
+It covers the descriptive fields discussed in KP-165–169, distinguishing
+structural schema checks from duplicate-key, external-format, and filesystem
+validation. It offers explicit URI and email grammars, array behavior,
+repository-directory syntax, a pinned SPDX grammar/list and custom-license
+file convention. Rejecting SPDX `LicenseRef` in the proposed profile would
+narrow DEC-100's general SPDX-expression wording and needs explicit approval.
+
+**Offen:** Approve or revise those choices, including the SPDX restriction,
+and decide filesystem aliases and initial validation coverage. Core manifest
+and package-map details previously left open are not settled by this draft.
+No proposed refinement is represented as an approved behavior.
+
+**Quellen:** [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986),
+[RFC 5321](https://www.rfc-editor.org/rfc/rfc5321),
+[SPDX 2.3.1 Annex D](https://spdx.github.io/spdx-spec/v2.3.1/SPDX-license-expressions/),
+[SPDX license](https://spdx.org/licenses/licenses.json) and
+[exception](https://spdx.org/licenses/exceptions.json) lists, and
+[JSON Schema Draft 2020-12 validation](https://json-schema.org/draft/2020-12/json-schema-validation).
+
+### KP-171 - Accept metadata review points
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation: accept the "open for review"
+  points in KP-170's proposal as proposed.
+- Status: DEC-101 approved; documentation only, not implemented.
+
+**Nutzerangabe / beschlossen:** Accept the proposed ASCII RFC 5321 mailbox
+syntax, RFC 3986 URI syntax including fragments, empty metadata arrays and
+duplicate elements, SPDX 2.3.1 and License List 3.29.0 profile excluding
+`LicenseRef`, and the custom-license filename and manifest-relative location
+rules. The specified custom file must exist and be a regular file. The SPDX
+restriction narrows DEC-100's general SPDX-expression wording.
+
+**Belegt:** Recorded DEC-101 and its detailed rules in
+[Language Design](../docs/design-research/Language-Design.md#approved-metadata-refinements)
+and summarized the accepted choices in the
+[current design](../docs/design-research/Language-Design-Current.md#packages-and-manifests).
+The remaining draft is explicitly labeled as proposed.
+
+**Offen:** Symlink and filesystem alias handling, the initial validation
+subset, publication requirements, and remaining draft details such as
+repository-directory syntax and whitespace handling. No schema,
+implementation, or full conformance validation was approved.
+
+### KP-172 - Assess readiness for schema files
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's question in this conversation asking whether enough is known
+  to produce schema files.
+- Status: assessment only; no new decision, schema file, or implementation.
+
+**Ableitung:** Approved manifest shapes and metadata rules are sufficient to
+draft useful root and subpackage structural schemas. These must identify
+unspecified details rather than silently select them, and a schema pass must
+not be represented as full conformance. In particular, URI and email format
+assertion needs an appropriate validator; duplicate JSON keys, SPDX semantics,
+filesystem checks and identifier/collision rules need suitable additional
+checks.
+
+**Offen:** Exact `nlimport:` and `file:` forms, the metadata
+repository-directory and whitespace proposals, filesystem aliases, and
+validation coverage remain unresolved. The package map's directory-field
+name and other structural details are unspecified, so a complete map schema
+cannot yet be derived. No schema creation was requested or authorized by
+this question.
+
+### KP-173 - Draft structural manifest schema files
+
+- Event/documentation date: 2026-12-25 (+01:00).
+- Source: user's request in this conversation to generate the schema files
+  assessed in KP-172.
+- Status: draft structural schemas and tests delivered; not complete manifest
+  conformance, a package manager, or a new language decision.
+
+**Nutzerangabe:** Generate the draft structural schemas discussed for root
+and subpackage manifests.
+
+**Belegt:** Added [root](../schemas/package.schema.json),
+[subpackage](../schemas/subpackage.schema.json), and
+[shared](../schemas/manifest-common.schema.json) Draft 2020-12 schemas;
+[schema documentation](../schemas/README.md) identifies their scope and
+supplemental checks. The schemas check agreed structure, required and
+forbidden fields, SemVer, and URI scheme prefixes, without deciding the
+unsettled rules. Ajv is a development dependency for
+[schema tests](../tests/manifest-schemas.test.ts). No `packagemap.json`
+schema was created.
+
+**Verification:** The implementer reported four focused failures against
+permissive schema stubs before implementation, followed by seven focused
+tests and all 614 suite tests passing. The focused tests and
+`npm run typecheck` were also rerun successfully after review. The independent
+read-only review reported no findings; `git diff --check` passed.
+An online `npm audit --json` reported one critical advisory in the existing
+transitive Vite dependency (GHSA-p4f5-76q4-ffq7); this was not remediated as
+part of the schema work. An offline audit returned no advisories and is not
+evidence that the online finding is absent.
+
+**Offen:** Exact import URI grammar, remaining metadata proposals, duplicate
+keys, URI/email/SPDX semantics, identifier and collision checks, filesystem
+resolution and aliases, and the package-map schema remain outside these
+structural schemas. A schema pass is not full conformance.

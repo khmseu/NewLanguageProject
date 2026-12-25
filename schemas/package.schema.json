@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "package.schema.json",
+  "title": "Source-language root package manifest (structural draft)",
+  "description": "Partial structural checks only; see schemas/README.md for supplemental validation.",
+  "type": "object",
+  "allOf": [
+    { "$ref": "manifest-common.schema.json#/$defs/metadataAndSharedFields" }
+  ],
+  "properties": {
+    "canonicalUrl": {
+      "type": "string",
+      "pattern": "^(?:\\.(?![\\s\\S])|[A-Za-z][A-Za-z0-9+.-]*:)",
+      "description": "A directory URL or '.', with URL grammar and directory semantics checked separately."
+    },
+    "version": true,
+    "subpackages": true,
+    "imports": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[Nn][Ll][Ii][Mm][Pp][Oo][Rr][Tt]|[Ff][Ii][Ll][Ee]):",
+        "description": "Only the URI scheme is asserted; exact import URI forms remain open."
+      }
+    },
+    "exportFile": true
+  },
+  "required": ["canonicalUrl", "version", "subpackages", "imports", "exportFile"],
+  "unevaluatedProperties": false
+}

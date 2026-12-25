@@ -174,14 +174,39 @@ for either source.
 
 - A package is a directory containing source files and possibly subpackages.
   Its `package.json` lists its canonical URL (an absolute directory URL or
-  `"."`), immediate subpackages, imports, and export source. Each subpackage
-  has its own `subpackage.json` listing its immediate subpackages and export
-  source; it has no canonical URL or import list.
-- Root-package imports map internal package identifiers to local package
-  directories. Relative import paths use URL-path syntax and are resolved from
-  the root manifest; subpackages share that map. Export-file paths use URL
-  paths relative to their own manifest and must stay within its directory
-  tree.
+  `"."`), required version, immediate subpackages, imports, and export source.
+  Each subpackage has its own `subpackage.json` listing its immediate
+  subpackages and export source; it has no canonical URL or import list.
+- The root version is a complete SemVer 2.0.0 string. Subpackage versions are
+  optional and, when present, use the same syntax. No further relationship to
+  the root version or other subpackage-version behavior is specified.
+- Root and subpackage manifests may contain descriptive metadata, without
+  shorthand forms: `description`, `keywords`, `author`, `contributors`,
+  `maintainers`, `copyright`, `license`, `homepage`, `bugs`, `repository`,
+  and `funding`. Their field shapes are specified in
+  [Language Design](./Language-Design.md#descriptive-metadata). Initial
+  validation may check only readily verifiable constraints and must not be
+  presented as a complete conformance check.
+- Metadata arrays may be empty and contain duplicates. Metadata URIs use
+  RFC 3986 URI syntax with a scheme and may include fragments; email addresses
+  use the ASCII RFC 5321 mailbox grammar.
+- The `license` field permits SPDX 2.3.1 expressions using License List
+  3.29.0, excluding `LicenseRef` references; `UNLICENSED`; or
+  `SEE LICENSE IN <filename>`. The latter names an existing regular file in
+  the manifest's directory, using the filename constraints in
+  [Language Design](./Language-Design.md#approved-metadata-refinements).
+- Root-package imports map internal package identifiers to `nlimport:` or
+  `file:` URIs; subpackages share those imports. An `nlimport:` URI names a
+  registry as host and a package as path, with a version specification in a
+  query parameter. Version specifications are to work much like JavaScript
+  `package.json` dependency version specifications. A user-level configuration
+  file supplies the information needed to find packages for registry URIs.
+- `packagemap.json` maps local package names to objects containing their local
+  directory as a `file:` URI; the package manager may store other internal
+  information there. An import already using a `file:` URI supplies its
+  location directly.
+- Export-file paths use URL paths relative to their own manifest and must stay
+  within its directory tree.
 - Each subpackage list is complete for its immediate children, and the tree is
   traversed recursively. Sibling names must be unique under a
   case-insensitive comparison; the exact Unicode comparison rule remains
@@ -202,10 +227,11 @@ Root `package.json`:
 ```json
 {
   "canonicalUrl": "https://example.org/packages/demo/",
+  "version": "1.2.3",
   "subpackages": ["text", "math"],
   "imports": {
-    "collections": "../collections",
-    "graphics": "/opt/language/graphics"
+    "collections": "file:///opt/language/collections",
+    "graphics": "file:///opt/language/graphics"
   },
   "exportFile": "exports.nl"
 }
@@ -215,6 +241,7 @@ Subpackage `text/subpackage.json`:
 
 ```json
 {
+  "version": "0.4.0",
   "subpackages": ["format"],
   "exportFile": "exports.nl"
 }
@@ -229,8 +256,10 @@ Leaf `text/format/subpackage.json`:
 }
 ```
 
-For a local-only root, `canonicalUrl` may instead be `"."`. The subpackage
-lists name immediate children, so the complete example tree is:
+The example versions do not imply a relationship between package and
+subpackage versions. For a local-only root, `canonicalUrl` may instead be
+`"."`. The subpackage lists name immediate children, so the complete example
+tree is:
 
 ```text
 demo/

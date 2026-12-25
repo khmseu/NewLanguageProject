@@ -681,22 +681,97 @@ this review; these cases identify the decisions needed next.
 
 ### SEM-002 — Package manifests
 
-**Decision DEC-094 — approved:** The user approved the package-manifest
-proposal on 2026-11-08 (KP-124), following its introduction in KP-123.
+**Decision DEC-094 — approved; amended by DEC-097–101:** The user approved
+the package-manifest proposal on 2026-11-08 (KP-124), following its introduction
+in KP-123.
 Use `package.json` / `subpackage.json` and the fields, recursive child listing,
-path resolution, sibling case-insensitive uniqueness, and validation rules
-below. Explicitly unresolved details remain open; no implementation is
-authorized by this specification approval. SEM-001's broader notes remain
+export-file path resolution, sibling case-insensitive uniqueness, and
+validation rules below. DEC-097 replaces local-path import values with package
+URIs and introduces a local package map. Explicitly unresolved details remain
+open; no implementation is authorized by this specification approval.
+SEM-001's broader notes remain
 intact; this section refines its package configuration topic without changing
 parser syntax, DEC-018's namespace precedence, or DEC-019's module/class model.
+
+**Decision DEC-097 — approved:** Root `package.json` imports map local package
+names to either `nlimport:` or `file:` URIs, replacing DEC-094's local
+filesystem path values. An `nlimport:` URI names a registry in its host, a
+package in its path, and a version specification in a query parameter. Version
+specifications should work very similarly to JavaScript `package.json`
+dependency version specifications; the exact grammar and compatibility with
+npm remain to be specified.
+
+Schematically, the URI is `nlimport://<registry>/<package>?<version-query>`;
+the placeholders are explanatory, not literal URI characters or a complete
+grammar.
+
+A user-level configuration file supplies enough information to turn registry
+URIs into a way to find the corresponding packages. Its format and location
+are deferred.
+
+`packagemap.json` maps the same local package names to objects containing the
+local package directory as a `file:` URI. This resolves registry imports to
+local directories; a `file:` import already supplies its location and does not
+need resolution through the map. The package manager may store additional,
+internal information in these objects. The map's location, directory-field
+name, exact schema, and handling of optional entries for `file:` imports remain
+to be specified. This decision does not select a retrieval protocol, lockfile,
+or automatic download policy.
+
+The precise version query-parameter name, escaping rules and behavior when the
+parameter is missing or repeated, registry-host and package-path constraints,
+and supported `file:` URI forms remain open. No schema or implementation is
+approved by this decision. See
+[npm's dependency version examples](https://docs.npmjs.com/specifying-dependencies-and-devdependencies-in-a-package-json-file/)
+for the requested similarity, not as an adoption of all npm package
+specifications.
+
+**Decision DEC-098 — approved direction; version specified by DEC-099:** The
+root package manifest requires a `version` field so that dependency version
+specifications can be matched against the package.
+
+The metadata fields—`description`, `keywords`, `author`,
+`contributors`, `maintainers`, `copyright`, `license`, `homepage`, `bugs`,
+`repository`, and `funding`—are to be allowed in both root and subpackage
+manifests, without shorthand forms. DEC-100 records their field shapes;
+DEC-099 specifies the optional subpackage version.
+
+The specification should define strict validity rules. Initial validation may
+check only readily verifiable constraints; the exact validation subset remains
+to be chosen and must not be presented as complete conformance checking.
+Whether metadata is required for publication remains open and may vary by
+registry. These choices do not authorize an implementation.
+
+**Decision DEC-099 — approved:** The root `version` is a JSON string
+containing a complete [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html)
+version. Subpackage `version` fields are optional; when present they use the
+same SemVer syntax. No further relationship to the root version or other
+subpackage-specific version behavior is specified.
+
+A version includes `MAJOR.MINOR.PATCH`, with optional pre-release and build
+metadata as specified by SemVer. It is a concrete version, not a dependency
+range. The precise `nlimport:` range grammar and version-matching rules remain
+open under DEC-097.
+
+**Decision DEC-100 — approved:** Root and subpackage manifests may contain the
+descriptive metadata fields specified below. They do not change package
+loading or execution. Whether any metadata is required for publication
+remains open and may vary by registry.
+
+**Decision DEC-101 — approved:** The user accepted the metadata refinement's
+review points: URI and email syntax, empty arrays and duplicate elements, the
+SPDX profile, and the custom-license filename and manifest-relative location.
+The approved details are specified below. In particular, the SPDX profile
+narrows DEC-100's general reference to SPDX expressions by excluding
+`LicenseRef` expressions.
 
 #### User-specified package rules
 
 - A package is a collection of source files in a directory. It can contain
   subpackages in subdirectories.
 - A well-known JSON manifest at the package tree root supplies its canonical
-  URL, all subpackages, the internal names and local filesystem locations of
-  imported non-system packages, and the main export-declaration source file.
+  URL, all subpackages, the internal names and URIs of imported non-system
+  packages, and the main export-declaration source file (DEC-097).
 - Canonical URLs may use `file:`. The special string `"."` means the directory
   in which this manifest was found.
 - Subdirectory names match subpackage names as filesystem semantics allow.
@@ -705,8 +780,9 @@ parser syntax, DEC-018's namespace precedence, or DEC-019's module/class model.
 - Each subpackage has a similar manifest in its own root, but no canonical URL
   and no import list. Its location and imports come from its containing package.
   Subpackage exports are package-local unless re-exported.
-- Filename/path values use syntax appropriate to the path portion of a `file:`
-  URL, not native platform-specific path spelling.
+- Export-file paths use syntax appropriate to the path portion of a `file:`
+  URL, not native platform-specific path spelling. Import locations instead
+  use complete URIs under DEC-097.
 
 #### Manifest names and fields
 
@@ -717,10 +793,169 @@ compiler repository root, whose existing package.json is npm configuration.
 
 | Field | Root package | Subpackage | Meaning |
 | --- | --- | --- | --- |
-| `canonicalUrl` | Required string | Forbidden | Absolute canonical directory URL, or `"."`. It identifies the package; local imports still locate source through `imports`. It is not an instruction to download anything. |
+| `canonicalUrl` | Required string | Forbidden | Absolute canonical directory URL, or `"."`. It identifies the package; it is not an instruction to download anything. |
+| `version` | Required string | Optional string | Complete SemVer 2.0.0 version; root version is used for dependency matching (DEC-098/099). |
 | `subpackages` | Required string array | Required string array | Immediate child subpackage names; empty array for a leaf. The complete tree is listed recursively by its manifests, not discovered from arbitrary unlisted directories. |
-| `imports` | Required object | Forbidden | Map of internal/local package identifiers to directory paths containing the imported package's `package.json`. Empty object if none; omit system packages. |
+| `imports` | Required object | Forbidden | Map of internal/local package identifiers to `nlimport:` or `file:` URIs (DEC-097). Empty object if none; omit system packages. |
 | `exportFile` | Required string | Required string | Path to the main export-declaration source file, relative to this manifest's directory. It is source code, not a list of exported names in JSON. |
+| Descriptive metadata | Optional | Optional | Metadata fields specified below; no shorthand forms (DEC-098/100). Publication requirements are open. |
+
+#### Descriptive metadata
+
+These fields are optional in both manifest types. Omitted fields have no
+default. Object forms have only the listed properties; unknown properties
+are errors. Text fields described as nonempty are JSON strings of at least
+one character.
+
+| Field | Value |
+| --- | --- |
+| `description` | Nonempty string describing the package. |
+| `keywords` | Array of nonempty strings for discovery. |
+| `author` | One person object. |
+| `contributors` | Array of person objects. |
+| `maintainers` | Array of person objects. |
+| `copyright` | Nonempty copyright notice string. |
+| `license` | String containing a DEC-101 SPDX-profile expression, `UNLICENSED`, or `SEE LICENSE IN <filename>` for a custom license file. |
+| `homepage` | Absolute URI string for the project homepage. |
+| `bugs` | Object with `url` and/or `email`; at least one is required. |
+| `repository` | Object with required `type` and `url`, and optional `directory`. |
+| `funding` | Array of objects with required `url` and optional `type`. |
+
+A person object has a required nonempty `name` and optional `email` and
+`url`. A `bugs.email` or person `email` is an email address under the rules
+below; a `url` in these objects and in `repository` and `funding` is a URI
+under those rules.
+`repository.type` and `funding.type` are nonempty strings.
+`repository.directory`, when present, is a nonempty repository-relative
+path. For `license`, `<filename>` names a custom license file.
+
+Do not use string shorthands for people, `bugs`, `repository`, or `funding`,
+or a single object in place of the `funding` array. Links are informational
+and are not opened or fetched automatically. The `copyright` field is a
+project-specific addition, not a standard npm field.
+
+##### Approved metadata refinements
+
+- Metadata arrays may be empty and may contain duplicate elements. Individual
+  elements must still satisfy their field's rules.
+- A metadata **URI** is a string matching the `URI` production of
+  [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986#section-3), including a
+  scheme; a fragment is allowed. Generic syntax and percent escapes must be
+  valid, but no particular scheme, host, or reachability is required.
+- A metadata **email address** is a string matching the `Mailbox` production
+  in [RFC 5321 section 4.1.2](https://www.rfc-editor.org/rfc/rfc5321#section-4.1.2),
+  without display name or angle brackets. This is the ASCII SMTP grammar, not
+  SMTPUTF8. It specifies syntax only, not deliverability or mailbox existence.
+
+The `license` value must be exactly one of:
+
+1. An [SPDX 2.3.1 license expression](https://spdx.github.io/spdx-spec/v2.3.1/SPDX-license-expressions/)
+   using identifiers and exceptions from the
+   [SPDX License List 3.29.0](https://github.com/spdx/license-list-data/tree/v3.29.0/json).
+   Use the same version of the license and exception lists, including
+   deprecated entries; operators are uppercase. `LicenseRef-...` and
+   `DocumentRef-...:LicenseRef-...` are not accepted.
+2. The exact string `UNLICENSED`.
+3. The exact prefix `SEE LICENSE IN ` followed by one filename. The filename
+   consists only of ASCII letters, digits, `.`, `_`, and `-`; it is nonempty
+   and is neither `.` nor `..`. It names a file in the directory containing
+   this manifest, including for a subpackage. The file must exist and be a
+   regular file.
+
+`UNLICENSED` is not a public-domain declaration. Symlink and filesystem alias
+handling for custom-license files and the initial validation subset remain
+open. As required by DEC-098, partial validation must not be reported as a
+complete conformance check.
+
+#### Schema-ready metadata refinement — proposal
+
+DEC-101 approved the specific review points now recorded above. The remaining
+details in this section are still **proposals for review**, not approved
+amendments. This draft does not specify the other manifest fields,
+`packagemap.json`, or publication policy.
+
+##### Shared rules
+
+- The same metadata definitions apply to root and subpackage manifests.
+  Every metadata property is optional; when present it must have its specified
+  type and value. `null` is not a substitute for omission. Omission does not
+  insert a default.
+- Objects contain only their listed properties; property names are
+  case-sensitive. Duplicate JSON object names are errors, including in nested
+  objects; detect them while reading JSON, before ordinary schema validation.
+- A **nonempty string** has at least one Unicode character. No trimming,
+  normalization, maximum length, or additional content restriction is imposed
+  unless stated for that field. In particular, whitespace-only text satisfies
+  this rule. Array order is retained.
+- URI and email values follow the approved rules above.
+
+##### Field definitions
+
+| Property | Proposed constraint when present |
+| --- | --- |
+| `description` | Nonempty string. |
+| `keywords` | Array; every element is a nonempty string. |
+| `author` | Person object defined below. |
+| `contributors` | Array; every element is a person object. |
+| `maintainers` | Array; every element is a person object. |
+| `copyright` | Nonempty string; do not interpret or validate the legal notice. |
+| `license` | License string defined below. |
+| `homepage` | URI. |
+| `bugs` | Object with optional `url` (URI) and `email` (email address); at least one must be present. No other properties. |
+| `repository` | Object with required `type` (nonempty string) and `url` (URI), and optional `directory` (repository directory defined below). No other properties. |
+| `funding` | Array; every element is an object with required `url` (URI) and optional `type` (nonempty string). No other properties. |
+
+A **person object** has required `name` (nonempty string) and optional
+`email` (email address) and `url` (URI), with no other properties. Strings
+are not accepted as person, bug-report, repository, or funding shorthands;
+`funding` itself is an array, not a single object.
+
+A **repository directory** is a nonempty string of one or more nonempty path
+components separated by `/`. It has no leading or trailing `/`; no component
+is `.` or `..`; and it contains neither `\` nor the NUL character. It is
+relative to the repository root, not a URI: `%` and `?` have no special
+decoding or query meaning. Repository access and the directory's existence
+are not checked when validating the manifest.
+
+##### License string
+
+The license values and custom-license file rules are approved above.
+
+Do not silently rewrite values, fetch links, or infer legal permission from
+omitted metadata. `UNLICENSED` is not a public-domain declaration.
+
+##### Schema and supplemental validation
+
+JSON Schema can express the types, required and forbidden properties,
+nonempty strings, array item shapes, `bugs` alternatives, and the approved
+custom-filename character restrictions. URI, email, and SPDX expression
+checks need a validator that actually implements the specified rules, or
+supplemental validation; do not assume `format` is asserted by every Draft
+2020-12 validator or that its format matches this proposal. JSON Schema alone
+does not establish duplicate-key absence, the license file's existence, or
+filesystem containment. A structural schema pass is not full conformance, and
+the initial implementation's actual validation coverage must be reported
+separately.
+
+For example, `{"author":{"name":"Lee"}}` and `{"keywords":[]}` meet the
+proposed metadata shapes; `{"bugs":{}}`, `{"author":"Lee"}`, and
+`{"keywords":[""]}` do not. These snippets show metadata properties only, not
+complete manifests.
+
+Remaining proposals include the repository-directory syntax and whitespace
+handling described above. Filesystem aliases and the initial validation subset
+still need their own decisions. No complete schema or implementation is
+approved by this proposal.
+
+#### Draft structural schemas
+
+The [source-language manifest schemas](../../schemas/README.md) cover the root
+and subpackage manifest structures as a draft. They do not settle the open
+rules above, and a schema pass is not complete manifest conformance; their
+documentation lists the supplemental checks. No package-map schema or package
+manager is supplied.
+
+#### Manifest examples
 
 Each `subpackages` list is the complete list of immediate children.
 Recursive traversal yields all descendants without repeating the entire tree
@@ -732,10 +967,11 @@ Root example:
 ```json
 {
   "canonicalUrl": "https://example.org/packages/demo/",
+  "version": "1.2.3",
   "subpackages": ["text", "math"],
   "imports": {
-    "collections": "../collections",
-    "graphics": "/opt/language/graphics"
+    "collections": "file:///opt/language/collections",
+    "graphics": "file:///opt/language/graphics"
   },
   "exportFile": "exports.nl"
 }
@@ -745,6 +981,7 @@ Subpackage example, in `text/subpackage.json`:
 
 ```json
 {
+  "version": "0.4.0",
   "subpackages": ["format"],
   "exportFile": "exports.nl"
 }
@@ -760,6 +997,10 @@ Leaf example, in `text/format/subpackage.json`:
 ```
 
 `exports.nl` is illustrative, not a new decision about source extensions.
+The example versions illustrate valid SemVer strings, not a required
+relationship between package and subpackage versions.
+The example shows direct local imports; the exact `nlimport:` version-query
+spelling and `packagemap.json` object fields are not yet selected.
 For a local-only root, use `"canonicalUrl": "."`, or an absolute directory URL
 such as `"file:///home/example/demo/"`. The physical tree in the examples is:
 
@@ -780,21 +1021,21 @@ demo/
 
 #### Name and path resolution
 
-- Resolve relative import paths against the **root package manifest directory**,
-  never a subpackage directory or the process working directory. Subpackages
-  share this resolved map rather than re-resolving its relative strings.
+- Subpackages share their containing root package's imports. Registry imports
+  use user-level registry configuration and the package map; `file:` imports
+  supply their local location directly (DEC-097). The former root-relative
+  import-path rule is superseded.
 - Resolve `exportFile` against the directory of the manifest that contains it.
   It must be a nonempty relative path to an existing file within that
   directory tree, not an absolute or escaping path.
-- Use `/` separators and UTF-8 percent encoding for path characters needing
-  escaping: `../shared%20tools` denotes `../shared tools`. These fields contain
-  URL **paths**, not complete `file:` URLs, query strings, or fragments.
+- For `exportFile`, use `/` separators and UTF-8 percent encoding for path
+  characters needing escaping. This field contains a relative URL **path**,
+  not a complete `file:` URL, query string, or fragment.
   Literal `?`, `#`, and `%` in filenames use `%3F`, `%23`, and `%25`.
   Decode escapes once; malformed escapes are errors, not literal fallbacks.
-- Absolute local paths may use `/opt/library` or the file-URL path form
-  `/C:/Libraries/library` on Windows, not `C:\Libraries\library`. UNC authority
-  representation, symlinks, and platform-specific filename limitations still
-  need a precise policy; do not infer them from URL path spelling alone.
+- For local `file:` URIs, UNC authority representation, symlinks, and
+  platform-specific filename limitations still need a precise policy; do not
+  infer them from URL spelling alone.
 - Each `subpackages` entry is a logical language identifier, not an arbitrary
   path. Its directory is the corresponding single filename component using
   the same URL-path escaping when needed. No separators, `.`/`..` traversal,
@@ -822,13 +1063,13 @@ No separate JSON `main` or `exports` field is proposed.
 
 Require explicit diagnostics for malformed JSON, duplicate JSON keys, unknown
 fields, wrong field types, forbidden subpackage fields, duplicate/colliding
-names, missing listed manifests/export files, and unresolved import paths.
+names, missing listed manifests/export files, and unresolved imports.
 Never silently scan a replacement directory, select a colliding name, or
 substitute a different export file.
 
 Canonical identity equivalence, source-file discovery/extensions, import
-cycles, version selection, system-package discovery, nested subpackage export
-visibility, and filesystem alias/symlink containment remain open. JSON metadata
+cycles, exact version selection, system-package discovery, nested subpackage
+export visibility, and filesystem alias/symlink containment remain open. JSON metadata
 does not introduce parser keywords, determine source-level package headers, or
 replace semantic namespace lookup.
 
@@ -838,12 +1079,14 @@ replace semantic namespace lookup.
 functionality within the compiler, to manipulate package and subpackage JSON
 manifests. Its purpose is to make correct editing easier and prevent manifest
 problems before they occur, rather than relying only on later compiler errors.
-Editing must respect DEC-094's field, name, path and validation rules.
+Editing must respect DEC-094's field, name, path and validation rules as
+amended by DEC-097.
 
 The tool must also support downloading a package from its URL. Merely reading
 a manifest or compiling a package does not imply downloading; retrieval is
 an explicitly supported tool operation. This extends the tooling scope, not
-the local-path meaning of `imports` or the package's export visibility.
+the package's export visibility. DEC-097 specifies URI-valued imports and the
+role of the local package map, not the retrieval procedure.
 
 **Deferred by the user:** Specify URL/provider-specific retrieval rules when
 implementing and testing the tool. GitHub retrieval may differ from access to

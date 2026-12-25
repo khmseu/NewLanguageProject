@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "subpackage.schema.json",
+  "title": "Source-language subpackage manifest (structural draft)",
+  "description": "Partial structural checks only; see schemas/README.md for supplemental validation.",
+  "type": "object",
+  "allOf": [
+    { "$ref": "manifest-common.schema.json#/$defs/metadataAndSharedFields" }
+  ],
+  "properties": {
+    "subpackages": true,
+    "exportFile": true
+  },
+  "required": ["subpackages", "exportFile"],
+  "unevaluatedProperties": false
+}

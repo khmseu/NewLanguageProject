@@ -29,6 +29,9 @@ npm run smoke:exports
 `npm run smoke:exports` builds the package and imports it through the package's
 public ESM export map.
 
+Draft structural schemas for source-language package manifests, including
+their validation limits, are documented in [schemas/README.md](schemas/README.md).
+
 ## Parse CLI
 
 Run a source file from the repository root:
