@@ -195,6 +195,10 @@ for either source.
   `SEE LICENSE IN <filename>`. The latter names an existing regular file in
   the manifest's directory, using the filename constraints in
   [Language Design](./Language-Design.md#approved-metadata-refinements).
+- Whenever NewLang tools package files together as a bundle, use the
+  OpenDocument Format (ODF) standard. This is a bundle/container choice, not a
+  replacement for the JSON package manifests. The exact ODF version/profile,
+  conformance requirements, and file-type detection expectations remain open.
 - Root-package imports map internal package identifiers to `nlimport:` or
   `file:` URIs; subpackages share those imports. An `nlimport:` URI names a
   registry as host and a package as path, with a version specification in a

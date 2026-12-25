@@ -1100,6 +1100,18 @@ Standalone versus compiler-integrated packaging, commands/UI, and detailed
 editing workflow remain open. No tool implementation or network operation is
 requested at this stage.
 
+### Tool-created file bundles
+
+**Decision DEC-102 — approved:** Whenever NewLang tools package files together
+as a file bundle, use the OpenDocument Format (ODF) standard. The user selected
+ODF after reviewing the previously considered formats and additional options,
+citing low overhead and file-type identification with the `file` tool as
+advantages.
+
+This selects the bundle/container format; it does not replace the JSON package
+and subpackage manifests specified above. The exact ODF version/profile,
+conformance requirements, and file-type detection expectations remain open.
+
 ### SEM-003 — First CST-compatible adaptation of the proposal grammar
 
 **Status: historical tentative specification, requested 2026-11-09 (KP-128);

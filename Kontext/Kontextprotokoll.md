@@ -3267,9 +3267,9 @@ ECMA-376 remains a reference rather than an approved format.
 
 **Nutzerangabe:** Add OCI Artifacts and BagIt as standards/formats to look at.
 
-**Belegt:** Added both as initial candidates to the note-to-self in the
-[ECMA-376 reference](../Proposals/ECMA-376-2-reference.md). They have not yet
-been researched or evaluated.
+**Belegt:** Added both as initial candidates to the ECMA-376 reference
+note, which was later removed from the repository at the user's request
+(KP-175). They had not yet been researched or evaluated at this point.
 
 ### KP-150 - Recheck proposal grammar compatibility
 
@@ -3903,3 +3903,43 @@ evidence that the online finding is absent.
 keys, URI/email/SPDX semantics, identifier and collision checks, filesystem
 resolution and aliases, and the package-map schema remain outside these
 structural schemas. A schema pass is not full conformance.
+
+### KP-174 - Select ODF for NewLang tool file bundles
+
+- Event/documentation date: 2026-12-25 15:07 (+01:00).
+- Source: user's current statement in this conversation.
+- Status: DEC-102 approved; details remain open; documentation only, not
+  implemented.
+
+**Nutzerangabe / beschlossen:** Whenever files are packaged with or for
+NewLang tools, use the ODF standard. The user reports reviewing the formats
+mentioned previously and additional options, selecting ODF for low overhead
+and support for identifying file type with the `file` tool. The additional
+options were not named here.
+
+**Belegt:** Recorded this as a bundle/container-format decision in
+[Language Design](../docs/design-research/Language-Design.md) and its
+[current summary](../docs/design-research/Language-Design-Current.md).
+This does not replace the JSON package and subpackage manifests. The
+ECMA-376 reference note was updated at the time to mark it as background
+rather than the selected format; it was later removed from the repository at
+the user's request (KP-175).
+
+**Offen:** Exact ODF version/profile, conformance requirements, and required
+file-type detection behavior. The stated `file` support is the user's
+rationale; it was not independently verified in this update.
+
+### KP-175 - Remove ECMA-376 reference files
+
+- Event/documentation date: 2026-12-25 15:13 (+01:00).
+- Source: user's current instruction in this conversation.
+- Status: ECMA-376 reference files removed; historical discussion retained.
+
+**Nutzerangabe:** Because ODF has been selected, remove ECMA-376 from the
+repository.
+
+**Belegt:** Removed the local ECMA-376 Part 2 PDF, its copyright notice, and
+the package-format reference note from `Proposals`. Updated current knowledge
+and historical links/statuses so they no longer point to the removed note.
+The historical record of considering ECMA-376 remains to explain the decision
+sequence; it does not indicate an active dependency or endorsement.
