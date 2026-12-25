@@ -2,8 +2,8 @@
 
 These are **draft structural** JSON Schemas (Draft 2020-12), not schemas for
 this repository's npm `package.json`. `rootpackage.schema.json` describes a
-source-language root `rootpackage.json`; `subpackage.schema.json` describes a
-`subpackage.json`. Both reference `manifest-common.schema.json` by relative
+source-language root `rootpackage.json`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/rootpackage.schema.json>; `subpackage.schema.json` describes a
+`subpackage.json`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/subpackage.schema.json>. Both reference `manifest-common.schema.json` by relative
 URI. A validator must resolve that file alongside the selected schema and
 support the 2020-12 `unevaluatedProperties` keyword. The automated tests use
 Ajv's Draft 2020-12 implementation, explicitly registering the shared schema;
@@ -26,7 +26,7 @@ validation is needed for:
   for email; and canonical URL syntax and directory semantics. A scheme prefix
   alone is insufficient. Neither reachability nor deliverability is implied.
 - The approved SPDX 2.3.1 expression profile and SPDX License List 3.29.0,
-  excluding `LicenseRef`, or `UNLICENSED`, or the approved `SEE LICENSE IN `
+  excluding `LicenseRef`, or `UNLICENSED`, or the approved `SEE LICENSE IN`
   filename form. Check the custom filename and its existing regular file
   relative to the manifest. The schema only checks a nonempty string.
 - Valid language identifiers for subpackage names and import keys,
