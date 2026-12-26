@@ -173,9 +173,9 @@ for either source.
 ## Packages and manifests
 
 - A package is a directory containing source files and possibly subpackages.
-  Its `rootpackage.json` lists its canonical URL (an absolute directory URL or
+  Its `rootpackage.json5` lists its canonical URL (an absolute directory URL or
   `"."`), required version, immediate subpackages, imports, and export source.
-  Each subpackage has its own `subpackage.json` listing its immediate
+  Each subpackage has its own `subpackage.json5` listing its immediate
   subpackages and export source; it has no canonical URL or import list.
 - The root version is a complete SemVer 2.0.0 string. Subpackage versions are
   optional and, when present, use the same syntax. No further relationship to
@@ -197,7 +197,7 @@ for either source.
   [Language Design](./Language-Design.md#approved-metadata-refinements).
 - Whenever NewLang tools package files together as a bundle, use the
   OpenDocument Format (ODF) standard. This is a bundle/container choice, not a
-  replacement for the JSON package manifests. The exact ODF version/profile,
+  replacement for the JSON5 package manifests. The exact ODF version/profile,
   conformance requirements, and file-type detection expectations remain open.
 - Root-package imports map internal package identifiers to `nlimport:` or
   `file:` URIs; subpackages share those imports. An `nlimport:` URI names a
@@ -205,10 +205,16 @@ for either source.
   query parameter. Version specifications are to work much like JavaScript
   `package.json` dependency version specifications. A user-level configuration
   file supplies the information needed to find packages for registry URIs.
+  Repository configuration may be layered like npm: project, per-user, global,
+  and compiler/built-in defaults. Each level uses one JSON5 file named
+  `newlang.json5`. Platform-preferred locations apply: on Linux, per-user
+  `$XDG_CONFIG_HOME/newlang/newlang.json5` (or `~/.config/newlang/newlang.json5`
+  if unset), and global `/etc/newlang/newlang.json5`; exact macOS/Windows
+  locations and merge rules remain open.
 - `packagemap.json` maps local package names to objects containing their local
-  directory as a `file:` URI; the package manager may store other internal
-  information there. An import already using a `file:` URI supplies its
-  location directly.
+  directory as a `file:` URI and is needed for every root package. The package
+  manager may store other internal information there. An import already using
+  a `file:` URI supplies its location directly.
 - Export-file paths use URL paths relative to their own manifest and must stay
   within its directory tree.
 - Each subpackage list is complete for its immediate children, and the tree is
@@ -226,9 +232,9 @@ for either source.
 These examples show the selected manifest shapes. `exports.nl` is illustrative;
 it does not select a source-file extension.
 
-Root `rootpackage.json`:
+Root `rootpackage.json5`:
 
-```json
+```json5
 {
   "canonicalUrl": "https://example.org/packages/demo/",
   "version": "1.2.3",
@@ -241,9 +247,9 @@ Root `rootpackage.json`:
 }
 ```
 
-Subpackage `text/subpackage.json`:
+Subpackage `text/subpackage.json5`:
 
-```json
+```json5
 {
   "version": "0.4.0",
   "subpackages": ["format"],
@@ -251,9 +257,9 @@ Subpackage `text/subpackage.json`:
 }
 ```
 
-Leaf `text/format/subpackage.json`:
+Leaf `text/format/subpackage.json5`:
 
-```json
+```json5
 {
   "subpackages": [],
   "exportFile": "exports.nl"
@@ -267,15 +273,15 @@ tree is:
 
 ```text
 demo/
-  rootpackage.json
+  rootpackage.json5
   exports.nl
   text/
-    subpackage.json
+    subpackage.json5
     exports.nl
     format/
-      subpackage.json
+      subpackage.json5
       exports.nl
   math/
-    subpackage.json
+    subpackage.json5
     exports.nl
 ```

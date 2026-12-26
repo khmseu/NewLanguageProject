@@ -2,8 +2,8 @@
 
 These are **draft structural** JSON Schemas (Draft 2020-12), not schemas for
 this repository's npm `package.json`. `rootpackage.schema.json` describes a
-source-language root `rootpackage.json`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/rootpackage.schema.json>; `subpackage.schema.json` describes a
-`subpackage.json`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/subpackage.schema.json>. Both reference `manifest-common.schema.json` by relative
+source-language root `rootpackage.json5`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/rootpackage.schema.json>; `subpackage.schema.json` describes a
+`subpackage.json5`, canonically found at <https://raw.githubusercontent.com/khmseu/NewLanguageProject/refs/heads/main/schemas/subpackage.schema.json>. Both describe JSON5 manifest files and reference `manifest-common.schema.json` by relative
 URI. A validator must resolve that file alongside the selected schema and
 support the 2020-12 `unevaluatedProperties` keyword. The automated tests use
 Ajv's Draft 2020-12 implementation, explicitly registering the shared schema;

@@ -684,7 +684,7 @@ this review; these cases identify the decisions needed next.
 **Decision DEC-094 — approved; amended by DEC-097–101:** The user approved
 the package-manifest proposal on 2026-11-08 (KP-124), following its introduction
 in KP-123.
-Use `rootpackage.json` / `subpackage.json` and the fields, recursive child listing,
+Use `rootpackage.json5` / `subpackage.json5` and the fields, recursive child listing,
 export-file path resolution, sibling case-insensitive uniqueness, and
 validation rules below. DEC-097 replaces local-path import values with package
 URIs and introduces a local package map. Explicitly unresolved details remain
@@ -693,7 +693,7 @@ SEM-001's broader notes remain
 intact; this section refines its package configuration topic without changing
 parser syntax, DEC-018's namespace precedence, or DEC-019's module/class model.
 
-**Decision DEC-097 — approved:** Root `rootpackage.json` imports map local package
+**Decision DEC-097 — approved:** Root `rootpackage.json5` imports map local package
 names to either `nlimport:` or `file:` URIs, replacing DEC-094's local
 filesystem path values. An `nlimport:` URI names a registry in its host, a
 package in its path, and a version specification in a query parameter. Version
@@ -708,6 +708,16 @@ grammar.
 A user-level configuration file supplies enough information to turn registry
 URIs into a way to find the corresponding packages. Its format and location
 are deferred.
+
+Repository configuration follows a four-level model similar to npm: project
+configuration may override per-user configuration, which may override global
+configuration, and compiler/built-in configuration provides the fallback.
+Each level is represented by a single `newlang.json5` file. The repository
+configuration format is JSON5. Exact platform locations, discovery rules,
+merge and precedence rules, environment-variable names, and any global
+configuration mechanism remain deferred. A compiler may include built-in
+defaults for well-known repositories once such repositories exist. No
+repositories are currently selected or named.
 
 `packagemap.json` maps the same local package names to objects containing the
 local package directory as a `file:` URI. This resolves registry imports to
@@ -786,8 +796,8 @@ narrows DEC-100's general reference to SPDX expressions by excluding
 
 #### Manifest names and fields
 
-Use **`rootpackage.json`** at the package root and **`subpackage.json`** at each
-subpackage root. Distinct names make the two roles explicit and avoid confusion
+Use **`rootpackage.json5`** at the package root and **`subpackage.json5`** at each
+subpackage root. Both are JSON5 files. Distinct names make the two roles explicit and avoid confusion
 with JavaScript npm manifests. These describe source-language packages, not npm
 packages; no manifest is being added to the
 compiler repository root, whose existing package.json is npm configuration.
@@ -978,9 +988,9 @@ Root example:
 }
 ```
 
-Subpackage example, in `text/subpackage.json`:
+Subpackage example, in `text/subpackage.json5`:
 
-```json
+```json5
 {
   "version": "0.4.0",
   "subpackages": ["format"],
@@ -988,9 +998,9 @@ Subpackage example, in `text/subpackage.json`:
 }
 ```
 
-Leaf example, in `text/format/subpackage.json`:
+Leaf example, in `text/format/subpackage.json5`:
 
-```json
+```json5
 {
   "subpackages": [],
   "exportFile": "exports.nl"
@@ -1007,16 +1017,16 @@ such as `"file:///home/example/demo/"`. The physical tree in the examples is:
 
 ```text
 demo/
-  rootpackage.json
+  rootpackage.json5
   exports.nl
   text/
-    subpackage.json
+    subpackage.json5
     exports.nl
     format/
-      subpackage.json
+      subpackage.json5
       exports.nl
   math/
-    subpackage.json
+    subpackage.json5
     exports.nl
 ```
 
@@ -1112,6 +1122,28 @@ advantages.
 This selects the bundle/container format; it does not replace the JSON package
 and subpackage manifests specified above. The exact ODF version/profile,
 conformance requirements, and file-type detection expectations remain open.
+
+**Decision DEC-103 — approved:** Source-language root and subpackage manifests
+use `rootpackage.json5` and `subpackage.json5`, respectively, and are written
+in JSON5. Repository configuration uses the npm-like four-level hierarchy:
+project, per-user, global, and compiler/built-in. Each of those four levels
+uses a single file named `newlang.json5`, in JSON5 format. `packagemap.json`
+remains pure JSON and is machine-managed rather than human-edited.
+Exact discovery paths, platform conventions, precedence, merge behavior,
+environment-variable names, and built-in repository defaults remain open.
+
+Global and per-user configuration files use platform-preferred locations
+rather than a NewLang-specific cross-platform layout. On Linux, which is the
+current development platform, the per-user file follows XDG: `$XDG_CONFIG_HOME/newlang/newlang.json5`
+when `XDG_CONFIG_HOME` is set, otherwise `~/.config/newlang/newlang.json5`.
+The global file follows the filesystem hierarchy standard at
+`/etc/newlang/newlang.json5`. macOS and Windows use their respective platform
+configuration conventions when supported; exact conventions and override
+environment variables remain open.
+
+The standard library must provide handling for both JSON and JSON5. JSON
+handling is required for machine-managed `packagemap.json`; JSON5 handling is
+required for `rootpackage.json5`, `subpackage.json5`, and `newlang.json5`.
 
 ### SEM-003 — First CST-compatible adaptation of the proposal grammar
 

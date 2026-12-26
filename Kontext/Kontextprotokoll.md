@@ -3615,7 +3615,7 @@ parameter. Version specifications should work very similarly to JavaScript
 file supplies information needed to locate packages from these URIs; its
 details are deferred.
 
-Root `package.json` `imports` values must be `nlimport:` or `file:` URIs.
+Root `rootpackage.json5` `imports` values must be `nlimport:` or `file:` URIs.
 `packagemap.json` maps the same local names to objects with a local directory
 as a `file:` URI; an original `file:` import already provides that location.
 The package manager may keep other internal data in map entries. This replaces
@@ -3935,7 +3935,7 @@ options were not named here.
 **Belegt:** Recorded this as a bundle/container-format decision in
 [Language Design](../docs/design-research/Language-Design.md) and its
 [current summary](../docs/design-research/Language-Design-Current.md).
-This does not replace the JSON package and subpackage manifests. The
+This does not replace the JSON5 package and subpackage manifests. The
 ECMA-376 reference note was updated at the time to mark it as background
 rather than the selected format; it was later removed from the repository at
 the user's request (KP-175).
@@ -3958,3 +3958,113 @@ the package-format reference note from `Proposals`. Updated current knowledge
 and historical links/statuses so they no longer point to the removed note.
 The historical record of considering ECMA-376 remains to explain the decision
 sequence; it does not indicate an active dependency or endorsement.
+
+### KP-177 - User-level configuration directory proposal
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user's current statement in this conversation.
+- Status: superseded in part by KP-178; no implementation.
+
+**Nutzerangabe:** User-level NewLang configuration should use one directory
+selected according to the usual platform convention. The user believes only
+one configuration file is currently described: the file that supplies registry
+information for resolving `nlimport:` repositories.
+
+**Belegt:** DEC-097 currently mentions a future user-level registry
+configuration file and a separate `packagemap.json` local package-name-to-
+directory mapping. It does not specify either file's location or format.
+The repository configuration inventory therefore identifies one registry
+configuration concern and one package-resolution state/map concern.
+
+**Offen:** Whether `packagemap.json` belongs in the configuration directory,
+a separate data/cache directory, or another location; whether additional
+configuration files should be reserved; and the exact platform path conventions
+and environment-variable precedence.
+
+### KP-178 - Repository configuration hierarchy and per-root package maps
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user's current correction in this conversation.
+- Status: user-directed design direction; implementation remains deferred.
+
+**Nutzerangabe / supersedes KP-177's map classification:** `packagemap.json`
+is needed for every root package, not merely as optional package-resolution
+state. The repository configuration file is a separate user-level concern.
+The repository configuration model should be similar to npm:
+project-level, per-user, global, and npm-builtin configuration; compiler
+built-in defaults may later identify well-known package repositories.
+
+**Belegt:** This conversation supplies the npm configuration hierarchy
+example. DEC-097 already requires a user-level registry configuration
+mechanism and a per-name local-package map. The correction clarifies that
+the map belongs to each root package while repository configuration is
+layered.
+
+**Offen:** Exact config filenames and locations, precedence and merge behavior,
+platform defaults, project-config discovery, environment variables, credentials,
+global install-prefix conventions, built-in defaults, map location relative
+to `rootpackage.json5`, map schema, cache/lock state, and retrieval policy.
+
+### KP-179 - JSON5 manifest and repository configuration formats
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user's current correction in this conversation.
+- Status: user-approved format and naming direction; implementation remains
+  deferred.
+
+**Nutzerangabe / beschlossen:** Rename the source-language root and subpackage
+manifests to `rootpackage.json5` and `subpackage.json5`. Both formats are
+JSON5. Repository configuration uses the npm-like four-level hierarchy
+(project, per-user, global, compiler/built-in), but each level uses a single
+file named `newlang.json5` in JSON5 format. `packagemap.json` remains pure
+JSON and is not intended for human editing.
+
+**Belegt:** The [Language Design](../docs/design-research/Language-Design.md)
+package-manifest section and
+[current summary](../docs/design-research/Language-Design-Current.md) now
+describe the JSON5 names, formats, and configuration hierarchy.
+
+**Offen:** Exact locations and discovery rules for the four `newlang.json5`
+files, precedence and merge semantics, environment-variable behavior,
+`packagemap.json` location/schema, and global/built-in repository defaults.
+
+### KP-180 - JSON and JSON5 standard-library reminder
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user's current reminder in this conversation.
+- Status: reminder recorded; implementation not started.
+
+**Nutzerangabe:** Add handling for both JSON and JSON5 to the standard library.
+JSON is needed for pure machine-managed `packagemap.json`; JSON5 is needed
+for `rootpackage.json5`, `subpackage.json5`, and `newlang.json5`.
+
+**Belegt:** DEC-103 now distinguishes machine-managed pure JSON from JSON5
+manifests and configuration files.
+
+**Offen:** Standard-library API shape, parser/serializer behavior, diagnostics,
+duplicate-key handling, version/edition policy, and implementation phase.
+
+### KP-181 - Linux platform paths for repository configuration
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user's current platform/path direction in this conversation.
+- Status: approved platform defaults for the current Linux development
+  environment; implementation remains deferred.
+
+**Nutzerangabe / beschlossen:** Global and per-user repository configuration
+files use platform-preferred locations. Linux is the only current development
+platform, so use filesystem hierarchy and XDG conventions:
+
+- Per-user: `$XDG_CONFIG_HOME/newlang/newlang.json5`, or
+  `~/.config/newlang/newlang.json5` when `XDG_CONFIG_HOME` is unset.
+- Global: `/etc/newlang/newlang.json5`.
+
+All levels retain the same file name, `newlang.json5`.
+
+**Belegt:** DEC-103 defines the four repository configuration levels and
+single-file JSON5 format. This entry supplies the Linux locations for the
+global and per-user levels.
+
+**Offen:** Project-level discovery, compiler/built-in location and defaults,
+macOS/Windows conventions when those platforms become supported, and
+precedence/merge rules across the four levels.
