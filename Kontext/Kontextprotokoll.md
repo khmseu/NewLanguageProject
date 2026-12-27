@@ -4164,3 +4164,69 @@ is linked from [railroad-diagrams.md](../docs/railroad-diagrams.md).
 It now passes components with spread arguments. Regeneration produced 124
 sections and 124 SVGs with distinct production labels and source expressions;
 no `[object Object]` text remains.
+
+### KP-188 - Review of the next-language grammar
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user-requested review of [Grammar.ebnf](../docs/design-research/Grammar.ebnf)
+  at commit `d6089ef`, compared with
+  [Language Design](../docs/design-research/Language-Design.md).
+- Status: review findings; no grammar correction or new design decision.
+
+**Belegt:** The review identified three issues: the compilation-unit rule
+includes a package header whose source syntax is still tentative; the reachable
+constant and variable binding forms omit template parameters selected in
+DEC-011; and the tentative `try` rule permits neither a catch nor a finally
+clause, contrary to SEM-003's stated adaptation.
+
+**Offen:** Resolve or explicitly retain these discrepancies before treating
+the draft as a faithful representation of the design. This qualifies KP-185's
+claim that approved and tentative material is separated.
+
+### KP-189 - Require a catch or finally in tentative try syntax
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user request to fix the `try` finding in KP-188 and the tentative
+  SEM-003 adaptation in [Language Design](../docs/design-research/Language-Design.md#sem-003--first-cst-compatible-adaptation-of-the-proposal-grammar).
+- Status: documentation correction; no new language decision or parser behavior.
+
+**Belegt:** [Grammar.ebnf](../docs/design-research/Grammar.ebnf) now requires
+one or more catch clauses, optionally followed by finally, or a finally clause
+alone. A focused check of the actual EBNF rule rejected bare try and
+finally-before-catch, and accepted catch-only, multiple catches, finally-only,
+and catch plus finally. The other KP-188 findings were not part of this request.
+
+The `try_statement` section of
+[Grammar-railroad.html](../docs/design-research/Grammar-railroad.html) was
+regenerated. The pre-existing full diagram has 124 sections, versus 72
+productions in the current grammar; the rest of the diagram and index were
+not regenerated in this narrowly scoped correction.
+
+### KP-190 - Resynchronize grammar railroad reference
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user request to resynchronize the railroad diagrams, following KP-189.
+- Status: generated documentation updated; no grammar decision or compiler
+  behavior changed.
+
+**Belegt:** Ran `npm run railroad:grammar` against the current
+[Grammar.ebnf](../docs/design-research/Grammar.ebnf). The regenerated
+[railroad reference](../docs/design-research/Grammar-railroad.html) has 72
+production sections and diagrams. A separate check compared the complete
+production inventory, index, local links, and rendered label multisets with
+the source; it did not independently verify every diagram's topology.
+
+### KP-191 - Re-review of current grammar
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user-requested review of the current working-tree
+  [Grammar.ebnf](../docs/design-research/Grammar.ebnf), compared with
+  [Language Design](../docs/design-research/Language-Design.md).
+- Status: review findings; no grammar change or new design decision.
+
+**Belegt:** The re-review reports that the source package header remains
+unmarked as tentative despite the unresolved source form. The parameter
+grammar also admits a rest form without marking KP-130 as tentative or its
+binding and position restrictions as unresolved. The current binding
+production references the templated alternatives, and the `try` correction
+remains present.

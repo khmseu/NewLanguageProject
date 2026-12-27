@@ -43,9 +43,9 @@ binding_or_type_parameter
    distinction and declaration-versus-definition semantics remain incomplete.
 *)
 binding_declaration
-    = '#', identifier, ':', binding_subject
-    | '#', identifier, ':=', binding_subject
-    | '#', identifier, '::=', binding_subject;
+    = constant_binding
+    | variable_binding
+    | type_declaration;
 
 binding_subject
     = type_expression
@@ -262,7 +262,11 @@ continue_statement
     = 'continue', ';';
 
 try_statement
-    = 'try', block, { 'catch', '(', type_expression, ')', block }, [ 'finally', block ], [ ';' ];
+    = 'try', block, ( catch_block, { catch_block }, [ 'finally', block ]
+    | 'finally', block ), [ ';' ];
+
+catch_block
+    = 'catch', '(', type_expression, ')', block;
 
 block
     = '{', { source_statement }, '}';
