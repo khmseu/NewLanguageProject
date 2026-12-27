@@ -262,8 +262,11 @@ continue_statement
     = 'continue', ';';
 
 try_statement
-    = 'try', block, ( catch_block, { catch_block }, [ 'finally', block ]
-    | 'finally', block ), [ ';' ];
+    = 'try', block, ( catch_block, { catch_block }, [ finally_block ]
+    | finally_block ), [ ';' ];
+
+finally_block
+    = 'finally', block;
 
 catch_block
     = 'catch', '(', type_expression, ')', block;

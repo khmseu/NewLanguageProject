@@ -189,6 +189,7 @@ operator_binding
   | member_level
   | arrow_level
   | apply_level
+  | attribute_level
   | postfix_prefix_level
   | exponent_level
   | multiplicative_level
@@ -220,6 +221,9 @@ arrow_level
 
 apply_level
   = inserted_apply ;
+
+attribute_level
+  = '@' ;
 
 postfix_prefix_level
   = '!' | '++' | '--' | '~' ;
@@ -283,7 +287,7 @@ sequence_level
 (* Level associativity:
    - '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
      and level-21 chains: non-associative.
-   - '.' and all multiplicative, additive, shift, bitwise, relational,
+   - '.', '@', and all multiplicative, additive, shift, bitwise, relational,
      equality, logical, comma, and sequence levels: left.
    - '**', '?', ':', '::', assignment operators: right.
    - APPLY: left.
@@ -337,8 +341,8 @@ error_operator_binding
   = operator_error ;
 
 (* Known-operator diagnostics:
-   @ has no precedence entry and, outside a future semantic grammar, produces
-   unknown-operator-precedence.
+   @ has the DEC-104 attribute-application precedence; attribute-function
+   validation and execution remain outside this generic parser.
    :: has a parser binding entry but is reserved and has no valid operands;
    semantic validity is outside this parser.
    Every malformed structural alternation produces invalid-operator-sequence.

@@ -4270,3 +4270,90 @@ unparameterized right operands, and the `@#name` tree.
 because `@` had no precedence and then passed (40 tests). The complete test
 suite passed (615 tests across 14 files); `npm run typecheck`, `npm run build`,
 and `git diff --check` also passed.
+
+### KP-194 - Add Markdown Mermaid grammar reference
+
+- Event/documentation date: 2026-12-27 12:03 (+01:00).
+- Source: user's current request in this conversation.
+- Status: generated Markdown reference and shared generator implemented and verified.
+
+**Nutzerangabe / beschlossen:** Provide a Markdown and Mermaid equivalent of
+the existing Grammar railroad reference.
+
+**Belegt:** `Grammar.ebnf` contains 73 production definitions. The prior
+`Grammar-railroad.html` index and section set contained only 72, omitting
+`catch_block`. Regenerating from the source corrected the HTML and added a
+Markdown/Mermaid sibling; the HTML's formatting now follows the generator's
+direct output.
+
+**Belegt / implementation:** The existing generator now parses each EBNF
+expression into one shared syntax tree and renders both railroad SVG and
+Mermaid flowcharts. The Markdown includes an index, root label, terminal,
+pseudo-terminal, defined-production and undefined-reference styles, plus
+explicit skip/repeat paths. The railroad guide now links both generated
+formats. No grammar rule or approval status changed.
+
+**Belegt / verification:** The focused completeness test first failed because
+the Markdown artifact was absent, then passed with 73 diagrams. The full suite
+passed (616 tests across 15 files); `npm run typecheck`, `npm run build`,
+`npm run railroad:grammar`, production/diagram counts, and `git diff --check`
+passed.
+
+### KP-195 - Review try/finally grammar
+
+- Event/documentation date: 2026-12-27 13:31 (+01:00).
+- Source: user's `/review` request and the read-only code-review result in this conversation.
+- Status: review complete; no grammar edits made.
+
+**Belegt / review result:** `try_statement` correctly requires either one or
+more `catch_block` alternatives, optionally followed by `finally_block`, or a
+standalone `finally_block`. It does not admit a bare `try` or a `catch` after
+`finally`.
+
+**Belegt / finding:** The grammar now has 74 named productions because
+`finally_block` is a separate production. The review reports the generated
+HTML index and regeneration count as 74. The current-knowledge production count
+was updated; KP-194's count of 73 remains accurate for that earlier generation.
+
+### KP-196 - Generate references for every EBNF source
+
+- Event/documentation date: 2026-12-27.
+- Source: user's request in this conversation to generate or refresh railroad diagrams for all `*.ebnf` files.
+- Status: implemented and verified; changes remain uncommitted.
+
+**Nutzerangabe / beschlossen:** Generate or refresh railroad references for
+every project EBNF source. This updates documentation/tooling outputs, not
+language rules.
+
+**Belegt / inventory:** The `docs/design-research/` source inventory contains
+`Grammar.ebnf` (74 productions), `Lexer.ebnf` (89), and `Parser.ebnf` (82)
+after aligning its documented `@` binding level with DEC-104.
+
+**Belegt / implementation:** The shared generator discovers every top-level
+`.ebnf` file in that directory and emits per-production HTML and
+Markdown/Mermaid railroad references. Parser references to Lexer productions
+link across references; exact numeric EBNF repetitions render as fixed paths.
+The existing `railroad:grammar` npm command remains an alias for
+`railroad:all`. While validating the Parser reference, the source's statement
+that `@` had no precedence was found to conflict with approved DEC-104 and the
+implemented parser. The EBNF now includes its left-associative level between
+`APPLY` and `!`; parser implementation behavior did not change.
+
+**Belegt / verification:** The expanded completeness test first failed because
+Lexer and Parser references were absent; a follow-up DEC-104 assertion failed
+until the stale Parser EBNF rule was aligned. After generation and parser
+support for the source EBNF forms, all 6 focused tests and all 621 tests across
+15 files passed; `npm run typecheck`, staged and unstaged `git diff --check`,
+and repeat-generation hash comparison passed.
+
+### KP-197 - Refresh all EBNF diagrams
+
+- Event/documentation date: 2026-12-27 14:15 (+01:00).
+- Source: user's “refresh diagrams” request in this conversation.
+- Status: refreshed and verified; no commit or staging operation performed.
+
+**Belegt:** Reran `npm run railroad:all` using the current working-tree EBNFs.
+The generated references cover 74 Grammar, 89 Lexer, and 82 Parser
+productions. The focused railroad test passed all 6 cases, including full
+production coverage and DEC-104's `@` level. `git diff --check` and
+`git diff --cached --check` passed. No EBNF source changed during this refresh.

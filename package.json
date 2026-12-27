@@ -19,7 +19,8 @@
     "build": "tsc --project tsconfig.build.json",
     "parse": "npm run --silent build && node dist/cli/main.js",
     "smoke:exports": "npm run build && node tests/built-exports.mjs",
-    "railroad:grammar": "node scripts/generate-grammar-railroad.mjs"
+    "railroad:all": "node scripts/generate-grammar-railroad.mjs",
+    "railroad:grammar": "npm run railroad:all"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

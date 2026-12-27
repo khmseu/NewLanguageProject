@@ -1,0 +1,4987 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexer EBNF railroad diagrams</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #172433; background: #f7f9fc; font: 16px system-ui, sans-serif; }
+main { max-width: 1440px; margin: auto; padding: 24px; }
+h1 { margin: 0 0 8px; }
+a { color: #07599c; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #e48312; outline-offset: 3px; }
+.intro { max-width: 960px; color: #425569; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0; }
+.key { display: inline-block; width: 20px; height: 15px; margin-right: 7px; vertical-align: middle; border: 2px solid; }
+.terminal-key { border-radius: 9px; background: #d7edff; border-color: #145a8d; }
+.production-key { background: #e4f2dc; border-color: #3a6e2b; }
+.missing-key { background: #fff0d3; border: 2px dashed #9b4600; }
+.missing-list { padding: 12px 16px; border-left: 4px solid #9b4600; background: #fff6e6; line-height: 1.8; }
+details { margin: 20px 0; }
+summary { cursor: pointer; font-weight: 650; }
+nav ul { columns: 3 240px; list-style: none; padding: 0; }
+nav li { margin: 4px 0; break-inside: avoid; }
+section { scroll-margin-top: 16px; border-top: 1px solid #d5dee7; padding: 18px 0 24px; }
+section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
+.root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
+.diagram { overflow-x: auto; }
+svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
+svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
+svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
+svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
+svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
+svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
+svg.railroad-diagram a:hover text { text-decoration: underline; }
+</style>
+</head>
+<body><main>
+<h1>Lexer EBNF railroad diagrams</h1>
+<p class="intro">Generated from <a href="Lexer.ebnf">Lexer.ebnf</a>. Select a defined production to jump to it.</p>
+<div class="legend" aria-label="Diagram legend">
+<span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
+<span><span class="key production-key"></span>Defined production</span>
+</div>
+<p class="missing-list"><strong>Undefined references:</strong> <code>utf8_replacement_unit</code>, <code>valid_unicode_scalar</code></p>
+<details open><summary>Production index (89)</summary><nav aria-label="Production index"><ul>
+<li><a href="#ASCII_alphanumeric">ASCII_alphanumeric</a></li>
+<li><a href="#ASCII_digit">ASCII_digit</a></li>
+<li><a href="#ASCII_letter">ASCII_letter</a></li>
+<li><a href="#backslash">backslash</a></li>
+<li><a href="#binary_component">binary_component</a></li>
+<li><a href="#binary_digit">binary_digit</a></li>
+<li><a href="#block_comment">block_comment</a></li>
+<li><a href="#block_comment_unit">block_comment_unit</a></li>
+<li><a href="#bom_trivia">bom_trivia</a></li>
+<li><a href="#character_token">character_token</a></li>
+<li><a href="#control_character">control_character</a></li>
+<li><a href="#core_item">core_item</a></li>
+<li><a href="#core_token">core_token</a></li>
+<li><a href="#core_trivia">core_trivia</a></li>
+<li><a href="#CR">CR</a></li>
+<li><a href="#decimal_component">decimal_component</a></li>
+<li><a href="#decimal_digit">decimal_digit</a></li>
+<li><a href="#decimal_exponent">decimal_exponent</a></li>
+<li><a href="#decimal_field">decimal_field</a></li>
+<li><a href="#decimal_float">decimal_float</a></li>
+<li><a href="#decimal_integer">decimal_integer</a></li>
+<li><a href="#decimal_point_significand">decimal_point_significand</a></li>
+<li><a href="#decimal_significand">decimal_significand</a></li>
+<li><a href="#delimiter_token">delimiter_token</a></li>
+<li><a href="#exponent_field">exponent_field</a></li>
+<li><a href="#FF">FF</a></li>
+<li><a href="#hard_line_break">hard_line_break</a></li>
+<li><a href="#hexadecimal_component">hexadecimal_component</a></li>
+<li><a href="#hexadecimal_digit">hexadecimal_digit</a></li>
+<li><a href="#hexadecimal_float">hexadecimal_float</a></li>
+<li><a href="#hexadecimal_significand">hexadecimal_significand</a></li>
+<li><a href="#identifier_metadata">identifier_metadata</a></li>
+<li><a href="#identifier_or_number_candidate">identifier_or_number_candidate</a></li>
+<li><a href="#identifier_token">identifier_token</a></li>
+<li><a href="#initial_utf8_bom">initial_utf8_bom</a></li>
+<li><a href="#invalid_number_token">invalid_number_token</a></li>
+<li><a href="#invalid_unicode_escape_unit">invalid_unicode_escape_unit</a></li>
+<li><a href="#lexed_source">lexed_source</a> <span class="root-label">root</span></li>
+<li><a href="#lexical_error_token">lexical_error_token</a></li>
+<li><a href="#LF">LF</a></li>
+<li><a href="#line_comment">line_comment</a></li>
+<li><a href="#LS">LS</a></li>
+<li><a href="#malformed_literal_token">malformed_literal_token</a></li>
+<li><a href="#NEL">NEL</a></li>
+<li><a href="#NFC_identifier">NFC_identifier</a></li>
+<li><a href="#NFKC_identifier">NFKC_identifier</a></li>
+<li><a href="#not_hard_line_break">not_hard_line_break</a></li>
+<li><a href="#not_raw_closer">not_raw_closer</a></li>
+<li><a href="#number_token">number_token</a></li>
+<li><a href="#numeric_suffix">numeric_suffix</a></li>
+<li><a href="#octal_component">octal_component</a></li>
+<li><a href="#octal_digit">octal_digit</a></li>
+<li><a href="#operator_token">operator_token</a></li>
+<li><a href="#ordinary_character_content">ordinary_character_content</a></li>
+<li><a href="#ordinary_content_unit">ordinary_content_unit</a></li>
+<li><a href="#ordinary_escape">ordinary_escape</a></li>
+<li><a href="#ordinary_source_unit">ordinary_source_unit</a></li>
+<li><a href="#ordinary_string_content">ordinary_string_content</a></li>
+<li><a href="#ordinary_string_unit">ordinary_string_unit</a></li>
+<li><a href="#permissive_decimal_component">permissive_decimal_component</a></li>
+<li><a href="#permissive_hex_component">permissive_hex_component</a></li>
+<li><a href="#prefixed_integer">prefixed_integer</a></li>
+<li><a href="#PS">PS</a></li>
+<li><a href="#radix_digits">radix_digits</a></li>
+<li><a href="#radix_field">radix_field</a></li>
+<li><a href="#radix_integer">radix_integer</a></li>
+<li><a href="#raw_content_unit">raw_content_unit</a></li>
+<li><a href="#raw_string_content">raw_string_content</a></li>
+<li><a href="#raw_string_token">raw_string_token</a></li>
+<li><a href="#raw_tag">raw_tag</a></li>
+<li><a href="#replacement_character">replacement_character</a></li>
+<li><a href="#simple_escape">simple_escape</a></li>
+<li><a href="#source_unit">source_unit</a></li>
+<li><a href="#string_token">string_token</a></li>
+<li><a href="#suffix">suffix</a></li>
+<li><a href="#touching_operand_token">touching_operand_token</a></li>
+<li><a href="#translated_identifier">translated_identifier</a></li>
+<li><a href="#translated_source">translated_source</a></li>
+<li><a href="#translated_unicode_escape">translated_unicode_escape</a></li>
+<li><a href="#translated_unit">translated_unit</a></li>
+<li><a href="#unicode_character_name_or_alias">unicode_character_name_or_alias</a></li>
+<li><a href="#unicode_scalar">unicode_scalar</a></li>
+<li><a href="#unicode_white_space">unicode_white_space</a></li>
+<li><a href="#unsupported_region">unsupported_region</a></li>
+<li><a href="#unsupported_scalar">unsupported_scalar</a></li>
+<li><a href="#VT">VT</a></li>
+<li><a href="#whitespace_trivia">whitespace_trivia</a></li>
+<li><a href="#xid_continue">xid_continue</a></li>
+<li><a href="#xid_start">xid_start</a></li>
+</ul></nav></details>
+<section id="lexed_source"><h2>lexed_source</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="lexed_source railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 508 80" width="508">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M458 40h0" />
+<g class="choice">
+<path d="M50 40h0" />
+<path d="M246 40h0" />
+<path d="M50 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M70 20h156" />
+</g>
+<path d="M226 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M50 40h20" />
+<g class="non-terminal">
+<path d="M70 40h0" />
+<path d="M226 40h0" />
+<rect height="22" width="156" x="70" y="29" />
+<a xlink:href="#initial_utf8_bom"><text x="148" y="44">initial_utf8_bom</text>
+</a>
+</g>
+<path d="M226 40h20" />
+</g>
+<g class="choice">
+<path d="M246 40h0" />
+<path d="M402.5 40h0" />
+<path d="M246 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M266 20h116.5" />
+</g>
+<path d="M382.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M246 40h20" />
+<g class="one-or-more">
+<path d="M266 40h0" />
+<path d="M382.5 40h0" />
+<path d="M266 40h10" />
+<g class="non-terminal">
+<path d="M276 40h0" />
+<path d="M372.5 40h0" />
+<rect height="22" width="96.5" x="276" y="29" />
+<a xlink:href="#core_item"><text x="324.25" y="44">core_item</text>
+</a>
+</g>
+<path d="M372.5 40h10" />
+<path d="M276 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M276 60h96.5" />
+</g>
+<path d="M372.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M382.5 40h20" />
+</g>
+<path d="M402.5 40h10" />
+<g class="terminal">
+<path d="M412.5 40h0" />
+<path d="M458 40h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="412.5" y="29" />
+<text x="435.25" y="44">EOF</text>
+</g>
+</g>
+<path d="M458 40h10" />
+<path class="end" d="M 468 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="core_item"><h2>core_item</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="core_item railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 293 122" width="293">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M253 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h34" />
+<path d="M199 31h34" />
+<rect height="22" width="105" x="94" y="20" />
+<a xlink:href="#core_token"><text x="146.5" y="35">core_token</text>
+</a>
+</g>
+<path d="M233 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h29.75" />
+<path d="M203.25 61h29.75" />
+<rect height="22" width="113.5" x="89.75" y="50" />
+<a xlink:href="#core_trivia"><text x="146.5" y="65">core_trivia</text>
+</a>
+</g>
+<path d="M233 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M233 91h0" />
+<rect height="22" width="173" x="60" y="80" />
+<a xlink:href="#unsupported_region"><text x="146.5" y="95">unsupported_region</text>
+</a>
+</g>
+<path d="M233 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 253 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="initial_utf8_bom"><h2>initial_utf8_bom</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="initial_utf8_bom railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 460 62" width="460">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M410 31h0" />
+<rect height="22" rx="10" ry="10" width="360" x="50" y="20" />
+<text x="230" y="35">three bytes EF BB BF at byte offset zero</text>
+</g>
+<path d="M410 31h10" />
+<path class="end" d="M 420 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="source_unit"><h2>source_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="source_unit railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 318.5 92" width="318.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M278.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h4.25" />
+<path d="M254.25 31h4.25" />
+<rect height="22" width="190" x="64.25" y="20" />
+<text x="159.25" y="35">valid_unicode_scalar</text>
+</g>
+<path d="M258.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M258.5 61h0" />
+<rect height="22" width="198.5" x="60" y="50" />
+<text x="159.25" y="65">utf8_replacement_unit</text>
+</g>
+<path d="M258.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 278.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="translated_source"><h2>translated_source</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="translated_source railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 287.5 80" width="287.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M247.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h167.5" />
+</g>
+<path d="M227.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M227.5 40h0" />
+<path d="M60 40h10" />
+<g class="non-terminal">
+<path d="M70 40h0" />
+<path d="M217.5 40h0" />
+<rect height="22" width="147.5" x="70" y="29" />
+<a xlink:href="#translated_unit"><text x="143.75" y="44">translated_unit</text>
+</a>
+</g>
+<path d="M217.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 60h147.5" />
+</g>
+<path d="M217.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M227.5 40h20" />
+</g>
+<path class="end" d="M 247.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="translated_unit"><h2>translated_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="translated_unit railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 369.5 122" width="369.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M329.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h29.75" />
+<path d="M279.75 31h29.75" />
+<rect height="22" width="190" x="89.75" y="20" />
+<a xlink:href="#ordinary_source_unit"><text x="184.75" y="35">ordinary_source_unit</text>
+</a>
+</g>
+<path d="M309.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h8.5" />
+<path d="M301 61h8.5" />
+<rect height="22" width="232.5" x="68.5" y="50" />
+<a xlink:href="#translated_unicode_escape"><text x="184.75" y="65">translated_unicode_escape</text>
+</a>
+</g>
+<path d="M309.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M309.5 91h0" />
+<rect height="22" width="249.5" x="60" y="80" />
+<a xlink:href="#invalid_unicode_escape_unit"><text x="184.75" y="95">invalid_unicode_escape_unit</text>
+</a>
+</g>
+<path d="M309.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 329.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_source_unit"><h2>ordinary_source_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_source_unit railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 341 62" width="341">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M291 31h0" />
+<rect height="22" rx="10" ry="10" width="241" x="50" y="20" />
+<text x="170.5" y="35">one decoded Unicode scalar</text>
+</g>
+<path d="M291 31h10" />
+<path class="end" d="M 301 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="translated_unicode_escape"><h2>translated_unicode_escape</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="translated_unicode_escape railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 1741 92" width="1741">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M1701 31h0" />
+<path d="M40 31h20" />
+<g class="sequence">
+<path d="M60 31h369" />
+<path d="M1312 31h369" />
+<g class="non-terminal">
+<path d="M429 31h0" />
+<path d="M525.5 31h0" />
+<rect height="22" width="96.5" x="429" y="20" />
+<a xlink:href="#backslash"><text x="477.25" y="35">backslash</text>
+</a>
+</g>
+<path d="M525.5 31h10" />
+<path d="M535.5 31h10" />
+<g class="terminal">
+<path d="M545.5 31h0" />
+<path d="M574 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="545.5" y="20" />
+<text x="559.75" y="35">u</text>
+</g>
+<path d="M574 31h10" />
+<path d="M584 31h10" />
+<g class="sequence">
+<path d="M594 31h0" />
+<path d="M1312 31h0" />
+<g class="non-terminal">
+<path d="M594 31h0" />
+<path d="M758.5 31h0" />
+<rect height="22" width="164.5" x="594" y="20" />
+<a xlink:href="#hexadecimal_digit"><text x="676.25" y="35">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M758.5 31h10" />
+<path d="M768.5 31h10" />
+<g class="non-terminal">
+<path d="M778.5 31h0" />
+<path d="M943 31h0" />
+<rect height="22" width="164.5" x="778.5" y="20" />
+<a xlink:href="#hexadecimal_digit"><text x="860.75" y="35">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M943 31h10" />
+<path d="M953 31h10" />
+<g class="non-terminal">
+<path d="M963 31h0" />
+<path d="M1127.5 31h0" />
+<rect height="22" width="164.5" x="963" y="20" />
+<a xlink:href="#hexadecimal_digit"><text x="1045.25" y="35">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M1127.5 31h10" />
+<path d="M1137.5 31h10" />
+<g class="non-terminal">
+<path d="M1147.5 31h0" />
+<path d="M1312 31h0" />
+<rect height="22" width="164.5" x="1147.5" y="20" />
+<a xlink:href="#hexadecimal_digit"><text x="1229.75" y="35">hexadecimal_digit</text>
+</a>
+</g>
+</g>
+</g>
+<path d="M1681 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h0" />
+<path d="M1681 61h0" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M156.5 61h0" />
+<rect height="22" width="96.5" x="60" y="50" />
+<a xlink:href="#backslash"><text x="108.25" y="65">backslash</text>
+</a>
+</g>
+<path d="M156.5 61h10" />
+<path d="M166.5 61h10" />
+<g class="terminal">
+<path d="M176.5 61h0" />
+<path d="M205 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="176.5" y="50" />
+<text x="190.75" y="65">U</text>
+</g>
+<path d="M205 61h10" />
+<path d="M215 61h10" />
+<g class="sequence">
+<path d="M225 61h0" />
+<path d="M1681 61h0" />
+<g class="non-terminal">
+<path d="M225 61h0" />
+<path d="M389.5 61h0" />
+<rect height="22" width="164.5" x="225" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="307.25" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M389.5 61h10" />
+<path d="M399.5 61h10" />
+<g class="non-terminal">
+<path d="M409.5 61h0" />
+<path d="M574 61h0" />
+<rect height="22" width="164.5" x="409.5" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="491.75" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M574 61h10" />
+<path d="M584 61h10" />
+<g class="non-terminal">
+<path d="M594 61h0" />
+<path d="M758.5 61h0" />
+<rect height="22" width="164.5" x="594" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="676.25" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M758.5 61h10" />
+<path d="M768.5 61h10" />
+<g class="non-terminal">
+<path d="M778.5 61h0" />
+<path d="M943 61h0" />
+<rect height="22" width="164.5" x="778.5" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="860.75" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M943 61h10" />
+<path d="M953 61h10" />
+<g class="non-terminal">
+<path d="M963 61h0" />
+<path d="M1127.5 61h0" />
+<rect height="22" width="164.5" x="963" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="1045.25" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M1127.5 61h10" />
+<path d="M1137.5 61h10" />
+<g class="non-terminal">
+<path d="M1147.5 61h0" />
+<path d="M1312 61h0" />
+<rect height="22" width="164.5" x="1147.5" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="1229.75" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M1312 61h10" />
+<path d="M1322 61h10" />
+<g class="non-terminal">
+<path d="M1332 61h0" />
+<path d="M1496.5 61h0" />
+<rect height="22" width="164.5" x="1332" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="1414.25" y="65">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M1496.5 61h10" />
+<path d="M1506.5 61h10" />
+<g class="non-terminal">
+<path d="M1516.5 61h0" />
+<path d="M1681 61h0" />
+<rect height="22" width="164.5" x="1516.5" y="50" />
+<a xlink:href="#hexadecimal_digit"><text x="1598.75" y="65">hexadecimal_digit</text>
+</a>
+</g>
+</g>
+</g>
+<path d="M1681 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 1701 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_unicode_escape_unit"><h2>invalid_unicode_escape_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="invalid_unicode_escape_unit railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 298.5 62" width="298.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#replacement_character"><text x="149.25" y="35">replacement_character</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path class="end" d="M 258.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="hexadecimal_digit"><h2>hexadecimal_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hexadecimal_digit railroad diagram"><svg class="railroad-diagram" height="422" viewBox="0 0 250.5 422" width="250.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M210.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M190.5 31h0" />
+<rect height="22" width="130.5" x="60" y="20" />
+<a xlink:href="#decimal_digit"><text x="125.25" y="35">decimal_digit</text>
+</a>
+</g>
+<path d="M190.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h51" />
+<path d="M139.5 61h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="50" />
+<text x="125.25" y="65">A</text>
+</g>
+<path d="M190.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h51" />
+<path d="M139.5 91h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="80" />
+<text x="125.25" y="95">B</text>
+</g>
+<path d="M190.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h51" />
+<path d="M139.5 121h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="110" />
+<text x="125.25" y="125">C</text>
+</g>
+<path d="M190.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h51" />
+<path d="M139.5 151h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="140" />
+<text x="125.25" y="155">D</text>
+</g>
+<path d="M190.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h51" />
+<path d="M139.5 181h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="170" />
+<text x="125.25" y="185">E</text>
+</g>
+<path d="M190.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h51" />
+<path d="M139.5 211h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="200" />
+<text x="125.25" y="215">F</text>
+</g>
+<path d="M190.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h51" />
+<path d="M139.5 241h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="230" />
+<text x="125.25" y="245">a</text>
+</g>
+<path d="M190.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 271h51" />
+<path d="M139.5 271h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="260" />
+<text x="125.25" y="275">b</text>
+</g>
+<path d="M190.5 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 301h51" />
+<path d="M139.5 301h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="290" />
+<text x="125.25" y="305">c</text>
+</g>
+<path d="M190.5 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v280a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 331h51" />
+<path d="M139.5 331h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="320" />
+<text x="125.25" y="335">d</text>
+</g>
+<path d="M190.5 331a10 10 0 0 0 10 -10v-280a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v310a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 361h51" />
+<path d="M139.5 361h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="350" />
+<text x="125.25" y="365">e</text>
+</g>
+<path d="M190.5 361a10 10 0 0 0 10 -10v-310a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v340a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 391h51" />
+<path d="M139.5 391h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="111" y="380" />
+<text x="125.25" y="395">f</text>
+</g>
+<path d="M190.5 391a10 10 0 0 0 10 -10v-340a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 210.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unicode_scalar"><h2>unicode_scalar</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="unicode_scalar railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 519.5 62" width="519.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M469.5 31h0" />
+<rect height="22" rx="10" ry="10" width="419.5" x="50" y="20" />
+<text x="259.75" y="35">a scalar value, excluding surrogate code points</text>
+</g>
+<path d="M469.5 31h10" />
+<path class="end" d="M 479.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="replacement_character"><h2>replacement_character</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="replacement_character railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+FFFD</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="core_trivia"><h2>core_trivia</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="core_trivia railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 284.5 152" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h29.75" />
+<path d="M194.75 31h29.75" />
+<rect height="22" width="105" x="89.75" y="20" />
+<a xlink:href="#bom_trivia"><text x="142.25" y="35">bom_trivia</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M224.5 61h0" />
+<rect height="22" width="164.5" x="60" y="50" />
+<a xlink:href="#whitespace_trivia"><text x="142.25" y="65">whitespace_trivia</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h21.25" />
+<path d="M203.25 91h21.25" />
+<rect height="22" width="122" x="81.25" y="80" />
+<a xlink:href="#line_comment"><text x="142.25" y="95">line_comment</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M207.5 121h17" />
+<rect height="22" width="130.5" x="77" y="110" />
+<a xlink:href="#block_comment"><text x="142.25" y="125">block_comment</text>
+</a>
+</g>
+<path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="bom_trivia"><h2>bom_trivia</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="bom_trivia railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 256 62" width="256">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M206 31h0" />
+<rect height="22" width="156" x="50" y="20" />
+<a xlink:href="#initial_utf8_bom"><text x="128" y="35">initial_utf8_bom</text>
+</a>
+</g>
+<path d="M206 31h10" />
+<path class="end" d="M 216 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="whitespace_trivia"><h2>whitespace_trivia</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="whitespace_trivia railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 533 80" width="533">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M483 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M231.5 40h0" />
+<rect height="22" width="181.5" x="50" y="29" />
+<a xlink:href="#unicode_white_space"><text x="140.75" y="44">unicode_white_space</text>
+</a>
+</g>
+<path d="M231.5 40h10" />
+<g class="choice">
+<path d="M241.5 40h0" />
+<path d="M483 40h0" />
+<path d="M241.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M261.5 20h201.5" />
+</g>
+<path d="M463 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M241.5 40h20" />
+<g class="one-or-more">
+<path d="M261.5 40h0" />
+<path d="M463 40h0" />
+<path d="M261.5 40h10" />
+<g class="non-terminal">
+<path d="M271.5 40h0" />
+<path d="M453 40h0" />
+<rect height="22" width="181.5" x="271.5" y="29" />
+<a xlink:href="#unicode_white_space"><text x="362.25" y="44">unicode_white_space</text>
+</a>
+</g>
+<path d="M453 40h10" />
+<path d="M271.5 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M271.5 60h181.5" />
+</g>
+<path d="M453 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M463 40h20" />
+</g>
+</g>
+<path d="M483 40h10" />
+<path class="end" d="M 493 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unicode_white_space"><h2>unicode_white_space</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="unicode_white_space railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 587.5 62" width="587.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M537.5 31h0" />
+<rect height="22" rx="10" ry="10" width="487.5" x="50" y="20" />
+<text x="293.75" y="35">one code point with Unicode 18.0.0 White_Space property</text>
+</g>
+<path d="M537.5 31h10" />
+<path class="end" d="M 547.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="line_comment"><h2>line_comment</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="line_comment railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 388.5 80" width="388.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M338.5 40h0" />
+<g class="terminal">
+<path d="M50 40h0" />
+<path d="M87 40h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="29" />
+<text x="68.5" y="44">//</text>
+</g>
+<path d="M87 40h10" />
+<g class="choice">
+<path d="M97 40h0" />
+<path d="M338.5 40h0" />
+<path d="M97 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M117 20h201.5" />
+</g>
+<path d="M318.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M97 40h20" />
+<g class="one-or-more">
+<path d="M117 40h0" />
+<path d="M318.5 40h0" />
+<path d="M117 40h10" />
+<g class="non-terminal">
+<path d="M127 40h0" />
+<path d="M308.5 40h0" />
+<rect height="22" width="181.5" x="127" y="29" />
+<a xlink:href="#not_hard_line_break"><text x="217.75" y="44">not_hard_line_break</text>
+</a>
+</g>
+<path d="M308.5 40h10" />
+<path d="M127 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M127 60h181.5" />
+</g>
+<path d="M308.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M318.5 40h20" />
+</g>
+</g>
+<path d="M338.5 40h10" />
+<path class="end" d="M 348.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="block_comment"><h2>block_comment</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="block_comment railroad diagram"><svg class="railroad-diagram" height="128" viewBox="0 0 447 128" width="447">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M407 40h0" />
+<path d="M40 40h20" />
+<g class="sequence">
+<path d="M60 40h0" />
+<path d="M387 40h0" />
+<g class="terminal">
+<path d="M60 40h0" />
+<path d="M97 40h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="29" />
+<text x="78.5" y="44">/*</text>
+</g>
+<path d="M97 40h10" />
+<g class="choice">
+<path d="M107 40h0" />
+<path d="M340 40h0" />
+<path d="M107 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M127 20h193" />
+</g>
+<path d="M320 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M107 40h20" />
+<g class="one-or-more">
+<path d="M127 40h0" />
+<path d="M320 40h0" />
+<path d="M127 40h10" />
+<g class="non-terminal">
+<path d="M137 40h0" />
+<path d="M310 40h0" />
+<rect height="22" width="173" x="137" y="29" />
+<a xlink:href="#block_comment_unit"><text x="223.5" y="44">block_comment_unit</text>
+</a>
+</g>
+<path d="M310 40h10" />
+<path d="M137 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M137 60h173" />
+</g>
+<path d="M310 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M320 40h20" />
+</g>
+<path d="M340 40h10" />
+<g class="terminal">
+<path d="M350 40h0" />
+<path d="M387 40h0" />
+<rect height="22" rx="10" ry="10" width="37" x="350" y="29" />
+<text x="368.5" y="44">*/</text>
+</g>
+</g>
+<path d="M387 40h20" />
+<path d="M40 40a10 10 0 0 1 10 10v28a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 88h23.5" />
+<path d="M363.5 88h23.5" />
+<g class="terminal">
+<path d="M83.5 88h0" />
+<path d="M120.5 88h0" />
+<rect height="22" rx="10" ry="10" width="37" x="83.5" y="77" />
+<text x="102" y="92">/*</text>
+</g>
+<path d="M120.5 88h10" />
+<g class="choice">
+<path d="M130.5 88h0" />
+<path d="M363.5 88h0" />
+<path d="M130.5 88a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M150.5 68h193" />
+</g>
+<path d="M343.5 68a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M130.5 88h20" />
+<g class="one-or-more">
+<path d="M150.5 88h0" />
+<path d="M343.5 88h0" />
+<path d="M150.5 88h10" />
+<g class="non-terminal">
+<path d="M160.5 88h0" />
+<path d="M333.5 88h0" />
+<rect height="22" width="173" x="160.5" y="77" />
+<a xlink:href="#block_comment_unit"><text x="247" y="92">block_comment_unit</text>
+</a>
+</g>
+<path d="M333.5 88h10" />
+<path d="M160.5 88a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M160.5 108h173" />
+</g>
+<path d="M333.5 108a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M343.5 88h20" />
+</g>
+</g>
+<path d="M387 88a10 10 0 0 0 10 -10v-28a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 407 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="block_comment_unit"><h2>block_comment_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="block_comment_unit railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 570.5 62" width="570.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M520.5 31h0" />
+<rect height="22" rx="10" ry="10" width="470.5" x="50" y="20" />
+<text x="285.25" y="35">any translated scalar except the closing '*' '/' pair</text>
+</g>
+<path d="M520.5 31h10" />
+<path class="end" d="M 530.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="not_hard_line_break"><h2>not_hard_line_break</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="not_hard_line_break railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 562 62" width="562">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M512 31h0" />
+<rect height="22" rx="10" ry="10" width="462" x="50" y="20" />
+<text x="281" y="35">one scalar that is not LF, CR, VT, FF, NEL, LS or PS</text>
+</g>
+<path d="M512 31h10" />
+<path class="end" d="M 522 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="hard_line_break"><h2>hard_line_break</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hard_line_break railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 214 272" width="214">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M174 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h28.5" />
+<path d="M125.5 31h28.5" />
+<rect height="22" width="37" x="88.5" y="20" />
+<a xlink:href="#LF"><text x="107" y="35">LF</text>
+</a>
+</g>
+<path d="M154 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h28.5" />
+<path d="M125.5 61h28.5" />
+<rect height="22" width="37" x="88.5" y="50" />
+<a xlink:href="#CR"><text x="107" y="65">CR</text>
+</a>
+</g>
+<path d="M154 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 91h0" />
+<path d="M154 91h0" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M97 91h0" />
+<rect height="22" width="37" x="60" y="80" />
+<a xlink:href="#CR"><text x="78.5" y="95">CR</text>
+</a>
+</g>
+<path d="M97 91h10" />
+<path d="M107 91h10" />
+<g class="non-terminal">
+<path d="M117 91h0" />
+<path d="M154 91h0" />
+<rect height="22" width="37" x="117" y="80" />
+<a xlink:href="#LF"><text x="135.5" y="95">LF</text>
+</a>
+</g>
+</g>
+<path d="M154 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h28.5" />
+<path d="M125.5 121h28.5" />
+<rect height="22" width="37" x="88.5" y="110" />
+<a xlink:href="#VT"><text x="107" y="125">VT</text>
+</a>
+</g>
+<path d="M154 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h28.5" />
+<path d="M125.5 151h28.5" />
+<rect height="22" width="37" x="88.5" y="140" />
+<a xlink:href="#FF"><text x="107" y="155">FF</text>
+</a>
+</g>
+<path d="M154 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h24.25" />
+<path d="M129.75 181h24.25" />
+<rect height="22" width="45.5" x="84.25" y="170" />
+<a xlink:href="#NEL"><text x="107" y="185">NEL</text>
+</a>
+</g>
+<path d="M154 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 211h28.5" />
+<path d="M125.5 211h28.5" />
+<rect height="22" width="37" x="88.5" y="200" />
+<a xlink:href="#LS"><text x="107" y="215">LS</text>
+</a>
+</g>
+<path d="M154 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 241h28.5" />
+<path d="M125.5 241h28.5" />
+<rect height="22" width="37" x="88.5" y="230" />
+<a xlink:href="#PS"><text x="107" y="245">PS</text>
+</a>
+</g>
+<path d="M154 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 174 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="LF"><h2>LF</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="LF railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+000A</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="CR"><h2>CR</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="CR railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+000D</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="VT"><h2>VT</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="VT railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+000B</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="FF"><h2>FF</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="FF railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+000C</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="NEL"><h2>NEL</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="NEL railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+0085</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="LS"><h2>LS</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="LS railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+2028</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="PS"><h2>PS</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="PS railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 171 62" width="171">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M121 31h0" />
+<rect height="22" rx="10" ry="10" width="71" x="50" y="20" />
+<text x="85.5" y="35">U+2029</text>
+</g>
+<path d="M121 31h10" />
+<path class="end" d="M 131 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="core_token"><h2>core_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="core_token railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 301.5 272" width="301.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M261.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h12.75" />
+<path d="M228.75 31h12.75" />
+<rect height="22" width="156" x="72.75" y="20" />
+<a xlink:href="#identifier_token"><text x="150.75" y="35">identifier_token</text>
+</a>
+</g>
+<path d="M241.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h21.25" />
+<path d="M220.25 61h21.25" />
+<rect height="22" width="139" x="81.25" y="50" />
+<a xlink:href="#operator_token"><text x="150.75" y="65">operator_token</text>
+</a>
+</g>
+<path d="M241.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h17" />
+<path d="M224.5 91h17" />
+<rect height="22" width="147.5" x="77" y="80" />
+<a xlink:href="#delimiter_token"><text x="150.75" y="95">delimiter_token</text>
+</a>
+</g>
+<path d="M241.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M224.5 121h17" />
+<rect height="22" width="147.5" x="77" y="110" />
+<a xlink:href="#character_token"><text x="150.75" y="125">character_token</text>
+</a>
+</g>
+<path d="M241.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h29.75" />
+<path d="M211.75 151h29.75" />
+<rect height="22" width="122" x="89.75" y="140" />
+<a xlink:href="#string_token"><text x="150.75" y="155">string_token</text>
+</a>
+</g>
+<path d="M241.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h12.75" />
+<path d="M228.75 181h12.75" />
+<rect height="22" width="156" x="72.75" y="170" />
+<a xlink:href="#raw_string_token"><text x="150.75" y="185">raw_string_token</text>
+</a>
+</g>
+<path d="M241.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 211h29.75" />
+<path d="M211.75 211h29.75" />
+<rect height="22" width="122" x="89.75" y="200" />
+<a xlink:href="#number_token"><text x="150.75" y="215">number_token</text>
+</a>
+</g>
+<path d="M241.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 241h0" />
+<path d="M241.5 241h0" />
+<rect height="22" width="181.5" x="60" y="230" />
+<a xlink:href="#lexical_error_token"><text x="150.75" y="245">lexical_error_token</text>
+</a>
+</g>
+<path d="M241.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 261.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="identifier_token"><h2>identifier_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="identifier_token railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 388.5 80" width="388.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M338.5 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M146.5 40h0" />
+<rect height="22" width="96.5" x="50" y="29" />
+<a xlink:href="#xid_start"><text x="98.25" y="44">xid_start</text>
+</a>
+</g>
+<path d="M146.5 40h10" />
+<g class="choice">
+<path d="M156.5 40h0" />
+<path d="M338.5 40h0" />
+<path d="M156.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M176.5 20h142" />
+</g>
+<path d="M318.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M156.5 40h20" />
+<g class="one-or-more">
+<path d="M176.5 40h0" />
+<path d="M318.5 40h0" />
+<path d="M176.5 40h10" />
+<g class="non-terminal">
+<path d="M186.5 40h0" />
+<path d="M308.5 40h0" />
+<rect height="22" width="122" x="186.5" y="29" />
+<a xlink:href="#xid_continue"><text x="247.5" y="44">xid_continue</text>
+</a>
+</g>
+<path d="M308.5 40h10" />
+<path d="M186.5 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M186.5 60h122" />
+</g>
+<path d="M308.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M318.5 40h20" />
+</g>
+</g>
+<path d="M338.5 40h10" />
+<path class="end" d="M 348.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="xid_start"><h2>xid_start</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="xid_start railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 417.5 62" width="417.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M367.5 31h0" />
+<rect height="22" rx="10" ry="10" width="317.5" x="50" y="20" />
+<text x="208.75" y="35">one Unicode 18.0.0 XID_Start scalar</text>
+</g>
+<path d="M367.5 31h10" />
+<path class="end" d="M 377.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="xid_continue"><h2>xid_continue</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="xid_continue railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 443 62" width="443">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M393 31h0" />
+<rect height="22" rx="10" ry="10" width="343" x="50" y="20" />
+<text x="221.5" y="35">one Unicode 18.0.0 XID_Continue scalar</text>
+</g>
+<path d="M393 31h10" />
+<path class="end" d="M 403 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="delimiter_token"><h2>delimiter_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="delimiter_token railroad diagram"><svg class="railroad-diagram" height="212" viewBox="0 0 148.5 212" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">(</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">)</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">{</text>
+</g>
+<path d="M88.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h0" />
+<path d="M88.5 121h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="110" />
+<text x="74.25" y="125">}</text>
+</g>
+<path d="M88.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h0" />
+<path d="M88.5 151h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="140" />
+<text x="74.25" y="155">[</text>
+</g>
+<path d="M88.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h0" />
+<path d="M88.5 181h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="170" />
+<text x="74.25" y="185">]</text>
+</g>
+<path d="M88.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="identifier_metadata"><h2>identifier_metadata</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="identifier_metadata railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 625 62" width="625">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M575 31h0" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#translated_identifier"><text x="149.25" y="35">translated_identifier</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path d="M258.5 31h10" />
+<g class="non-terminal">
+<path d="M268.5 31h0" />
+<path d="M407.5 31h0" />
+<rect height="22" width="139" x="268.5" y="20" />
+<a xlink:href="#NFC_identifier"><text x="338" y="35">NFC_identifier</text>
+</a>
+</g>
+<path d="M407.5 31h10" />
+<path d="M417.5 31h10" />
+<g class="non-terminal">
+<path d="M427.5 31h0" />
+<path d="M575 31h0" />
+<rect height="22" width="147.5" x="427.5" y="20" />
+<a xlink:href="#NFKC_identifier"><text x="501.25" y="35">NFKC_identifier</text>
+</a>
+</g>
+</g>
+<path d="M575 31h10" />
+<path class="end" d="M 585 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="translated_identifier"><h2>translated_identifier</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="translated_identifier railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 256 62" width="256">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M206 31h0" />
+<rect height="22" width="156" x="50" y="20" />
+<a xlink:href="#identifier_token"><text x="128" y="35">identifier_token</text>
+</a>
+</g>
+<path d="M206 31h10" />
+<path class="end" d="M 216 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="NFC_identifier"><h2>NFC_identifier</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="NFC_identifier railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 477 62" width="477">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M427 31h0" />
+<rect height="22" rx="10" ry="10" width="377" x="50" y="20" />
+<text x="238.5" y="35">NFC(Unicode 18.0.0, identifier token text)</text>
+</g>
+<path d="M427 31h10" />
+<path class="end" d="M 437 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="NFKC_identifier"><h2>NFKC_identifier</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="NFKC_identifier railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 485.5 62" width="485.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M435.5 31h0" />
+<rect height="22" rx="10" ry="10" width="385.5" x="50" y="20" />
+<text x="242.75" y="35">NFKC(Unicode 18.0.0, identifier token text)</text>
+</g>
+<path d="M435.5 31h10" />
+<path class="end" d="M 445.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operator_token"><h2>operator_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="operator_token railroad diagram"><svg class="railroad-diagram" height="1442" viewBox="0 0 165.5 1442" width="165.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M125.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M105.5 31h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="20" />
+<text x="82.75" y="35">...</text>
+</g>
+<path d="M105.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M105.5 61h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="50" />
+<text x="82.75" y="65">&lt;&lt;=</text>
+</g>
+<path d="M105.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M105.5 91h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="80" />
+<text x="82.75" y="95">&gt;&gt;=</text>
+</g>
+<path d="M105.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h0" />
+<path d="M105.5 121h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="110" />
+<text x="82.75" y="125">::=</text>
+</g>
+<path d="M105.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h4.25" />
+<path d="M101.25 151h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="140" />
+<text x="82.75" y="155">++</text>
+</g>
+<path d="M105.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h4.25" />
+<path d="M101.25 181h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="170" />
+<text x="82.75" y="185">--</text>
+</g>
+<path d="M105.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h4.25" />
+<path d="M101.25 211h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="200" />
+<text x="82.75" y="215">**</text>
+</g>
+<path d="M105.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h4.25" />
+<path d="M101.25 241h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="230" />
+<text x="82.75" y="245">&lt;&lt;</text>
+</g>
+<path d="M105.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 271h4.25" />
+<path d="M101.25 271h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="260" />
+<text x="82.75" y="275">&gt;&gt;</text>
+</g>
+<path d="M105.5 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 301h4.25" />
+<path d="M101.25 301h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="290" />
+<text x="82.75" y="305">&lt;=</text>
+</g>
+<path d="M105.5 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v280a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 331h4.25" />
+<path d="M101.25 331h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="320" />
+<text x="82.75" y="335">&gt;=</text>
+</g>
+<path d="M105.5 331a10 10 0 0 0 10 -10v-280a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v310a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 361h4.25" />
+<path d="M101.25 361h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="350" />
+<text x="82.75" y="365">==</text>
+</g>
+<path d="M105.5 361a10 10 0 0 0 10 -10v-310a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v340a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 391h4.25" />
+<path d="M101.25 391h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="380" />
+<text x="82.75" y="395">!=</text>
+</g>
+<path d="M105.5 391a10 10 0 0 0 10 -10v-340a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v370a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 421h4.25" />
+<path d="M101.25 421h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="410" />
+<text x="82.75" y="425">&amp;&amp;</text>
+</g>
+<path d="M105.5 421a10 10 0 0 0 10 -10v-370a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v400a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 451h4.25" />
+<path d="M101.25 451h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="440" />
+<text x="82.75" y="455">||</text>
+</g>
+<path d="M105.5 451a10 10 0 0 0 10 -10v-400a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v430a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 481h4.25" />
+<path d="M101.25 481h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="470" />
+<text x="82.75" y="485">&lt;-</text>
+</g>
+<path d="M105.5 481a10 10 0 0 0 10 -10v-430a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v460a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 511h4.25" />
+<path d="M101.25 511h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="500" />
+<text x="82.75" y="515">-&gt;</text>
+</g>
+<path d="M105.5 511a10 10 0 0 0 10 -10v-460a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v490a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 541h4.25" />
+<path d="M101.25 541h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="530" />
+<text x="82.75" y="545">:=</text>
+</g>
+<path d="M105.5 541a10 10 0 0 0 10 -10v-490a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v520a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 571h4.25" />
+<path d="M101.25 571h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="560" />
+<text x="82.75" y="575">+=</text>
+</g>
+<path d="M105.5 571a10 10 0 0 0 10 -10v-520a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v550a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 601h4.25" />
+<path d="M101.25 601h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="590" />
+<text x="82.75" y="605">-=</text>
+</g>
+<path d="M105.5 601a10 10 0 0 0 10 -10v-550a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v580a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 631h4.25" />
+<path d="M101.25 631h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="620" />
+<text x="82.75" y="635">*=</text>
+</g>
+<path d="M105.5 631a10 10 0 0 0 10 -10v-580a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v610a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 661h4.25" />
+<path d="M101.25 661h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="650" />
+<text x="82.75" y="665">/=</text>
+</g>
+<path d="M105.5 661a10 10 0 0 0 10 -10v-610a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v640a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 691h4.25" />
+<path d="M101.25 691h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="680" />
+<text x="82.75" y="695">%=</text>
+</g>
+<path d="M105.5 691a10 10 0 0 0 10 -10v-640a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v670a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 721h4.25" />
+<path d="M101.25 721h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="710" />
+<text x="82.75" y="725">&amp;=</text>
+</g>
+<path d="M105.5 721a10 10 0 0 0 10 -10v-670a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v700a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 751h4.25" />
+<path d="M101.25 751h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="740" />
+<text x="82.75" y="755">|=</text>
+</g>
+<path d="M105.5 751a10 10 0 0 0 10 -10v-700a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v730a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 781h4.25" />
+<path d="M101.25 781h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="770" />
+<text x="82.75" y="785">^=</text>
+</g>
+<path d="M105.5 781a10 10 0 0 0 10 -10v-730a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v760a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 811h4.25" />
+<path d="M101.25 811h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="800" />
+<text x="82.75" y="815">::</text>
+</g>
+<path d="M105.5 811a10 10 0 0 0 10 -10v-760a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v790a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 841h8.5" />
+<path d="M97 841h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="830" />
+<text x="82.75" y="845">!</text>
+</g>
+<path d="M105.5 841a10 10 0 0 0 10 -10v-790a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v820a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 871h8.5" />
+<path d="M97 871h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="860" />
+<text x="82.75" y="875">~</text>
+</g>
+<path d="M105.5 871a10 10 0 0 0 10 -10v-820a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v850a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 901h8.5" />
+<path d="M97 901h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="890" />
+<text x="82.75" y="905">*</text>
+</g>
+<path d="M105.5 901a10 10 0 0 0 10 -10v-850a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v880a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 931h8.5" />
+<path d="M97 931h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="920" />
+<text x="82.75" y="935">/</text>
+</g>
+<path d="M105.5 931a10 10 0 0 0 10 -10v-880a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v910a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 961h8.5" />
+<path d="M97 961h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="950" />
+<text x="82.75" y="965">%</text>
+</g>
+<path d="M105.5 961a10 10 0 0 0 10 -10v-910a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v940a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 991h8.5" />
+<path d="M97 991h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="980" />
+<text x="82.75" y="995">+</text>
+</g>
+<path d="M105.5 991a10 10 0 0 0 10 -10v-940a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v970a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1021h8.5" />
+<path d="M97 1021h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1010" />
+<text x="82.75" y="1025">-</text>
+</g>
+<path d="M105.5 1021a10 10 0 0 0 10 -10v-970a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1000a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1051h8.5" />
+<path d="M97 1051h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1040" />
+<text x="82.75" y="1055">&amp;</text>
+</g>
+<path d="M105.5 1051a10 10 0 0 0 10 -10v-1000a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1030a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1081h8.5" />
+<path d="M97 1081h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1070" />
+<text x="82.75" y="1085">^</text>
+</g>
+<path d="M105.5 1081a10 10 0 0 0 10 -10v-1030a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1060a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1111h8.5" />
+<path d="M97 1111h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1100" />
+<text x="82.75" y="1115">|</text>
+</g>
+<path d="M105.5 1111a10 10 0 0 0 10 -10v-1060a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1090a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1141h8.5" />
+<path d="M97 1141h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1130" />
+<text x="82.75" y="1145">&lt;</text>
+</g>
+<path d="M105.5 1141a10 10 0 0 0 10 -10v-1090a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1120a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1171h8.5" />
+<path d="M97 1171h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1160" />
+<text x="82.75" y="1175">&gt;</text>
+</g>
+<path d="M105.5 1171a10 10 0 0 0 10 -10v-1120a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1150a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1201h8.5" />
+<path d="M97 1201h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1190" />
+<text x="82.75" y="1205">=</text>
+</g>
+<path d="M105.5 1201a10 10 0 0 0 10 -10v-1150a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1180a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1231h8.5" />
+<path d="M97 1231h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1220" />
+<text x="82.75" y="1235">:</text>
+</g>
+<path d="M105.5 1231a10 10 0 0 0 10 -10v-1180a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1210a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1261h8.5" />
+<path d="M97 1261h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1250" />
+<text x="82.75" y="1265">?</text>
+</g>
+<path d="M105.5 1261a10 10 0 0 0 10 -10v-1210a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1240a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1291h8.5" />
+<path d="M97 1291h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1280" />
+<text x="82.75" y="1295">#</text>
+</g>
+<path d="M105.5 1291a10 10 0 0 0 10 -10v-1240a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1270a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1321h8.5" />
+<path d="M97 1321h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1310" />
+<text x="82.75" y="1325">.</text>
+</g>
+<path d="M105.5 1321a10 10 0 0 0 10 -10v-1270a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1300a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1351h8.5" />
+<path d="M97 1351h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1340" />
+<text x="82.75" y="1355">@</text>
+</g>
+<path d="M105.5 1351a10 10 0 0 0 10 -10v-1300a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1330a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1381h8.5" />
+<path d="M97 1381h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1370" />
+<text x="82.75" y="1385">,</text>
+</g>
+<path d="M105.5 1381a10 10 0 0 0 10 -10v-1330a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v1360a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 1411h8.5" />
+<path d="M97 1411h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="1400" />
+<text x="82.75" y="1415">;</text>
+</g>
+<path d="M105.5 1411a10 10 0 0 0 10 -10v-1360a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 125.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="character_token"><h2>character_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="character_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 438 62" width="438">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M388 31h0" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">'</text>
+</g>
+<path d="M78.5 31h10" />
+<path d="M88.5 31h10" />
+<g class="non-terminal">
+<path d="M98.5 31h0" />
+<path d="M339.5 31h0" />
+<rect height="22" width="241" x="98.5" y="20" />
+<a xlink:href="#ordinary_character_content"><text x="219" y="35">ordinary_character_content</text>
+</a>
+</g>
+<path d="M339.5 31h10" />
+<path d="M349.5 31h10" />
+<g class="terminal">
+<path d="M359.5 31h0" />
+<path d="M388 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="359.5" y="20" />
+<text x="373.75" y="35">'</text>
+</g>
+</g>
+<path d="M388 31h10" />
+<path class="end" d="M 398 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="string_token"><h2>string_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="string_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 412.5 62" width="412.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M362.5 31h0" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">"</text>
+</g>
+<path d="M78.5 31h10" />
+<path d="M88.5 31h10" />
+<g class="non-terminal">
+<path d="M98.5 31h0" />
+<path d="M314 31h0" />
+<rect height="22" width="215.5" x="98.5" y="20" />
+<a xlink:href="#ordinary_string_content"><text x="206.25" y="35">ordinary_string_content</text>
+</a>
+</g>
+<path d="M314 31h10" />
+<path d="M324 31h10" />
+<g class="terminal">
+<path d="M334 31h0" />
+<path d="M362.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="334" y="20" />
+<text x="348.25" y="35">"</text>
+</g>
+</g>
+<path d="M362.5 31h10" />
+<path class="end" d="M 372.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_character_content"><h2>ordinary_character_content</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_character_content railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 338.5 80" width="338.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M298.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h218.5" />
+</g>
+<path d="M278.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M278.5 40h0" />
+<path d="M60 40h10" />
+<g class="non-terminal">
+<path d="M70 40h0" />
+<path d="M268.5 40h0" />
+<rect height="22" width="198.5" x="70" y="29" />
+<a xlink:href="#ordinary_content_unit"><text x="169.25" y="44">ordinary_content_unit</text>
+</a>
+</g>
+<path d="M268.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 60h198.5" />
+</g>
+<path d="M268.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M278.5 40h20" />
+</g>
+<path class="end" d="M 298.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_string_content"><h2>ordinary_string_content</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_string_content railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 330 80" width="330">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M290 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h210" />
+</g>
+<path d="M270 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M270 40h0" />
+<path d="M60 40h10" />
+<g class="non-terminal">
+<path d="M70 40h0" />
+<path d="M260 40h0" />
+<rect height="22" width="190" x="70" y="29" />
+<a xlink:href="#ordinary_string_unit"><text x="165" y="44">ordinary_string_unit</text>
+</a>
+</g>
+<path d="M260 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 60h190" />
+</g>
+<path d="M260 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M270 40h20" />
+</g>
+<path class="end" d="M 290 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_content_unit"><h2>ordinary_content_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_content_unit railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 573.5 92" width="573.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M533.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M513.5 31h0" />
+<rect height="22" rx="10" ry="10" width="453.5" x="60" y="20" />
+<text x="286.75" y="35">any scalar except "'", backslash or hard_line_break</text>
+</g>
+<path d="M513.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h153" />
+<path d="M360.5 61h153" />
+<rect height="22" width="147.5" x="213" y="50" />
+<a xlink:href="#ordinary_escape"><text x="286.75" y="65">ordinary_escape</text>
+</a>
+</g>
+<path d="M513.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 533.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_string_unit"><h2>ordinary_string_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_string_unit railroad diagram"><svg class="railroad-diagram" height="169" viewBox="0 0 573.5 169" width="573.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M533.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M513.5 31h0" />
+<rect height="22" rx="10" ry="10" width="453.5" x="60" y="20" />
+<text x="286.75" y="35">any scalar except '"', backslash or hard_line_break</text>
+</g>
+<path d="M513.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h153" />
+<path d="M360.5 61h153" />
+<rect height="22" width="147.5" x="213" y="50" />
+<a xlink:href="#ordinary_escape"><text x="286.75" y="65">ordinary_escape</text>
+</a>
+</g>
+<path d="M513.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v49a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 100h21.25" />
+<path d="M492.25 100h21.25" />
+<g class="non-terminal">
+<path d="M81.25 100h0" />
+<path d="M177.75 100h0" />
+<rect height="22" width="96.5" x="81.25" y="89" />
+<a xlink:href="#backslash"><text x="129.5" y="104">backslash</text>
+</a>
+</g>
+<path d="M177.75 100h10" />
+<path d="M187.75 100h10" />
+<g class="non-terminal">
+<path d="M197.75 100h0" />
+<path d="M345.25 100h0" />
+<rect height="22" width="147.5" x="197.75" y="89" />
+<a xlink:href="#hard_line_break"><text x="271.5" y="104">hard_line_break</text>
+</a>
+</g>
+<path d="M345.25 100h10" />
+<g class="choice">
+<path d="M355.25 100h0" />
+<path d="M492.25 100h0" />
+<path d="M355.25 100a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M375.25 80h97" />
+</g>
+<path d="M472.25 80a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M355.25 100h20" />
+<g class="one-or-more">
+<path d="M375.25 100h0" />
+<path d="M472.25 100h0" />
+<path d="M375.25 100h10" />
+<g class="choice">
+<path d="M385.25 100h0" />
+<path d="M462.25 100h0" />
+<path d="M385.25 100h20" />
+<g class="terminal">
+<path d="M405.25 100h4.25" />
+<path d="M438 100h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="409.5" y="89" />
+<text x="423.75" y="104"> </text>
+</g>
+<path d="M442.25 100h20" />
+<path d="M385.25 100a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M405.25 130h0" />
+<path d="M442.25 130h0" />
+<rect height="22" rx="10" ry="10" width="37" x="405.25" y="119" />
+<text x="423.75" y="134">\t</text>
+</g>
+<path d="M442.25 130a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M462.25 100h10" />
+<path d="M385.25 100a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M385.25 149h77" />
+</g>
+<path d="M462.25 149a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M472.25 100h20" />
+</g>
+</g>
+<path d="M513.5 100a10 10 0 0 0 10 -10v-49a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 533.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ordinary_escape"><h2>ordinary_escape</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ordinary_escape railroad diagram"><svg class="railroad-diagram" height="178" viewBox="0 0 801 178" width="801">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M761 31h0" />
+<path d="M40 31h20" />
+<g class="sequence">
+<path d="M60 31h217" />
+<path d="M524 31h217" />
+<g class="non-terminal">
+<path d="M277 31h0" />
+<path d="M373.5 31h0" />
+<rect height="22" width="96.5" x="277" y="20" />
+<a xlink:href="#backslash"><text x="325.25" y="35">backslash</text>
+</a>
+</g>
+<path d="M373.5 31h10" />
+<path d="M383.5 31h10" />
+<g class="non-terminal">
+<path d="M393.5 31h0" />
+<path d="M524 31h0" />
+<rect height="22" width="130.5" x="393.5" y="20" />
+<a xlink:href="#simple_escape"><text x="458.75" y="35">simple_escape</text>
+</a>
+</g>
+</g>
+<path d="M741 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h175.75" />
+<path d="M565.25 61h175.75" />
+<g class="non-terminal">
+<path d="M235.75 61h0" />
+<path d="M332.25 61h0" />
+<rect height="22" width="96.5" x="235.75" y="50" />
+<a xlink:href="#backslash"><text x="284" y="65">backslash</text>
+</a>
+</g>
+<path d="M332.25 61h10" />
+<path d="M342.25 61h10" />
+<g class="terminal">
+<path d="M352.25 61h0" />
+<path d="M380.75 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="352.25" y="50" />
+<text x="366.5" y="65">c</text>
+</g>
+<path d="M380.75 61h10" />
+<path d="M390.75 61h10" />
+<g class="non-terminal">
+<path d="M400.75 61h0" />
+<path d="M565.25 61h0" />
+<rect height="22" width="164.5" x="400.75" y="50" />
+<a xlink:href="#control_character"><text x="483" y="65">control_character</text>
+</a>
+</g>
+</g>
+<path d="M741 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v57a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 108h0" />
+<path d="M741 108h0" />
+<g class="non-terminal">
+<path d="M60 108h0" />
+<path d="M156.5 108h0" />
+<rect height="22" width="96.5" x="60" y="97" />
+<a xlink:href="#backslash"><text x="108.25" y="112">backslash</text>
+</a>
+</g>
+<path d="M156.5 108h10" />
+<path d="M166.5 108h10" />
+<g class="terminal">
+<path d="M176.5 108h0" />
+<path d="M205 108h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="176.5" y="97" />
+<text x="190.75" y="112">x</text>
+</g>
+<path d="M205 108h10" />
+<path d="M215 108h10" />
+<g class="terminal">
+<path d="M225 108h0" />
+<path d="M253.5 108h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="225" y="97" />
+<text x="239.25" y="112">{</text>
+</g>
+<path d="M253.5 108h10" />
+<g class="choice">
+<path d="M263.5 108h0" />
+<path d="M702.5 108h0" />
+<path d="M263.5 108a10 10 0 0 0 10 -10v-8a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M283.5 80h399" />
+</g>
+<path d="M682.5 80a10 10 0 0 1 10 10v8a10 10 0 0 0 10 10" />
+<path d="M263.5 108h20" />
+<g class="sequence">
+<path d="M283.5 108h0" />
+<path d="M682.5 108h0" />
+<g class="non-terminal">
+<path d="M283.5 108h0" />
+<path d="M448 108h0" />
+<rect height="22" width="164.5" x="283.5" y="97" />
+<a xlink:href="#hexadecimal_digit"><text x="365.75" y="112">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M448 108h10" />
+<g class="choice">
+<path d="M458 108h0" />
+<path d="M682.5 108h0" />
+<path d="M458 108a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M478 88h184.5" />
+</g>
+<path d="M662.5 88a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M458 108h20" />
+<g class="one-or-more">
+<path d="M478 108h0" />
+<path d="M662.5 108h0" />
+<path d="M478 108h10" />
+<g class="non-terminal">
+<path d="M488 108h0" />
+<path d="M652.5 108h0" />
+<rect height="22" width="164.5" x="488" y="97" />
+<a xlink:href="#hexadecimal_digit"><text x="570.25" y="112">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M652.5 108h10" />
+<path d="M488 108a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M488 128h164.5" />
+</g>
+<path d="M652.5 128a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M662.5 108h20" />
+</g>
+</g>
+<path d="M682.5 108h20" />
+</g>
+<path d="M702.5 108h10" />
+<g class="terminal">
+<path d="M712.5 108h0" />
+<path d="M741 108h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="712.5" y="97" />
+<text x="726.75" y="112">}</text>
+</g>
+</g>
+<path d="M741 108a10 10 0 0 0 10 -10v-57a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v96a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 147h67.75" />
+<path d="M673.25 147h67.75" />
+<g class="non-terminal">
+<path d="M127.75 147h0" />
+<path d="M224.25 147h0" />
+<rect height="22" width="96.5" x="127.75" y="136" />
+<a xlink:href="#backslash"><text x="176" y="151">backslash</text>
+</a>
+</g>
+<path d="M224.25 147h10" />
+<path d="M234.25 147h10" />
+<g class="terminal">
+<path d="M244.25 147h0" />
+<path d="M272.75 147h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="244.25" y="136" />
+<text x="258.5" y="151">N</text>
+</g>
+<path d="M272.75 147h10" />
+<path d="M282.75 147h10" />
+<g class="terminal">
+<path d="M292.75 147h0" />
+<path d="M321.25 147h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="292.75" y="136" />
+<text x="307" y="151">{</text>
+</g>
+<path d="M321.25 147h10" />
+<path d="M331.25 147h10" />
+<g class="non-terminal">
+<path d="M341.25 147h0" />
+<path d="M624.75 147h0" />
+<rect height="22" width="283.5" x="341.25" y="136" />
+<a xlink:href="#unicode_character_name_or_alias"><text x="483" y="151">unicode_character_name_or_alias</text>
+</a>
+</g>
+<path d="M624.75 147h10" />
+<path d="M634.75 147h10" />
+<g class="terminal">
+<path d="M644.75 147h0" />
+<path d="M673.25 147h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="644.75" y="136" />
+<text x="659" y="151">}</text>
+</g>
+</g>
+<path d="M741 147a10 10 0 0 0 10 -10v-96a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 761 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="backslash"><h2>backslash</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="backslash railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 307 62" width="307">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M257 31h0" />
+<rect height="22" rx="10" ry="10" width="207" x="50" y="20" />
+<text x="153.5" y="35">U+005C reverse solidus</text>
+</g>
+<path d="M257 31h10" />
+<path class="end" d="M 267 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="simple_escape"><h2>simple_escape</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="simple_escape railroad diagram"><svg class="railroad-diagram" height="362" viewBox="0 0 327 362" width="327">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M287 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h89.25" />
+<path d="M177.75 31h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="20" />
+<text x="163.5" y="35">a</text>
+</g>
+<path d="M267 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h89.25" />
+<path d="M177.75 61h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="50" />
+<text x="163.5" y="65">b</text>
+</g>
+<path d="M267 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h89.25" />
+<path d="M177.75 91h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="80" />
+<text x="163.5" y="95">e</text>
+</g>
+<path d="M267 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h89.25" />
+<path d="M177.75 121h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="110" />
+<text x="163.5" y="125">f</text>
+</g>
+<path d="M267 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h89.25" />
+<path d="M177.75 151h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="140" />
+<text x="163.5" y="155">n</text>
+</g>
+<path d="M267 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h89.25" />
+<path d="M177.75 181h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="170" />
+<text x="163.5" y="185">r</text>
+</g>
+<path d="M267 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h89.25" />
+<path d="M177.75 211h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="200" />
+<text x="163.5" y="215">t</text>
+</g>
+<path d="M267 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h89.25" />
+<path d="M177.75 241h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="230" />
+<text x="163.5" y="245">v</text>
+</g>
+<path d="M267 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 271h89.25" />
+<path d="M177.75 271h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="260" />
+<text x="163.5" y="275">'</text>
+</g>
+<path d="M267 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 301h89.25" />
+<path d="M177.75 301h89.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="149.25" y="290" />
+<text x="163.5" y="305">"</text>
+</g>
+<path d="M267 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v280a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 331h0" />
+<path d="M267 331h0" />
+<rect height="22" rx="10" ry="10" width="207" x="60" y="320" />
+<text x="163.5" y="335">U+005C reverse solidus</text>
+</g>
+<path d="M267 331a10 10 0 0 0 10 -10v-280a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 287 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="control_character"><h2>control_character</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="control_character railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 536.5 62" width="536.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M486.5 31h0" />
+<rect height="22" rx="10" ry="10" width="436.5" x="50" y="20" />
+<text x="268.25" y="35">one scalar U+003F through U+007E in the cX escape</text>
+</g>
+<path d="M486.5 31h10" />
+<path class="end" d="M 496.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unicode_character_name_or_alias"><h2>unicode_character_name_or_alias</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="unicode_character_name_or_alias railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 995.5 62" width="995.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M945.5 31h0" />
+<rect height="22" rx="10" ry="10" width="895.5" x="50" y="20" />
+<text x="497.75" y="35">one Unicode 18.0.0 character name or official alias from a name lookup whose result is a Unicode scalar</text>
+</g>
+<path d="M945.5 31h10" />
+<path class="end" d="M 955.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="raw_string_token"><h2>raw_string_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="raw_string_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 666 62" width="666">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M616 31h0" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">`</text>
+</g>
+<path d="M78.5 31h10" />
+<path d="M88.5 31h10" />
+<g class="non-terminal">
+<path d="M98.5 31h0" />
+<path d="M178 31h0" />
+<rect height="22" width="79.5" x="98.5" y="20" />
+<a xlink:href="#raw_tag"><text x="138.25" y="35">raw_tag</text>
+</a>
+</g>
+<path d="M178 31h10" />
+<path d="M188 31h10" />
+<g class="terminal">
+<path d="M198 31h0" />
+<path d="M226.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="198" y="20" />
+<text x="212.25" y="35">"</text>
+</g>
+<path d="M226.5 31h10" />
+<path d="M236.5 31h10" />
+<g class="non-terminal">
+<path d="M246.5 31h0" />
+<path d="M419.5 31h0" />
+<rect height="22" width="173" x="246.5" y="20" />
+<a xlink:href="#raw_string_content"><text x="333" y="35">raw_string_content</text>
+</a>
+</g>
+<path d="M419.5 31h10" />
+<path d="M429.5 31h10" />
+<g class="terminal">
+<path d="M439.5 31h0" />
+<path d="M468 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="439.5" y="20" />
+<text x="453.75" y="35">"</text>
+</g>
+<path d="M468 31h10" />
+<path d="M478 31h10" />
+<g class="non-terminal">
+<path d="M488 31h0" />
+<path d="M567.5 31h0" />
+<rect height="22" width="79.5" x="488" y="20" />
+<a xlink:href="#raw_tag"><text x="527.75" y="35">raw_tag</text>
+</a>
+</g>
+<path d="M567.5 31h10" />
+<path d="M577.5 31h10" />
+<g class="terminal">
+<path d="M587.5 31h0" />
+<path d="M616 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="587.5" y="20" />
+<text x="601.75" y="35">`</text>
+</g>
+</g>
+<path d="M616 31h10" />
+<path class="end" d="M 626 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="raw_tag"><h2>raw_tag</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="raw_tag railroad diagram"><svg class="railroad-diagram" height="139" viewBox="0 0 302 139" width="302">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M262 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h182" />
+</g>
+<path d="M242 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M242 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M232 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M212 40h0" />
+<rect height="22" width="122" x="90" y="29" />
+<a xlink:href="#ASCII_letter"><text x="151" y="44">ASCII_letter</text>
+</a>
+</g>
+<path d="M212 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M90 70h4.25" />
+<path d="M207.75 70h4.25" />
+<rect height="22" width="113.5" x="94.25" y="59" />
+<a xlink:href="#ASCII_digit"><text x="151" y="74">ASCII_digit</text>
+</a>
+</g>
+<path d="M212 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M70 40a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 100h46.75" />
+<path d="M165.25 100h46.75" />
+<rect height="22" rx="10" ry="10" width="28.5" x="136.75" y="89" />
+<text x="151" y="104">_</text>
+</g>
+<path d="M212 100a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path d="M232 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v59a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 119h162" />
+</g>
+<path d="M232 119a10 10 0 0 0 10 -10v-59a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M242 40h20" />
+</g>
+<path class="end" d="M 262 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="raw_string_content"><h2>raw_string_content</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="raw_string_content railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 296 80" width="296">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M256 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h176" />
+</g>
+<path d="M236 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M236 40h0" />
+<path d="M60 40h10" />
+<g class="non-terminal">
+<path d="M70 40h0" />
+<path d="M226 40h0" />
+<rect height="22" width="156" x="70" y="29" />
+<a xlink:href="#raw_content_unit"><text x="148" y="44">raw_content_unit</text>
+</a>
+</g>
+<path d="M226 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 60h156" />
+</g>
+<path d="M226 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M236 40h20" />
+</g>
+<path class="end" d="M 256 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="raw_content_unit"><h2>raw_content_unit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="raw_content_unit railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 267.5 92" width="267.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M227.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h4.25" />
+<path d="M203.25 31h4.25" />
+<rect height="22" width="139" x="64.25" y="20" />
+<a xlink:href="#not_raw_closer"><text x="133.75" y="35">not_raw_closer</text>
+</a>
+</g>
+<path d="M207.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M207.5 61h0" />
+<rect height="22" width="147.5" x="60" y="50" />
+<a xlink:href="#hard_line_break"><text x="133.75" y="65">hard_line_break</text>
+</a>
+</g>
+<path d="M207.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 227.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="not_raw_closer"><h2>not_raw_closer</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="not_raw_closer railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 706.5 62" width="706.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M656.5 31h0" />
+<rect height="22" rx="10" ry="10" width="606.5" x="50" y="20" />
+<text x="353.25" y="35">any scalar not beginning the exact closing '"', raw_tag, '`' sequence</text>
+</g>
+<path d="M656.5 31h10" />
+<path class="end" d="M 666.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="number_token"><h2>number_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="number_token railroad diagram"><svg class="railroad-diagram" height="182" viewBox="0 0 284.5 182" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h8.5" />
+<path d="M216 31h8.5" />
+<rect height="22" width="147.5" x="68.5" y="20" />
+<a xlink:href="#decimal_integer"><text x="142.25" y="35">decimal_integer</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h17" />
+<path d="M207.5 61h17" />
+<rect height="22" width="130.5" x="77" y="50" />
+<a xlink:href="#decimal_float"><text x="142.25" y="65">decimal_float</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h4.25" />
+<path d="M220.25 91h4.25" />
+<rect height="22" width="156" x="64.25" y="80" />
+<a xlink:href="#prefixed_integer"><text x="142.25" y="95">prefixed_integer</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h0" />
+<path d="M224.5 121h0" />
+<rect height="22" width="164.5" x="60" y="110" />
+<a xlink:href="#hexadecimal_float"><text x="142.25" y="125">hexadecimal_float</text>
+</a>
+</g>
+<path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h17" />
+<path d="M207.5 151h17" />
+<rect height="22" width="130.5" x="77" y="140" />
+<a xlink:href="#radix_integer"><text x="142.25" y="155">radix_integer</text>
+</a>
+</g>
+<path d="M224.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_integer"><h2>decimal_integer</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_integer railroad diagram"><svg class="railroad-diagram" height="71" viewBox="0 0 351.5 71" width="351.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M301.5 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M180.5 40h0" />
+<rect height="22" width="130.5" x="50" y="29" />
+<a xlink:href="#decimal_field"><text x="115.25" y="44">decimal_field</text>
+</a>
+</g>
+<path d="M180.5 40h10" />
+<g class="choice">
+<path d="M190.5 40h0" />
+<path d="M301.5 40h0" />
+<path d="M190.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M210.5 20h71" />
+</g>
+<path d="M281.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M190.5 40h20" />
+<g class="non-terminal">
+<path d="M210.5 40h0" />
+<path d="M281.5 40h0" />
+<rect height="22" width="71" x="210.5" y="29" />
+<a xlink:href="#suffix"><text x="246" y="44">suffix</text>
+</a>
+</g>
+<path d="M281.5 40h20" />
+</g>
+</g>
+<path d="M301.5 40h10" />
+<path class="end" d="M 311.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_field"><h2>decimal_field</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_field railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 471 109" width="471">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M421 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M180.5 40h0" />
+<rect height="22" width="130.5" x="50" y="29" />
+<a xlink:href="#decimal_digit"><text x="115.25" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M180.5 40h10" />
+<g class="choice">
+<path d="M190.5 40h0" />
+<path d="M421 40h0" />
+<path d="M190.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M210.5 20h190.5" />
+</g>
+<path d="M401 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M190.5 40h20" />
+<g class="one-or-more">
+<path d="M210.5 40h0" />
+<path d="M401 40h0" />
+<path d="M210.5 40h10" />
+<g class="choice">
+<path d="M220.5 40h0" />
+<path d="M391 40h0" />
+<path d="M220.5 40h20" />
+<g class="non-terminal">
+<path d="M240.5 40h0" />
+<path d="M371 40h0" />
+<rect height="22" width="130.5" x="240.5" y="29" />
+<a xlink:href="#decimal_digit"><text x="305.75" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M371 40h20" />
+<path d="M220.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M240.5 70h51" />
+<path d="M320 70h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="291.5" y="59" />
+<text x="305.75" y="74">_</text>
+</g>
+<path d="M371 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M391 40h10" />
+<path d="M220.5 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M220.5 89h170.5" />
+</g>
+<path d="M391 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M401 40h20" />
+</g>
+</g>
+<path d="M421 40h10" />
+<path class="end" d="M 431 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_float"><h2>decimal_float</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_float railroad diagram"><svg class="railroad-diagram" height="149" viewBox="0 0 669.5 149" width="669.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M629.5 40h0" />
+<path d="M40 40h20" />
+<g class="sequence">
+<path d="M60 40h0" />
+<path d="M609.5 40h0" />
+<g class="non-terminal">
+<path d="M60 40h0" />
+<path d="M292.5 40h0" />
+<rect height="22" width="232.5" x="60" y="29" />
+<a xlink:href="#decimal_point_significand"><text x="176.25" y="44">decimal_point_significand</text>
+</a>
+</g>
+<path d="M292.5 40h10" />
+<g class="choice">
+<path d="M302.5 40h0" />
+<path d="M498.5 40h0" />
+<path d="M302.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M322.5 20h156" />
+</g>
+<path d="M478.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M302.5 40h20" />
+<g class="non-terminal">
+<path d="M322.5 40h0" />
+<path d="M478.5 40h0" />
+<rect height="22" width="156" x="322.5" y="29" />
+<a xlink:href="#decimal_exponent"><text x="400.5" y="44">decimal_exponent</text>
+</a>
+</g>
+<path d="M478.5 40h20" />
+</g>
+<g class="choice">
+<path d="M498.5 40h0" />
+<path d="M609.5 40h0" />
+<path d="M498.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M518.5 20h71" />
+</g>
+<path d="M589.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M498.5 40h20" />
+<g class="non-terminal">
+<path d="M518.5 40h0" />
+<path d="M589.5 40h0" />
+<rect height="22" width="71" x="518.5" y="29" />
+<a xlink:href="#suffix"><text x="554" y="44">suffix</text>
+</a>
+</g>
+<path d="M589.5 40h20" />
+</g>
+</g>
+<path d="M609.5 40h20" />
+<path d="M40 40a10 10 0 0 1 10 10v19a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 79h61" />
+<path d="M548.5 79h61" />
+<g class="non-terminal">
+<path d="M121 79h0" />
+<path d="M251.5 79h0" />
+<rect height="22" width="130.5" x="121" y="68" />
+<a xlink:href="#decimal_field"><text x="186.25" y="83">decimal_field</text>
+</a>
+</g>
+<path d="M251.5 79h10" />
+<path d="M261.5 79h10" />
+<g class="non-terminal">
+<path d="M271.5 79h0" />
+<path d="M427.5 79h0" />
+<rect height="22" width="156" x="271.5" y="68" />
+<a xlink:href="#decimal_exponent"><text x="349.5" y="83">decimal_exponent</text>
+</a>
+</g>
+<path d="M427.5 79h10" />
+<g class="choice">
+<path d="M437.5 79h0" />
+<path d="M548.5 79h0" />
+<path d="M437.5 79a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M457.5 59h71" />
+</g>
+<path d="M528.5 59a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M437.5 79h20" />
+<g class="non-terminal">
+<path d="M457.5 79h0" />
+<path d="M528.5 79h0" />
+<rect height="22" width="71" x="457.5" y="68" />
+<a xlink:href="#suffix"><text x="493" y="83">suffix</text>
+</a>
+</g>
+<path d="M528.5 79h20" />
+</g>
+</g>
+<path d="M609.5 79a10 10 0 0 0 10 -10v-19a10 10 0 0 1 10 -10" />
+<path d="M40 40a10 10 0 0 1 10 10v58a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 118h26.75" />
+<path d="M582.75 118h26.75" />
+<g class="terminal">
+<path d="M86.75 118h0" />
+<path d="M115.25 118h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="86.75" y="107" />
+<text x="101" y="122">.</text>
+</g>
+<path d="M115.25 118h10" />
+<path d="M125.25 118h10" />
+<g class="non-terminal">
+<path d="M135.25 118h0" />
+<path d="M265.75 118h0" />
+<rect height="22" width="130.5" x="135.25" y="107" />
+<a xlink:href="#decimal_field"><text x="200.5" y="122">decimal_field</text>
+</a>
+</g>
+<path d="M265.75 118h10" />
+<g class="choice">
+<path d="M275.75 118h0" />
+<path d="M471.75 118h0" />
+<path d="M275.75 118a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M295.75 98h156" />
+</g>
+<path d="M451.75 98a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M275.75 118h20" />
+<g class="non-terminal">
+<path d="M295.75 118h0" />
+<path d="M451.75 118h0" />
+<rect height="22" width="156" x="295.75" y="107" />
+<a xlink:href="#decimal_exponent"><text x="373.75" y="122">decimal_exponent</text>
+</a>
+</g>
+<path d="M451.75 118h20" />
+</g>
+<g class="choice">
+<path d="M471.75 118h0" />
+<path d="M582.75 118h0" />
+<path d="M471.75 118a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M491.75 98h71" />
+</g>
+<path d="M562.75 98a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M471.75 118h20" />
+<g class="non-terminal">
+<path d="M491.75 118h0" />
+<path d="M562.75 118h0" />
+<rect height="22" width="71" x="491.75" y="107" />
+<a xlink:href="#suffix"><text x="527.25" y="122">suffix</text>
+</a>
+</g>
+<path d="M562.75 118h20" />
+</g>
+</g>
+<path d="M609.5 118a10 10 0 0 0 10 -10v-58a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 629.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_significand"><h2>decimal_significand</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_significand railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 577 122" width="577">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M537 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h163.25" />
+<path d="M353.75 31h163.25" />
+<rect height="22" width="130.5" x="223.25" y="20" />
+<a xlink:href="#decimal_field"><text x="288.5" y="35">decimal_field</text>
+</a>
+</g>
+<path d="M517 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h0" />
+<path d="M517 61h0" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M190.5 61h0" />
+<rect height="22" width="130.5" x="60" y="50" />
+<a xlink:href="#decimal_field"><text x="125.25" y="65">decimal_field</text>
+</a>
+</g>
+<path d="M190.5 61h10" />
+<path d="M200.5 61h10" />
+<g class="terminal">
+<path d="M210.5 61h0" />
+<path d="M239 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="210.5" y="50" />
+<text x="224.75" y="65">.</text>
+</g>
+<path d="M239 61h10" />
+<path d="M249 61h10" />
+<g class="non-terminal">
+<path d="M259 61h0" />
+<path d="M517 61h0" />
+<rect height="22" width="258" x="259" y="50" />
+<a xlink:href="#permissive_decimal_component"><text x="388" y="65">permissive_decimal_component</text>
+</a>
+</g>
+</g>
+<path d="M517 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 91h139" />
+<path d="M378 91h139" />
+<g class="terminal">
+<path d="M199 91h0" />
+<path d="M227.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="199" y="80" />
+<text x="213.25" y="95">.</text>
+</g>
+<path d="M227.5 91h10" />
+<path d="M237.5 91h10" />
+<g class="non-terminal">
+<path d="M247.5 91h0" />
+<path d="M378 91h0" />
+<rect height="22" width="130.5" x="247.5" y="80" />
+<a xlink:href="#decimal_field"><text x="312.75" y="95">decimal_field</text>
+</a>
+</g>
+</g>
+<path d="M517 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 537 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_point_significand"><h2>decimal_point_significand</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_point_significand railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 577 92" width="577">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M537 31h0" />
+<path d="M40 31h20" />
+<g class="sequence">
+<path d="M60 31h0" />
+<path d="M517 31h0" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M190.5 31h0" />
+<rect height="22" width="130.5" x="60" y="20" />
+<a xlink:href="#decimal_field"><text x="125.25" y="35">decimal_field</text>
+</a>
+</g>
+<path d="M190.5 31h10" />
+<path d="M200.5 31h10" />
+<g class="terminal">
+<path d="M210.5 31h0" />
+<path d="M239 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="210.5" y="20" />
+<text x="224.75" y="35">.</text>
+</g>
+<path d="M239 31h10" />
+<path d="M249 31h10" />
+<g class="non-terminal">
+<path d="M259 31h0" />
+<path d="M517 31h0" />
+<rect height="22" width="258" x="259" y="20" />
+<a xlink:href="#permissive_decimal_component"><text x="388" y="35">permissive_decimal_component</text>
+</a>
+</g>
+</g>
+<path d="M517 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h139" />
+<path d="M378 61h139" />
+<g class="terminal">
+<path d="M199 61h0" />
+<path d="M227.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="199" y="50" />
+<text x="213.25" y="65">.</text>
+</g>
+<path d="M227.5 61h10" />
+<path d="M237.5 61h10" />
+<g class="non-terminal">
+<path d="M247.5 61h0" />
+<path d="M378 61h0" />
+<rect height="22" width="130.5" x="247.5" y="50" />
+<a xlink:href="#decimal_field"><text x="312.75" y="65">decimal_field</text>
+</a>
+</g>
+</g>
+<path d="M517 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 537 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_exponent"><h2>decimal_exponent</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_exponent railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 436 109" width="436">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M386 40h0" />
+<g class="group">
+<path d="M50 40h0" />
+<path d="M118.5 40h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="68.5" x="50" y="21" />
+<g class="choice">
+<path d="M50 40h0" />
+<path d="M118.5 40h0" />
+<path d="M50 40h20" />
+<g class="terminal">
+<path d="M70 40h0" />
+<path d="M98.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="70" y="29" />
+<text x="84.25" y="44">e</text>
+</g>
+<path d="M98.5 40h20" />
+<path d="M50 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M70 70h0" />
+<path d="M98.5 70h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="70" y="59" />
+<text x="84.25" y="74">E</text>
+</g>
+<path d="M98.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M118.5 40h10" />
+<g class="choice">
+<path d="M128.5 40h0" />
+<path d="M237 40h0" />
+<path d="M128.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M148.5 20h68.5" />
+</g>
+<path d="M217 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M128.5 40h20" />
+<g class="choice">
+<path d="M148.5 40h0" />
+<path d="M217 40h0" />
+<path d="M148.5 40h20" />
+<g class="terminal">
+<path d="M168.5 40h0" />
+<path d="M197 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="168.5" y="29" />
+<text x="182.75" y="44">+</text>
+</g>
+<path d="M197 40h20" />
+<path d="M148.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M168.5 70h0" />
+<path d="M197 70h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="168.5" y="59" />
+<text x="182.75" y="74">-</text>
+</g>
+<path d="M197 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M217 40h20" />
+</g>
+<path d="M237 40h10" />
+<g class="non-terminal">
+<path d="M247 40h0" />
+<path d="M386 40h0" />
+<rect height="22" width="139" x="247" y="29" />
+<a xlink:href="#exponent_field"><text x="316.5" y="44">exponent_field</text>
+</a>
+</g>
+</g>
+<path d="M386 40h10" />
+<path class="end" d="M 396 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="exponent_field"><h2>exponent_field</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="exponent_field railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 471 109" width="471">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M421 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M180.5 40h0" />
+<rect height="22" width="130.5" x="50" y="29" />
+<a xlink:href="#decimal_digit"><text x="115.25" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M180.5 40h10" />
+<g class="choice">
+<path d="M190.5 40h0" />
+<path d="M421 40h0" />
+<path d="M190.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M210.5 20h190.5" />
+</g>
+<path d="M401 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M190.5 40h20" />
+<g class="one-or-more">
+<path d="M210.5 40h0" />
+<path d="M401 40h0" />
+<path d="M210.5 40h10" />
+<g class="choice">
+<path d="M220.5 40h0" />
+<path d="M391 40h0" />
+<path d="M220.5 40h20" />
+<g class="non-terminal">
+<path d="M240.5 40h0" />
+<path d="M371 40h0" />
+<rect height="22" width="130.5" x="240.5" y="29" />
+<a xlink:href="#decimal_digit"><text x="305.75" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M371 40h20" />
+<path d="M220.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M240.5 70h51" />
+<path d="M320 70h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="291.5" y="59" />
+<text x="305.75" y="74">_</text>
+</g>
+<path d="M371 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M391 40h10" />
+<path d="M220.5 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M220.5 89h170.5" />
+</g>
+<path d="M391 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M401 40h20" />
+</g>
+</g>
+<path d="M421 40h10" />
+<path class="end" d="M 431 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="prefixed_integer"><h2>prefixed_integer</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="prefixed_integer railroad diagram"><svg class="railroad-diagram" height="340" viewBox="0 0 536.5 340" width="536.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M496.5 40h0" />
+<path d="M40 40h20" />
+<g class="sequence">
+<path d="M60 40h21.25" />
+<path d="M455.25 40h21.25" />
+<g class="group">
+<path d="M81.25 40h0" />
+<path d="M158.25 40h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="77" x="81.25" y="21" />
+<g class="choice">
+<path d="M81.25 40h0" />
+<path d="M158.25 40h0" />
+<path d="M81.25 40h20" />
+<g class="terminal">
+<path d="M101.25 40h0" />
+<path d="M138.25 40h0" />
+<rect height="22" rx="10" ry="10" width="37" x="101.25" y="29" />
+<text x="119.75" y="44">0b</text>
+</g>
+<path d="M138.25 40h20" />
+<path d="M81.25 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M101.25 70h0" />
+<path d="M138.25 70h0" />
+<rect height="22" rx="10" ry="10" width="37" x="101.25" y="59" />
+<text x="119.75" y="74">0B</text>
+</g>
+<path d="M138.25 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M158.25 40h10" />
+<path d="M168.25 40h10" />
+<g class="non-terminal">
+<path d="M178.25 40h0" />
+<path d="M334.25 40h0" />
+<rect height="22" width="156" x="178.25" y="29" />
+<a xlink:href="#binary_component"><text x="256.25" y="44">binary_component</text>
+</a>
+</g>
+<path d="M334.25 40h10" />
+<g class="choice">
+<path d="M344.25 40h0" />
+<path d="M455.25 40h0" />
+<path d="M344.25 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M364.25 20h71" />
+</g>
+<path d="M435.25 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M344.25 40h20" />
+<g class="non-terminal">
+<path d="M364.25 40h0" />
+<path d="M435.25 40h0" />
+<rect height="22" width="71" x="364.25" y="29" />
+<a xlink:href="#suffix"><text x="399.75" y="44">suffix</text>
+</a>
+</g>
+<path d="M435.25 40h20" />
+</g>
+</g>
+<path d="M476.5 40h20" />
+<path d="M40 40a10 10 0 0 1 10 10v57a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 117h25.5" />
+<path d="M451 117h25.5" />
+<g class="group">
+<path d="M85.5 117h0" />
+<path d="M162.5 117h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="77" x="85.5" y="98" />
+<g class="choice">
+<path d="M85.5 117h0" />
+<path d="M162.5 117h0" />
+<path d="M85.5 117h20" />
+<g class="terminal">
+<path d="M105.5 117h0" />
+<path d="M142.5 117h0" />
+<rect height="22" rx="10" ry="10" width="37" x="105.5" y="106" />
+<text x="124" y="121">0o</text>
+</g>
+<path d="M142.5 117h20" />
+<path d="M85.5 117a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M105.5 147h0" />
+<path d="M142.5 147h0" />
+<rect height="22" rx="10" ry="10" width="37" x="105.5" y="136" />
+<text x="124" y="151">0O</text>
+</g>
+<path d="M142.5 147a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M162.5 117h10" />
+<path d="M172.5 117h10" />
+<g class="non-terminal">
+<path d="M182.5 117h0" />
+<path d="M330 117h0" />
+<rect height="22" width="147.5" x="182.5" y="106" />
+<a xlink:href="#octal_component"><text x="256.25" y="121">octal_component</text>
+</a>
+</g>
+<path d="M330 117h10" />
+<g class="choice">
+<path d="M340 117h0" />
+<path d="M451 117h0" />
+<path d="M340 117a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M360 97h71" />
+</g>
+<path d="M431 97a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M340 117h20" />
+<g class="non-terminal">
+<path d="M360 117h0" />
+<path d="M431 117h0" />
+<rect height="22" width="71" x="360" y="106" />
+<a xlink:href="#suffix"><text x="395.5" y="121">suffix</text>
+</a>
+</g>
+<path d="M431 117h20" />
+</g>
+</g>
+<path d="M476.5 117a10 10 0 0 0 10 -10v-57a10 10 0 0 1 10 -10" />
+<path d="M40 40a10 10 0 0 1 10 10v134a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 194h17" />
+<path d="M459.5 194h17" />
+<g class="group">
+<path d="M77 194h0" />
+<path d="M154 194h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="77" x="77" y="175" />
+<g class="choice">
+<path d="M77 194h0" />
+<path d="M154 194h0" />
+<path d="M77 194h20" />
+<g class="terminal">
+<path d="M97 194h0" />
+<path d="M134 194h0" />
+<rect height="22" rx="10" ry="10" width="37" x="97" y="183" />
+<text x="115.5" y="198">0d</text>
+</g>
+<path d="M134 194h20" />
+<path d="M77 194a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M97 224h0" />
+<path d="M134 224h0" />
+<rect height="22" rx="10" ry="10" width="37" x="97" y="213" />
+<text x="115.5" y="228">0D</text>
+</g>
+<path d="M134 224a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M154 194h10" />
+<path d="M164 194h10" />
+<g class="non-terminal">
+<path d="M174 194h0" />
+<path d="M338.5 194h0" />
+<rect height="22" width="164.5" x="174" y="183" />
+<a xlink:href="#decimal_component"><text x="256.25" y="198">decimal_component</text>
+</a>
+</g>
+<path d="M338.5 194h10" />
+<g class="choice">
+<path d="M348.5 194h0" />
+<path d="M459.5 194h0" />
+<path d="M348.5 194a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M368.5 174h71" />
+</g>
+<path d="M439.5 174a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M348.5 194h20" />
+<g class="non-terminal">
+<path d="M368.5 194h0" />
+<path d="M439.5 194h0" />
+<rect height="22" width="71" x="368.5" y="183" />
+<a xlink:href="#suffix"><text x="404" y="198">suffix</text>
+</a>
+</g>
+<path d="M439.5 194h20" />
+</g>
+</g>
+<path d="M476.5 194a10 10 0 0 0 10 -10v-134a10 10 0 0 1 10 -10" />
+<path d="M40 40a10 10 0 0 1 10 10v211a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 271h0" />
+<path d="M476.5 271h0" />
+<g class="group">
+<path d="M60 271h0" />
+<path d="M137 271h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="77" x="60" y="252" />
+<g class="choice">
+<path d="M60 271h0" />
+<path d="M137 271h0" />
+<path d="M60 271h20" />
+<g class="terminal">
+<path d="M80 271h0" />
+<path d="M117 271h0" />
+<rect height="22" rx="10" ry="10" width="37" x="80" y="260" />
+<text x="98.5" y="275">0x</text>
+</g>
+<path d="M117 271h20" />
+<path d="M60 271a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M80 301h0" />
+<path d="M117 301h0" />
+<rect height="22" rx="10" ry="10" width="37" x="80" y="290" />
+<text x="98.5" y="305">0X</text>
+</g>
+<path d="M117 301a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M137 271h10" />
+<path d="M147 271h10" />
+<g class="non-terminal">
+<path d="M157 271h0" />
+<path d="M355.5 271h0" />
+<rect height="22" width="198.5" x="157" y="260" />
+<a xlink:href="#hexadecimal_component"><text x="256.25" y="275">hexadecimal_component</text>
+</a>
+</g>
+<path d="M355.5 271h10" />
+<g class="choice">
+<path d="M365.5 271h0" />
+<path d="M476.5 271h0" />
+<path d="M365.5 271a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M385.5 251h71" />
+</g>
+<path d="M456.5 251a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M365.5 271h20" />
+<g class="non-terminal">
+<path d="M385.5 271h0" />
+<path d="M456.5 271h0" />
+<rect height="22" width="71" x="385.5" y="260" />
+<a xlink:href="#suffix"><text x="421" y="275">suffix</text>
+</a>
+</g>
+<path d="M456.5 271h20" />
+</g>
+</g>
+<path d="M476.5 271a10 10 0 0 0 10 -10v-211a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 496.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="binary_component"><h2>binary_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="binary_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 302 109" width="302">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M262 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h182" />
+</g>
+<path d="M242 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M242 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M232 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M212 40h0" />
+<rect height="22" width="122" x="90" y="29" />
+<a xlink:href="#binary_digit"><text x="151" y="44">binary_digit</text>
+</a>
+</g>
+<path d="M212 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h46.75" />
+<path d="M165.25 70h46.75" />
+<rect height="22" rx="10" ry="10" width="28.5" x="136.75" y="59" />
+<text x="151" y="74">_</text>
+</g>
+<path d="M212 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M232 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h162" />
+</g>
+<path d="M232 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M242 40h20" />
+</g>
+<path class="end" d="M 262 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="octal_component"><h2>octal_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="octal_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 293.5 109" width="293.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M253.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h173.5" />
+</g>
+<path d="M233.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M233.5 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M223.5 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M203.5 40h0" />
+<rect height="22" width="113.5" x="90" y="29" />
+<a xlink:href="#octal_digit"><text x="146.75" y="44">octal_digit</text>
+</a>
+</g>
+<path d="M203.5 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h42.5" />
+<path d="M161 70h42.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="132.5" y="59" />
+<text x="146.75" y="74">_</text>
+</g>
+<path d="M203.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M223.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h153.5" />
+</g>
+<path d="M223.5 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M233.5 40h20" />
+</g>
+<path class="end" d="M 253.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_component"><h2>decimal_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 310.5 109" width="310.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M270.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h190.5" />
+</g>
+<path d="M250.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M250.5 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M240.5 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M220.5 40h0" />
+<rect height="22" width="130.5" x="90" y="29" />
+<a xlink:href="#decimal_digit"><text x="155.25" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M220.5 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h51" />
+<path d="M169.5 70h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="141" y="59" />
+<text x="155.25" y="74">_</text>
+</g>
+<path d="M220.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M240.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h170.5" />
+</g>
+<path d="M240.5 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M250.5 40h20" />
+</g>
+<path class="end" d="M 270.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="hexadecimal_component"><h2>hexadecimal_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hexadecimal_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 344.5 109" width="344.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M304.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h224.5" />
+</g>
+<path d="M284.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M284.5 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M274.5 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M254.5 40h0" />
+<rect height="22" width="164.5" x="90" y="29" />
+<a xlink:href="#hexadecimal_digit"><text x="172.25" y="44">hexadecimal_digit</text>
+</a>
+</g>
+<path d="M254.5 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h68" />
+<path d="M186.5 70h68" />
+<rect height="22" rx="10" ry="10" width="28.5" x="158" y="59" />
+<text x="172.25" y="74">_</text>
+</g>
+<path d="M254.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M274.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h204.5" />
+</g>
+<path d="M274.5 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M284.5 40h20" />
+</g>
+<path class="end" d="M 304.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="hexadecimal_float"><h2>hexadecimal_float</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hexadecimal_float railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 889.5 109" width="889.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M839.5 40h0" />
+<g class="group">
+<path d="M50 40h0" />
+<path d="M127 40h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="77" x="50" y="21" />
+<g class="choice">
+<path d="M50 40h0" />
+<path d="M127 40h0" />
+<path d="M50 40h20" />
+<g class="terminal">
+<path d="M70 40h0" />
+<path d="M107 40h0" />
+<rect height="22" rx="10" ry="10" width="37" x="70" y="29" />
+<text x="88.5" y="44">0x</text>
+</g>
+<path d="M107 40h20" />
+<path d="M50 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M70 70h0" />
+<path d="M107 70h0" />
+<rect height="22" rx="10" ry="10" width="37" x="70" y="59" />
+<text x="88.5" y="74">0X</text>
+</g>
+<path d="M107 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M127 40h10" />
+<path d="M137 40h10" />
+<g class="non-terminal">
+<path d="M147 40h0" />
+<path d="M362.5 40h0" />
+<rect height="22" width="215.5" x="147" y="29" />
+<a xlink:href="#hexadecimal_significand"><text x="254.75" y="44">hexadecimal_significand</text>
+</a>
+</g>
+<path d="M362.5 40h10" />
+<path d="M372.5 40h10" />
+<g class="group">
+<path d="M382.5 40h0" />
+<path d="M451 40h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="68.5" x="382.5" y="21" />
+<g class="choice">
+<path d="M382.5 40h0" />
+<path d="M451 40h0" />
+<path d="M382.5 40h20" />
+<g class="terminal">
+<path d="M402.5 40h0" />
+<path d="M431 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="402.5" y="29" />
+<text x="416.75" y="44">p</text>
+</g>
+<path d="M431 40h20" />
+<path d="M382.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M402.5 70h0" />
+<path d="M431 70h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="402.5" y="59" />
+<text x="416.75" y="74">P</text>
+</g>
+<path d="M431 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M451 40h10" />
+<g class="choice">
+<path d="M461 40h0" />
+<path d="M569.5 40h0" />
+<path d="M461 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M481 20h68.5" />
+</g>
+<path d="M549.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M461 40h20" />
+<g class="choice">
+<path d="M481 40h0" />
+<path d="M549.5 40h0" />
+<path d="M481 40h20" />
+<g class="terminal">
+<path d="M501 40h0" />
+<path d="M529.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="501" y="29" />
+<text x="515.25" y="44">+</text>
+</g>
+<path d="M529.5 40h20" />
+<path d="M481 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M501 70h0" />
+<path d="M529.5 70h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="501" y="59" />
+<text x="515.25" y="74">-</text>
+</g>
+<path d="M529.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M549.5 40h20" />
+</g>
+<path d="M569.5 40h10" />
+<g class="non-terminal">
+<path d="M579.5 40h0" />
+<path d="M718.5 40h0" />
+<rect height="22" width="139" x="579.5" y="29" />
+<a xlink:href="#exponent_field"><text x="649" y="44">exponent_field</text>
+</a>
+</g>
+<path d="M718.5 40h10" />
+<g class="choice">
+<path d="M728.5 40h0" />
+<path d="M839.5 40h0" />
+<path d="M728.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M748.5 20h71" />
+</g>
+<path d="M819.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M728.5 40h20" />
+<g class="non-terminal">
+<path d="M748.5 40h0" />
+<path d="M819.5 40h0" />
+<rect height="22" width="71" x="748.5" y="29" />
+<a xlink:href="#suffix"><text x="784" y="44">suffix</text>
+</a>
+</g>
+<path d="M819.5 40h20" />
+</g>
+</g>
+<path d="M839.5 40h10" />
+<path class="end" d="M 849.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="hexadecimal_significand"><h2>hexadecimal_significand</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hexadecimal_significand railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 611 122" width="611">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M571 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h146.25" />
+<path d="M404.75 31h146.25" />
+<rect height="22" width="198.5" x="206.25" y="20" />
+<a xlink:href="#hexadecimal_component"><text x="305.5" y="35">hexadecimal_component</text>
+</a>
+</g>
+<path d="M551 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h0" />
+<path d="M551 61h0" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M258.5 61h0" />
+<rect height="22" width="198.5" x="60" y="50" />
+<a xlink:href="#hexadecimal_component"><text x="159.25" y="65">hexadecimal_component</text>
+</a>
+</g>
+<path d="M258.5 61h10" />
+<path d="M268.5 61h10" />
+<g class="terminal">
+<path d="M278.5 61h0" />
+<path d="M307 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="278.5" y="50" />
+<text x="292.75" y="65">.</text>
+</g>
+<path d="M307 61h10" />
+<path d="M317 61h10" />
+<g class="non-terminal">
+<path d="M327 61h0" />
+<path d="M551 61h0" />
+<rect height="22" width="224" x="327" y="50" />
+<a xlink:href="#permissive_hex_component"><text x="439" y="65">permissive_hex_component</text>
+</a>
+</g>
+</g>
+<path d="M551 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 91h122" />
+<path d="M429 91h122" />
+<g class="terminal">
+<path d="M182 91h0" />
+<path d="M210.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="182" y="80" />
+<text x="196.25" y="95">.</text>
+</g>
+<path d="M210.5 91h10" />
+<path d="M220.5 91h10" />
+<g class="non-terminal">
+<path d="M230.5 91h0" />
+<path d="M429 91h0" />
+<rect height="22" width="198.5" x="230.5" y="80" />
+<a xlink:href="#hexadecimal_component"><text x="329.75" y="95">hexadecimal_component</text>
+</a>
+</g>
+</g>
+<path d="M551 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 571 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="permissive_decimal_component"><h2>permissive_decimal_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="permissive_decimal_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 353 109" width="353">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M313 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h233" />
+</g>
+<path d="M293 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M293 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M283 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M263 40h0" />
+<rect height="22" width="173" x="90" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="176.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M263 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h72.25" />
+<path d="M190.75 70h72.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="162.25" y="59" />
+<text x="176.5" y="74">_</text>
+</g>
+<path d="M263 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M283 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h213" />
+</g>
+<path d="M283 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M293 40h20" />
+</g>
+<path class="end" d="M 313 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="permissive_hex_component"><h2>permissive_hex_component</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="permissive_hex_component railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 353 109" width="353">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M313 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h233" />
+</g>
+<path d="M293 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M293 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M283 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h0" />
+<path d="M263 40h0" />
+<rect height="22" width="173" x="90" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="176.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M263 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M90 70h72.25" />
+<path d="M190.75 70h72.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="162.25" y="59" />
+<text x="176.5" y="74">_</text>
+</g>
+<path d="M263 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M283 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 89h213" />
+</g>
+<path d="M283 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M293 40h20" />
+</g>
+<path class="end" d="M 313 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="radix_integer"><h2>radix_integer</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="radix_integer railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 404 62" width="404">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M354 31h0" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M163.5 31h0" />
+<rect height="22" width="113.5" x="50" y="20" />
+<a xlink:href="#radix_field"><text x="106.75" y="35">radix_field</text>
+</a>
+</g>
+<path d="M163.5 31h10" />
+<path d="M173.5 31h10" />
+<g class="terminal">
+<path d="M183.5 31h0" />
+<path d="M212 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="183.5" y="20" />
+<text x="197.75" y="35">#</text>
+</g>
+<path d="M212 31h10" />
+<path d="M222 31h10" />
+<g class="non-terminal">
+<path d="M232 31h0" />
+<path d="M354 31h0" />
+<rect height="22" width="122" x="232" y="20" />
+<a xlink:href="#radix_digits"><text x="293" y="35">radix_digits</text>
+</a>
+</g>
+</g>
+<path d="M354 31h10" />
+<path class="end" d="M 364 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="radix_field"><h2>radix_field</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="radix_field railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 471 109" width="471">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M421 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M180.5 40h0" />
+<rect height="22" width="130.5" x="50" y="29" />
+<a xlink:href="#decimal_digit"><text x="115.25" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M180.5 40h10" />
+<g class="choice">
+<path d="M190.5 40h0" />
+<path d="M421 40h0" />
+<path d="M190.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M210.5 20h190.5" />
+</g>
+<path d="M401 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M190.5 40h20" />
+<g class="one-or-more">
+<path d="M210.5 40h0" />
+<path d="M401 40h0" />
+<path d="M210.5 40h10" />
+<g class="choice">
+<path d="M220.5 40h0" />
+<path d="M391 40h0" />
+<path d="M220.5 40h20" />
+<g class="non-terminal">
+<path d="M240.5 40h0" />
+<path d="M371 40h0" />
+<rect height="22" width="130.5" x="240.5" y="29" />
+<a xlink:href="#decimal_digit"><text x="305.75" y="44">decimal_digit</text>
+</a>
+</g>
+<path d="M371 40h20" />
+<path d="M220.5 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M240.5 70h51" />
+<path d="M320 70h51" />
+<rect height="22" rx="10" ry="10" width="28.5" x="291.5" y="59" />
+<text x="305.75" y="74">_</text>
+</g>
+<path d="M371 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M391 40h10" />
+<path d="M220.5 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M220.5 89h170.5" />
+</g>
+<path d="M391 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M401 40h20" />
+</g>
+</g>
+<path d="M421 40h10" />
+<path class="end" d="M 431 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="radix_digits"><h2>radix_digits</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="radix_digits railroad diagram"><svg class="railroad-diagram" height="109" viewBox="0 0 783.5 109" width="783.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M733.5 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M223 40h0" />
+<rect height="22" width="173" x="50" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="136.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M223 40h10" />
+<g class="choice">
+<path d="M233 40h0" />
+<path d="M506 40h0" />
+<path d="M233 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M253 20h233" />
+</g>
+<path d="M486 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M233 40h20" />
+<g class="one-or-more">
+<path d="M253 40h0" />
+<path d="M486 40h0" />
+<path d="M253 40h10" />
+<g class="choice">
+<path d="M263 40h0" />
+<path d="M476 40h0" />
+<path d="M263 40h20" />
+<g class="non-terminal">
+<path d="M283 40h0" />
+<path d="M456 40h0" />
+<rect height="22" width="173" x="283" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="369.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M456 40h20" />
+<path d="M263 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M283 70h72.25" />
+<path d="M383.75 70h72.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="355.25" y="59" />
+<text x="369.5" y="74">_</text>
+</g>
+<path d="M456 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path d="M476 40h10" />
+<path d="M263 40a10 10 0 0 0 -10 10v29a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M263 89h213" />
+</g>
+<path d="M476 89a10 10 0 0 0 10 -10v-29a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M486 40h20" />
+</g>
+<g class="choice">
+<path d="M506 40h0" />
+<path d="M733.5 40h0" />
+<path d="M506 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M526 20h187.5" />
+</g>
+<path d="M713.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M506 40h20" />
+<g class="sequence">
+<path d="M526 40h0" />
+<path d="M713.5 40h0" />
+<g class="terminal">
+<path d="M526 40h0" />
+<path d="M554.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="526" y="29" />
+<text x="540.25" y="44">#</text>
+</g>
+<path d="M554.5 40h10" />
+<path d="M564.5 40h10" />
+<g class="non-terminal">
+<path d="M574.5 40h0" />
+<path d="M713.5 40h0" />
+<rect height="22" width="139" x="574.5" y="29" />
+<a xlink:href="#numeric_suffix"><text x="644" y="44">numeric_suffix</text>
+</a>
+</g>
+</g>
+<path d="M713.5 40h20" />
+</g>
+</g>
+<path d="M733.5 40h10" />
+<path class="end" d="M 743.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="numeric_suffix"><h2>numeric_suffix</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="numeric_suffix railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 516 80" width="516">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M466 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M223 40h0" />
+<rect height="22" width="173" x="50" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="136.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M223 40h10" />
+<g class="choice">
+<path d="M233 40h0" />
+<path d="M466 40h0" />
+<path d="M233 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M253 20h193" />
+</g>
+<path d="M446 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M233 40h20" />
+<g class="one-or-more">
+<path d="M253 40h0" />
+<path d="M446 40h0" />
+<path d="M253 40h10" />
+<g class="non-terminal">
+<path d="M263 40h0" />
+<path d="M436 40h0" />
+<rect height="22" width="173" x="263" y="29" />
+<a xlink:href="#ASCII_alphanumeric"><text x="349.5" y="44">ASCII_alphanumeric</text>
+</a>
+</g>
+<path d="M436 40h10" />
+<path d="M263 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M263 60h173" />
+</g>
+<path d="M436 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M446 40h20" />
+</g>
+</g>
+<path d="M466 40h10" />
+<path class="end" d="M 476 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="suffix"><h2>suffix</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="suffix railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 287.5 62" width="287.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M237.5 31h0" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">#</text>
+</g>
+<path d="M78.5 31h10" />
+<path d="M88.5 31h10" />
+<g class="non-terminal">
+<path d="M98.5 31h0" />
+<path d="M237.5 31h0" />
+<rect height="22" width="139" x="98.5" y="20" />
+<a xlink:href="#numeric_suffix"><text x="168" y="35">numeric_suffix</text>
+</a>
+</g>
+</g>
+<path d="M237.5 31h10" />
+<path class="end" d="M 247.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="decimal_digit"><h2>decimal_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="decimal_digit railroad diagram"><svg class="railroad-diagram" height="332" viewBox="0 0 148.5 332" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">0</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">1</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">2</text>
+</g>
+<path d="M88.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h0" />
+<path d="M88.5 121h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="110" />
+<text x="74.25" y="125">3</text>
+</g>
+<path d="M88.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h0" />
+<path d="M88.5 151h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="140" />
+<text x="74.25" y="155">4</text>
+</g>
+<path d="M88.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h0" />
+<path d="M88.5 181h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="170" />
+<text x="74.25" y="185">5</text>
+</g>
+<path d="M88.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h0" />
+<path d="M88.5 211h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="200" />
+<text x="74.25" y="215">6</text>
+</g>
+<path d="M88.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h0" />
+<path d="M88.5 241h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="230" />
+<text x="74.25" y="245">7</text>
+</g>
+<path d="M88.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 271h0" />
+<path d="M88.5 271h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="260" />
+<text x="74.25" y="275">8</text>
+</g>
+<path d="M88.5 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 301h0" />
+<path d="M88.5 301h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="290" />
+<text x="74.25" y="305">9</text>
+</g>
+<path d="M88.5 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="binary_digit"><h2>binary_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="binary_digit railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 148.5 92" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">0</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">1</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="octal_digit"><h2>octal_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="octal_digit railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 148.5 272" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">0</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">1</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">2</text>
+</g>
+<path d="M88.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h0" />
+<path d="M88.5 121h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="110" />
+<text x="74.25" y="125">3</text>
+</g>
+<path d="M88.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h0" />
+<path d="M88.5 151h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="140" />
+<text x="74.25" y="155">4</text>
+</g>
+<path d="M88.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h0" />
+<path d="M88.5 181h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="170" />
+<text x="74.25" y="185">5</text>
+</g>
+<path d="M88.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h0" />
+<path d="M88.5 211h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="200" />
+<text x="74.25" y="215">6</text>
+</g>
+<path d="M88.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h0" />
+<path d="M88.5 241h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="230" />
+<text x="74.25" y="245">7</text>
+</g>
+<path d="M88.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ASCII_letter"><h2>ASCII_letter</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ASCII_letter railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 349.5 62" width="349.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M299.5 31h0" />
+<rect height="22" rx="10" ry="10" width="249.5" x="50" y="20" />
+<text x="174.75" y="35">one ASCII letter A-Z or a-z</text>
+</g>
+<path d="M299.5 31h10" />
+<path class="end" d="M 309.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ASCII_digit"><h2>ASCII_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ASCII_digit railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 230.5 62" width="230.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M180.5 31h0" />
+<rect height="22" width="130.5" x="50" y="20" />
+<a xlink:href="#decimal_digit"><text x="115.25" y="35">decimal_digit</text>
+</a>
+</g>
+<path d="M180.5 31h10" />
+<path class="end" d="M 190.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="ASCII_alphanumeric"><h2>ASCII_alphanumeric</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="ASCII_alphanumeric railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 242 92" width="242">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M202 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M182 31h0" />
+<rect height="22" width="122" x="60" y="20" />
+<a xlink:href="#ASCII_letter"><text x="121" y="35">ASCII_letter</text>
+</a>
+</g>
+<path d="M182 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h4.25" />
+<path d="M177.75 61h4.25" />
+<rect height="22" width="113.5" x="64.25" y="50" />
+<a xlink:href="#ASCII_digit"><text x="121" y="65">ASCII_digit</text>
+</a>
+</g>
+<path d="M182 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 202 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="lexical_error_token"><h2>lexical_error_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="lexical_error_token railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 335.5 122" width="335.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M295.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h12.75" />
+<path d="M262.75 31h12.75" />
+<rect height="22" width="190" x="72.75" y="20" />
+<a xlink:href="#invalid_number_token"><text x="167.75" y="35">invalid_number_token</text>
+</a>
+</g>
+<path d="M275.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h4.25" />
+<path d="M271.25 61h4.25" />
+<rect height="22" width="207" x="64.25" y="50" />
+<a xlink:href="#touching_operand_token"><text x="167.75" y="65">touching_operand_token</text>
+</a>
+</g>
+<path d="M275.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M275.5 91h0" />
+<rect height="22" width="215.5" x="60" y="80" />
+<a xlink:href="#malformed_literal_token"><text x="167.75" y="95">malformed_literal_token</text>
+</a>
+</g>
+<path d="M275.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 295.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_number_token"><h2>invalid_number_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="invalid_number_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 553.5 62" width="553.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M503.5 31h0" />
+<rect height="22" rx="10" ry="10" width="453.5" x="50" y="20" />
+<text x="276.75" y="35">one maximal numeric candidate that fails validation</text>
+</g>
+<path d="M503.5 31h10" />
+<path class="end" d="M 513.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="malformed_literal_token"><h2>malformed_literal_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="malformed_literal_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 596 62" width="596">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M546 31h0" />
+<rect height="22" rx="10" ry="10" width="496" x="50" y="20" />
+<text x="298" y="35">one malformed character, string, or raw-string candidate</text>
+</g>
+<path d="M546 31h10" />
+<path class="end" d="M 556 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="touching_operand_token"><h2>touching_operand_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="touching_operand_token railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 720 80" width="720">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M670 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M325 40h0" />
+<rect height="22" width="275" x="50" y="29" />
+<a xlink:href="#identifier_or_number_candidate"><text x="187.5" y="44">identifier_or_number_candidate</text>
+</a>
+</g>
+<path d="M325 40h10" />
+<g class="choice">
+<path d="M335 40h0" />
+<path d="M670 40h0" />
+<path d="M335 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M355 20h295" />
+</g>
+<path d="M650 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M335 40h20" />
+<g class="one-or-more">
+<path d="M355 40h0" />
+<path d="M650 40h0" />
+<path d="M355 40h10" />
+<g class="non-terminal">
+<path d="M365 40h0" />
+<path d="M640 40h0" />
+<rect height="22" width="275" x="365" y="29" />
+<a xlink:href="#identifier_or_number_candidate"><text x="502.5" y="44">identifier_or_number_candidate</text>
+</a>
+</g>
+<path d="M640 40h10" />
+<path d="M365 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M365 60h275" />
+</g>
+<path d="M640 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M650 40h20" />
+</g>
+</g>
+<path d="M670 40h10" />
+<path class="end" d="M 680 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="identifier_or_number_candidate"><h2>identifier_or_number_candidate</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="identifier_or_number_candidate railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 276 92" width="276">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M236 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M216 31h0" />
+<rect height="22" width="156" x="60" y="20" />
+<a xlink:href="#identifier_token"><text x="138" y="35">identifier_token</text>
+</a>
+</g>
+<path d="M216 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h17" />
+<path d="M199 61h17" />
+<rect height="22" width="122" x="77" y="50" />
+<a xlink:href="#number_token"><text x="138" y="65">number_token</text>
+</a>
+</g>
+<path d="M216 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 236 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unsupported_region"><h2>unsupported_region</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="unsupported_region railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 516 80" width="516">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M466 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M223 40h0" />
+<rect height="22" width="173" x="50" y="29" />
+<a xlink:href="#unsupported_scalar"><text x="136.5" y="44">unsupported_scalar</text>
+</a>
+</g>
+<path d="M223 40h10" />
+<g class="choice">
+<path d="M233 40h0" />
+<path d="M466 40h0" />
+<path d="M233 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M253 20h193" />
+</g>
+<path d="M446 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M233 40h20" />
+<g class="one-or-more">
+<path d="M253 40h0" />
+<path d="M446 40h0" />
+<path d="M253 40h10" />
+<g class="non-terminal">
+<path d="M263 40h0" />
+<path d="M436 40h0" />
+<rect height="22" width="173" x="263" y="29" />
+<a xlink:href="#unsupported_scalar"><text x="349.5" y="44">unsupported_scalar</text>
+</a>
+</g>
+<path d="M436 40h10" />
+<path d="M263 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M263 60h173" />
+</g>
+<path d="M436 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M446 40h20" />
+</g>
+</g>
+<path d="M466 40h10" />
+<path class="end" d="M 476 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unsupported_scalar"><h2>unsupported_scalar</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="unsupported_scalar railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 902 62" width="902">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M852 31h0" />
+<rect height="22" rx="10" ry="10" width="802" x="50" y="20" />
+<text x="451" y="35">one translated scalar with no core-token spelling and no source isError encoding that scalar</text>
+</g>
+<path d="M852 31h10" />
+<path class="end" d="M 862 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+</main></body>
+</html>

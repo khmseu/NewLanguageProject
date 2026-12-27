@@ -86,9 +86,12 @@ operator-classified error appears only in recovered input.
 
 ## Next-language grammar
 
-The incomplete ordinary-language grammar in
-[Grammar.ebnf](design-research/Grammar.ebnf) has an indexed railroad reference in
-[Grammar-railroad.html](design-research/Grammar-railroad.html). It distinguishes
-approved source forms from tentative or unresolved productions and links
-references to the lexer and parser EBNF files where applicable. Regenerate it
-with `npm run railroad:grammar`.
+Each source has indexed HTML and Markdown/Mermaid references:
+
+- [Lexer.ebnf](design-research/Lexer.ebnf): [HTML](design-research/Lexer-railroad.html) · [Markdown/Mermaid](design-research/Lexer-railroad.md)
+- [Parser.ebnf](design-research/Parser.ebnf): [HTML](design-research/Parser-railroad.html) · [Markdown/Mermaid](design-research/Parser-railroad.md)
+- Incomplete [Grammar.ebnf](design-research/Grammar.ebnf): [HTML](design-research/Grammar-railroad.html) · [Markdown/Mermaid](design-research/Grammar-railroad.md)
+
+The Grammar references preserve the source's approved/tentative status. Run
+`npm run railroad:all` to regenerate both formats for every `*.ebnf` file in
+`docs/design-research/`.

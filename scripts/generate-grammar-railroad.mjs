@@ -1,33 +1,28 @@
 /**
- * Generate one indexed HTML railroad reference from the next-level EBNF grammar.
- * The parser intentionally implements the small Grammar.ebnf expression subset:
- * alternatives, sequences, optional groups, repetitions and literal/pseudo terminals.
+ * Generate per-production HTML and Markdown/Mermaid railroad references from
+ * every design-research EBNF grammar. The shared parser supports alternatives,
+ * sequences, fixed and variable repetition, terminals and references.
  * @module
  */
 
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir, writeFile } from "node:fs/promises";
 import rr from "railroad-diagrams";
 
-const sourceUrl = new URL(
-  "../docs/design-research/Grammar.ebnf",
-  import.meta.url,
-);
-const outputUrl = new URL(
-  "../docs/design-research/Grammar-railroad.html",
-  import.meta.url,
-);
+const designResearchUrl = new URL("../docs/design-research/", import.meta.url);
 
 /**
  * Parse the source into named production RHS strings.
  * Comments are removed before production boundaries are located.
+ * @param {URL} sourceUrl - EBNF source file.
+ * @param {string} sourceName - Source basename without its extension.
  * @returns {Promise<Map<string, string>>} Production names and their RHS text.
  * @throws {SyntaxError} If a named production cannot be found or closed.
  */
-async function readProductions() {
+async function readProductions(sourceUrl, sourceName) {
   let source = await readFile(sourceUrl, "utf8");
   source = source.replace(/\(\*[\s\S]*?\*\)/g, "");
 
-  const starts = [...source.matchAll(/^([a-z_][a-z0-9_]*)\s*\r?\n\s*=/gm)];
+  const starts = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
   const productions = new Map();
 
   for (let index = 0; index < starts.length; index += 1) {
@@ -39,50 +34,75 @@ async function readProductions() {
     const segment = source.slice(equals + 1, end);
     const terminator = segment.lastIndexOf(";");
     if (terminator < 0) {
-      throw new SyntaxError(`Production ${name} has no terminating semicolon`);
+      throw new SyntaxError(
+        `${sourceName}.ebnf production ${name} has no terminating semicolon`,
+      );
     }
     productions.set(name, segment.slice(0, terminator).trim());
   }
 
   if (productions.size === 0) {
-    throw new SyntaxError("No productions found in Grammar.ebnf");
+    throw new SyntaxError(`No productions found in ${sourceName}.ebnf`);
   }
   return productions;
 }
 
 /**
- * Convert one EBNF expression into railroad-diagram components.
+ * Parse one EBNF expression into its syntax tree.
  * @param {string} text - EBNF RHS text.
  * @param {Set<string>} names - Defined production names.
- * @returns {{components: import("railroad-diagrams").DiagramItem[], unresolved: Set<string>}}
- *   Parsed component list and external or undefined bare references.
- * @throws {SyntaxError} If brackets or parentheses are unclosed.
+ * @param {Map<string, string>} externalSources - Unique definitions in other
+ *   EBNF files, mapped from production name to source basename.
+ * @returns {{expression: EbnfNode, unresolved: Set<string>}}
+ *   Parsed syntax tree and references.
+ * @throws {SyntaxError} If an expression is malformed or unsupported.
  */
-function parseExpression(text, names) {
+function parseExpression(text, names, externalSources) {
   const unresolved = new Set();
-  const parser = new EbnfParser(text, names, unresolved);
+  const parser = new EbnfParser(text, names, externalSources, unresolved);
   const expression = parser.parseChoice();
   parser.skipWhitespace();
   if (!parser.atEnd()) {
     throw new SyntaxError(
-      `Unexpected Grammar.ebnf text at offset ${parser.position}: ${parser.remaining()}`,
+      `Unexpected EBNF text at offset ${parser.position}: ${parser.remaining()}`,
     );
   }
   return {
-    components: expression instanceof Array ? expression : [expression],
+    expression,
     unresolved,
   };
 }
 
+/**
+ * @typedef {object} EbnfNode
+ * @property {
+ *   "empty"|"sequence"|"choice"|"optional"|"repeat"|"group"|
+ *   "counted"|"terminal"|"pseudo"|"reference"
+ * } kind Node form.
+ * @property {EbnfNode[]} [items] Child expressions for sequences and choices.
+ * @property {EbnfNode} [child] Child expression for optional, repeated and grouped forms.
+ * @property {number} [count] Exact repetition count.
+ * @property {string} [value] Terminal or pseudo-terminal label.
+ * @property {string} [name] Reference name.
+ * @property {boolean} [defined] Whether the reference resolves to a production.
+ * @property {string} [sourceFile] External EBNF basename defining a reference.
+ */
+
+/**
+ * Parse the supported EBNF expression forms into a syntax tree.
+ */
 class EbnfParser {
   /**
    * @param {string} text - EBNF expression text.
    * @param {Set<string>} names - Defined production names.
+   * @param {Map<string, string>} externalSources - Unique definitions in other
+   *   EBNF files, mapped from production name to source basename.
    * @param {Set<string>} unresolved - Accumulator for undefined references.
    */
-  constructor(text, names, unresolved) {
+  constructor(text, names, externalSources, unresolved) {
     this.text = text;
     this.names = names;
+    this.externalSources = externalSources;
     this.unresolved = unresolved;
     this.position = 0;
   }
@@ -117,7 +137,7 @@ class EbnfParser {
 
   /**
    * Parse top-level alternatives.
-   * @returns {object} Railroad component.
+   * @returns {EbnfNode} Choice expression node.
    */
   parseChoice() {
     const choices = [this.parseSequence()];
@@ -128,12 +148,12 @@ class EbnfParser {
       choices.push(this.parseSequence());
     }
     if (choices.length === 1) return choices[0];
-    return rr.Choice(0, ...choices);
+    return { kind: "choice", items: choices };
   }
 
   /**
    * Parse comma-separated or implicit concatenation.
-   * @returns {object} Railroad component.
+   * @returns {EbnfNode} Sequence expression node.
    */
   parseSequence() {
     const items = [];
@@ -150,25 +170,42 @@ class EbnfParser {
       }
       items.push(this.parseAtom());
     }
-    if (items.length === 0) return rr.Skip();
+    if (items.length === 0) return { kind: "empty" };
     if (items.length === 1) return items[0];
-    return rr.Sequence(...items);
+    return { kind: "sequence", items };
   }
 
   /**
-   * Parse one atom: terminal, pseudo-terminal, reference, optional or repetition.
-   * @returns {object} Railroad component.
+   * Parse one terminal, pseudo-terminal, reference, or grouped expression.
+   * @returns {EbnfNode} Atom expression node.
    * @throws {SyntaxError} If a closing delimiter is missing.
    */
   parseAtom() {
     this.skipWhitespace();
-    if (this.atEnd()) return rr.Skip();
+    if (this.atEnd()) return { kind: "empty" };
 
     const character = this.text[this.position];
-    if (character === "'") {
+    if (/\d/.test(character)) {
+      const countMatch = /^\d+/.exec(this.text.slice(this.position));
+      const count = Number(countMatch[0]);
+      const countEnd = this.position + countMatch[0].length;
+      if (!Number.isSafeInteger(count) || count < 1) {
+        throw new SyntaxError(`Invalid exact EBNF repetition count: ${countMatch[0]}`);
+      }
+      if (!/\s/.test(this.text[countEnd] ?? "")) {
+        throw new SyntaxError(
+          `Expected a space after exact EBNF repetition count ${countMatch[0]}`,
+        );
+      }
+      this.position = countEnd;
+      while (/\s/.test(this.text[this.position] ?? "")) this.position += 1;
+      return { kind: "counted", count, child: this.parseAtom() };
+    }
+
+    if (character === "'" || character === '"') {
       this.position += 1;
       let value = "";
-      while (!this.atEnd() && this.text[this.position] !== "'") {
+      while (!this.atEnd() && this.text[this.position] !== character) {
         value += this.text[this.position];
         this.position += 1;
       }
@@ -176,7 +213,7 @@ class EbnfParser {
         throw new SyntaxError("Unclosed quoted EBNF terminal");
       }
       this.position += 1;
-      return rr.Terminal(value);
+      return { kind: "terminal", value };
     }
 
     if (character === "?") {
@@ -190,25 +227,25 @@ class EbnfParser {
         .replace(/\s+/g, " ")
         .trim();
       this.position = end + 1;
-      return rr.Terminal(value);
+      return { kind: "pseudo", value };
     }
 
     if (character === "[") {
       this.position += 1;
       const child = this.parseChoiceUntil("]");
-      return rr.Optional(child);
+      return { kind: "optional", child };
     }
 
     if (character === "{") {
       this.position += 1;
       const child = this.parseChoiceUntil("}");
-      return rr.ZeroOrMore(child);
+      return { kind: "repeat", child };
     }
 
     if (character === "(") {
       this.position += 1;
       const child = this.parseChoiceUntil(")");
-      return rr.Group(child);
+      return { kind: "group", child };
     }
 
     const match = /^[A-Za-z_][A-Za-z0-9_]*/.exec(
@@ -222,23 +259,23 @@ class EbnfParser {
     const name = match[0];
     this.position += name.length;
 
-    if (this.names.has(name)) {
-      return rr.NonTerminal(name, { href: `#${name}` });
-    }
-    this.unresolved.add(name);
-    const externalHref =
-      name === "identifier" || name === "EOF"
-        ? "Lexer.ebnf"
-        : name === "expression"
-          ? "Parser.ebnf"
-          : undefined;
-    return rr.NonTerminal(name, externalHref ? { href: externalHref } : {});
+    if (name === "EOF") return { kind: "pseudo", value: name };
+
+    const defined = this.names.has(name);
+    const sourceName = this.externalSources.get(name);
+    if (!defined && !sourceName) this.unresolved.add(name);
+    return {
+      kind: "reference",
+      name,
+      defined,
+      sourceFile: defined ? undefined : sourceName,
+    };
   }
 
   /**
    * Parse a grouped expression until a matching closing delimiter.
    * @param {string} closing - Closing character.
-   * @returns {object} Railroad component.
+   * @returns {EbnfNode} Grouped expression node.
    * @throws {SyntaxError} If the closing delimiter is missing.
    */
   parseChoiceUntil(closing) {
@@ -259,62 +296,331 @@ class EbnfParser {
     }
     this.position += 1;
     if (choices.length === 1) return choices[0];
-    return rr.Choice(0, ...choices);
+    return { kind: "choice", items: choices };
   }
 }
 
-async function main() {
-  const productions = await readProductions();
-  const names = new Set(productions.keys());
-  const allUnresolved = new Set();
-  const sections = [];
+/**
+ * Convert one EBNF syntax tree to the existing railroad-diagrams component tree.
+ * @param {EbnfNode} expression - Parsed expression.
+ * @returns {import("railroad-diagrams").DiagramItem} Railroad component.
+ */
+function toRailroadComponent(expression) {
+  switch (expression.kind) {
+    case "empty":
+      return rr.Skip();
+    case "counted":
+      return rr.Sequence(
+        ...Array.from({ length: expression.count }, () =>
+          toRailroadComponent(expression.child),
+        ),
+      );
+    case "sequence":
+      return rr.Sequence(...expression.items.map(toRailroadComponent));
+    case "choice":
+      return rr.Choice(0, ...expression.items.map(toRailroadComponent));
+    case "optional":
+      return rr.Optional(toRailroadComponent(expression.child));
+    case "repeat":
+      return rr.ZeroOrMore(toRailroadComponent(expression.child));
+    case "group":
+      return rr.Group(toRailroadComponent(expression.child));
+    case "terminal":
+    case "pseudo":
+      return rr.Terminal(expression.value);
+    case "reference": {
+      if (expression.defined || expression.sourceFile) {
+        return rr.NonTerminal(expression.name, {
+          href: expression.defined
+            ? `#${expression.name}`
+            : `./${expression.sourceFile}-railroad.html#${expression.name}`,
+        });
+      }
+      return rr.NonTerminal(expression.name);
+    }
+  }
+}
 
-  for (const [name, rhs] of productions) {
-    const parsed = parseExpression(rhs, names);
-    for (const reference of parsed.unresolved) allUnresolved.add(reference);
-    const diagram = rr.Diagram(...parsed.components);
-    const svg = diagram.toString({
-      ESCAPE_HTML: true,
-    });
-    sections.push(
-      `<section id="${name}"><h2>${name}</h2>` +
-        `<p class="source">Grammar.ebnf</p>` +
-        `<div class="diagram" role="img" aria-label="${name} railroad diagram">${svg}</div></section>`,
-    );
+/**
+ * Render an EBNF syntax tree as a Mermaid flowchart.
+ * Sequence nodes form paths, choices fork and rejoin, optional nodes add a
+ * bypass edge, and repetitions add a loop with an exit edge.
+ * @param {EbnfNode} expression - Parsed production expression.
+ * @returns {string} Mermaid flowchart source.
+ */
+function toMermaidFlowchart(expression) {
+  const nodes = ["startNode([Start])", "endNode([End])"];
+  const edges = [];
+  const classes = new Map([
+    ["endpoint", ["startNode", "endNode"]],
+    ["terminal", []],
+    ["pseudo", []],
+    ["production", []],
+    ["external", []],
+    ["missing", []],
+    ["junction", []],
+  ]);
+  let nextId = 0;
+
+  /**
+   * Add a hidden junction node for connecting nested paths.
+   * @returns {string} Unique Mermaid node identifier.
+   */
+  function junction() {
+    const id = `junction${nextId++}`;
+    nodes.push(`${id}((+))`);
+    classes.get("junction").push(id);
+    return id;
   }
 
-  const index = [...productions.keys()]
-    .sort((left, right) => left.localeCompare(right))
-    .map(
-      (name) =>
-        `<li><a href="#${name}">${name}</a>${
-          name === "compilation_unit"
-            ? ' <span class="root-label">root</span>'
-            : ""
-        }</li>`,
-    )
-    .join("\n");
+  /**
+   * Connect an expression between two existing Mermaid nodes.
+   * @param {EbnfNode} current - Expression to render.
+   * @param {string} from - Entry node identifier.
+   * @param {string} to - Exit node identifier.
+   */
+  function connect(current, from, to) {
+    switch (current.kind) {
+      case "empty":
+        edges.push(`${from} --> ${to}`);
+        return;
+      case "sequence": {
+        if (current.items.length === 0) {
+          edges.push(`${from} --> ${to}`);
+          return;
+        }
+        let previous = from;
+        current.items.forEach((item, index) => {
+          const next =
+            index === current.items.length - 1 ? to : junction();
+          connect(item, previous, next);
+          previous = next;
+        });
+        return;
+      }
+      case "choice":
+        for (const item of current.items) connect(item, from, to);
+        return;
+      case "optional":
+        edges.push(`${from} -->|skip| ${to}`);
+        connect(current.child, from, to);
+        return;
+      case "repeat": {
+        edges.push(`${from} -->|zero| ${to}`);
+        const repeatStart = junction();
+        const repeatEnd = junction();
+        edges.push(`${from} --> ${repeatStart}`);
+        connect(current.child, repeatStart, repeatEnd);
+        edges.push(`${repeatEnd} -->|repeat| ${repeatStart}`);
+        edges.push(`${repeatEnd} --> ${to}`);
+        return;
+      }
+      case "counted": {
+        let previous = from;
+        for (let index = 0; index < current.count; index += 1) {
+          const next =
+            index === current.count - 1 ? to : junction();
+          connect(current.child, previous, next);
+          previous = next;
+        }
+        return;
+      }
+      case "group":
+        connect(current.child, from, to);
+        return;
+      case "terminal":
+      case "pseudo":
+      case "reference": {
+        const id = `node${nextId++}`;
+        const label =
+          current.kind === "reference" ? current.name : current.value;
+        const safeLabel = label.replaceAll('"', "#quot;");
+        if (current.kind === "terminal") {
+          nodes.push(`${id}(["${safeLabel}"])`);
+          classes.get("terminal").push(id);
+        } else if (current.kind === "pseudo") {
+          nodes.push(`${id}["${safeLabel}"]`);
+          classes.get("pseudo").push(id);
+        } else if (current.sourceFile) {
+          nodes.push(`${id}["${safeLabel}"]`);
+          classes.get("external").push(id);
+        } else {
+          nodes.push(`${id}["${safeLabel}"]`);
+          classes.get(current.defined ? "production" : "missing").push(id);
+        }
+        edges.push(`${from} --> ${id}`);
+        edges.push(`${id} --> ${to}`);
+      }
+    }
+  }
 
-  const unresolved = [...allUnresolved]
-    .filter(
-      (name) =>
-        name !== "identifier" && name !== "expression" && name !== "EOF",
-    )
-    .sort((left, right) => left.localeCompare(right));
+  connect(expression, "startNode", "endNode");
+  const lines = [
+    "flowchart LR",
+    ...nodes,
+    ...edges,
+    "classDef endpoint fill:#ffffff,stroke:#34495e;",
+    "classDef terminal fill:#d7edff,stroke:#145a8d;",
+    "classDef pseudo fill:#f5e8ff,stroke:#674ea7;",
+    "classDef production fill:#e4f2dc,stroke:#3a6e2b;",
+    "classDef external fill:#eef0ff,stroke:#5264a8;",
+    "classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;",
+    "classDef junction fill:transparent,stroke:transparent,color:transparent;",
+  ];
+  for (const [className, ids] of classes) {
+    if (ids.length > 0) lines.push(`class ${ids.join(",")} ${className};`);
+  }
+  return lines.join("\n");
+}
 
-  const unresolvedList =
-    unresolved.length === 0
-      ? ""
-      : `<p class="missing-list"><strong>Undefined bare references:</strong> ${unresolved
-          .map((name) => `<code>${name}</code>`)
-          .join(", ")}</p>`;
+/**
+ * Generate HTML and Mermaid railroad references for each design-research EBNF.
+ * @returns {Promise<void>}
+ * @throws {SyntaxError} If a source contains unsupported or malformed EBNF.
+ * @throws {Error} If reading or writing a source or reference fails.
+ */
+async function main() {
+  const files = (await readdir(designResearchUrl))
+    .filter((file) => file.endsWith(".ebnf"))
+    .sort();
+  if (files.length === 0) {
+    throw new Error("No .ebnf files found in docs/design-research");
+  }
 
-  const html = `<!doctype html>
+  const documents = await Promise.all(
+    files.map(async (file) => {
+      const sourceName = file.slice(0, -".ebnf".length);
+      return {
+        sourceName,
+        productions: await readProductions(
+          new URL(file, designResearchUrl),
+          sourceName,
+        ),
+      };
+    }),
+  );
+  const productionLocations = new Map();
+  for (const { sourceName, productions } of documents) {
+    for (const name of productions.keys()) {
+      const locations = productionLocations.get(name) ?? [];
+      locations.push(sourceName);
+      productionLocations.set(name, locations);
+    }
+  }
+  const externalSources = new Map(
+    [...productionLocations]
+      .filter(([, locations]) => locations.length === 1)
+      .map(([name, [sourceName]]) => [name, sourceName]),
+  );
+
+  for (const { sourceName, productions } of documents) {
+    const outputUrl = new URL(
+      `${sourceName}-railroad.html`,
+      designResearchUrl,
+    );
+    const markdownOutputUrl = new URL(
+      `${sourceName}-railroad.md`,
+      designResearchUrl,
+    );
+    const names = new Set(productions.keys());
+    const rootName = productions.keys().next().value;
+    const allUnresolved = new Set();
+    const sections = [];
+    const markdownSections = [];
+
+    for (const [name, rhs] of productions) {
+      const parsed = parseExpression(rhs, names, externalSources);
+      for (const reference of parsed.unresolved) allUnresolved.add(reference);
+      const diagram = rr.Diagram(toRailroadComponent(parsed.expression));
+      const svg = diagram.toString({
+        ESCAPE_HTML: true,
+      });
+      sections.push(
+        `<section id="${name}"><h2>${name}</h2>` +
+          `<p class="source">${sourceName}.ebnf</p>` +
+          `<div class="diagram" role="img" aria-label="${name} railroad diagram">${svg}</div></section>`,
+      );
+      markdownSections.push(
+        `## ${name}\n\n` +
+          `[Source production](./${sourceName}.ebnf)\n\n` +
+          "```mermaid\n" +
+          `${toMermaidFlowchart(parsed.expression)}\n` +
+          "```",
+      );
+    }
+
+    const index = [...productions.keys()]
+      .sort((left, right) => left.localeCompare(right))
+      .map(
+        (name) =>
+          `<li><a href="#${name}">${name}</a>${
+            name === rootName
+              ? ' <span class="root-label">root</span>'
+              : ""
+          }</li>`,
+      )
+      .join("\n");
+
+    const unresolved = [...allUnresolved].sort((left, right) =>
+      left.localeCompare(right),
+    );
+    const unresolvedList =
+      unresolved.length === 0
+        ? ""
+        : `<p class="missing-list"><strong>Undefined references:</strong> ${unresolved
+            .map((name) => `<code>${name}</code>`)
+            .join(", ")}</p>`;
+
+    const markdownIndex = [...productions.keys()]
+      .sort((left, right) => left.localeCompare(right))
+      .map(
+        (name) =>
+          `- [\`${name}\`](#${name})${name === rootName ? " (root)" : ""}`,
+      )
+      .join("\n");
+    const markdownUnresolved =
+      unresolved.length === 0
+        ? "No undefined references."
+        : `Undefined references: ${unresolved.map((name) => `\`${name}\``).join(", ")}.`;
+    const markdownDescription =
+      sourceName === "Grammar"
+        ? `Incomplete next-language grammar from [Grammar.ebnf](./Grammar.ebnf), alongside the [HTML railroad reference](./Grammar-railroad.html). These diagrams preserve the source's approved/tentative status: unresolved expressions, semantic requirements, and external lexer/parser references remain explicitly incomplete.`
+        : `Generated from [${sourceName}.ebnf](./${sourceName}.ebnf), alongside the [HTML railroad reference](./${sourceName}-railroad.html). Each named source production has a diagram; references defined by another EBNF file link to its railroad reference.`;
+
+    const markdown = `# ${sourceName} EBNF Mermaid diagrams
+
+${markdownDescription}
+
+## Legend
+
+- Blue rounded nodes are literal terminals.
+- Purple nodes are pseudo-terminals.
+- Green nodes reference productions defined in this EBNF file.
+- Blue-violet nodes reference productions defined in another EBNF file.
+- Dashed amber nodes are undefined references.
+- Optional paths show a \`skip\` bypass; repetition loops show \`zero\` and
+  \`repeat\` edges to represent zero or more occurrences.
+- \`Start\` and \`End\` mark each production's entry and exit.
+
+${markdownUnresolved}
+
+## Production index (${productions.size})
+
+${markdownIndex}
+
+${markdownSections.join("\n\n")}
+`;
+
+    const htmlDescription =
+      sourceName === "Grammar"
+        ? `Incomplete next-language grammar from <a href="Grammar.ebnf">Grammar.ebnf</a>. These diagrams preserve the approved/tentative status of the source: unresolved expressions, semantic requirements and external lexer/parser references remain explicitly incomplete.`
+        : `Generated from <a href="${sourceName}.ebnf">${sourceName}.ebnf</a>. Select a defined production to jump to it.`;
+    const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grammar EBNF railroad diagrams</title>
+<title>${sourceName} EBNF railroad diagrams</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; color: #172433; background: #f7f9fc; font: 16px system-ui, sans-serif; }
@@ -341,7 +647,7 @@ section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
 svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
 svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
-svg.railroad-diagram rect { stroke-width: 2; }
+svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
@@ -349,8 +655,8 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </style>
 </head>
 <body><main>
-<h1>Grammar EBNF railroad diagrams</h1>
-<p class="intro">Incomplete next-language grammar from <a href="Grammar.ebnf">Grammar.ebnf</a>. These diagrams preserve the approved/tentative status of the source: unresolved expressions, semantic requirements and external lexer/parser references remain explicitly incomplete. Select a defined production to jump to it.</p>
+<h1>${sourceName} EBNF railroad diagrams</h1>
+<p class="intro">${htmlDescription}</p>
 <div class="legend" aria-label="Diagram legend">
 <span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
 <span><span class="key production-key"></span>Defined production</span>
@@ -364,8 +670,12 @@ ${sections.join("\n")}
 </html>
 `;
 
-  await writeFile(outputUrl, html, "utf8");
-  console.log(`Wrote ${outputUrl.pathname}: ${productions.size} productions`);
+    await writeFile(outputUrl, html, "utf8");
+    await writeFile(markdownOutputUrl, markdown, "utf8");
+    console.log(
+      `Wrote ${outputUrl.pathname} and ${markdownOutputUrl.pathname}: ${productions.size} productions`,
+    );
+  }
 }
 
 await main();

@@ -1,0 +1,3192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parser EBNF railroad diagrams</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #172433; background: #f7f9fc; font: 16px system-ui, sans-serif; }
+main { max-width: 1440px; margin: auto; padding: 24px; }
+h1 { margin: 0 0 8px; }
+a { color: #07599c; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #e48312; outline-offset: 3px; }
+.intro { max-width: 960px; color: #425569; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 24px; margin: 18px 0; }
+.key { display: inline-block; width: 20px; height: 15px; margin-right: 7px; vertical-align: middle; border: 2px solid; }
+.terminal-key { border-radius: 9px; background: #d7edff; border-color: #145a8d; }
+.production-key { background: #e4f2dc; border-color: #3a6e2b; }
+.missing-key { background: #fff0d3; border: 2px dashed #9b4600; }
+.missing-list { padding: 12px 16px; border-left: 4px solid #9b4600; background: #fff6e6; line-height: 1.8; }
+details { margin: 20px 0; }
+summary { cursor: pointer; font-weight: 650; }
+nav ul { columns: 3 240px; list-style: none; padding: 0; }
+nav li { margin: 4px 0; break-inside: avoid; }
+section { scroll-margin-top: 16px; border-top: 1px solid #d5dee7; padding: 18px 0 24px; }
+section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
+.root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
+.diagram { overflow-x: auto; }
+svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
+svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
+svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
+svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
+svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
+svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
+svg.railroad-diagram a:hover text { text-decoration: underline; }
+</style>
+</head>
+<body><main>
+<h1>Parser EBNF railroad diagrams</h1>
+<p class="intro">Generated from <a href="Parser.ebnf">Parser.ebnf</a>. Select a defined production to jump to it.</p>
+<div class="legend" aria-label="Diagram legend">
+<span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
+<span><span class="key production-key"></span>Defined production</span>
+</div>
+
+<details open><summary>Production index (82)</summary><nav aria-label="Production index"><ul>
+<li><a href="#additive_level">additive_level</a></li>
+<li><a href="#apply_level">apply_level</a></li>
+<li><a href="#arrow_level">arrow_level</a></li>
+<li><a href="#assignment_level">assignment_level</a></li>
+<li><a href="#attribute_level">attribute_level</a></li>
+<li><a href="#binary_expression">binary_expression</a></li>
+<li><a href="#bitwise_and_level">bitwise_and_level</a></li>
+<li><a href="#bitwise_or_level">bitwise_or_level</a></li>
+<li><a href="#bitwise_xor_level">bitwise_xor_level</a></li>
+<li><a href="#colon_level">colon_level</a></li>
+<li><a href="#comma_level">comma_level</a></li>
+<li><a href="#conditional_level">conditional_level</a></li>
+<li><a href="#contextual_operand_error">contextual_operand_error</a></li>
+<li><a href="#contextual_operator_error">contextual_operator_error</a></li>
+<li><a href="#delimiter_scope">delimiter_scope</a></li>
+<li><a href="#eof_recovered_group">eof_recovered_group</a></li>
+<li><a href="#equality_level">equality_level</a></li>
+<li><a href="#error_operator_binding">error_operator_binding</a></li>
+<li><a href="#error_part">error_part</a></li>
+<li><a href="#explicit_operator">explicit_operator</a></li>
+<li><a href="#exponent_level">exponent_level</a></li>
+<li><a href="#first_alternating_item">first_alternating_item</a></li>
+<li><a href="#grouping_diagnostic">grouping_diagnostic</a></li>
+<li><a href="#inserted_apply">inserted_apply</a></li>
+<li><a href="#inserted_empty">inserted_empty</a></li>
+<li><a href="#inserted_or_source_item">inserted_or_source_item</a></li>
+<li><a href="#invalid_character_length_diagnostic">invalid_character_length_diagnostic</a></li>
+<li><a href="#invalid_literal_escape_diagnostic">invalid_literal_escape_diagnostic</a></li>
+<li><a href="#invalid_number_diagnostic">invalid_number_diagnostic</a></li>
+<li><a href="#invalid_operator_sequence_diagnostic">invalid_operator_sequence_diagnostic</a></li>
+<li><a href="#invalid_unicode_escape_diagnostic">invalid_unicode_escape_diagnostic</a></li>
+<li><a href="#invalid_utf8_diagnostic">invalid_utf8_diagnostic</a></li>
+<li><a href="#left_arrow_level">left_arrow_level</a></li>
+<li><a href="#lexer_operand_error">lexer_operand_error</a></li>
+<li><a href="#lexical_diagnostic">lexical_diagnostic</a></li>
+<li><a href="#logical_and_level">logical_and_level</a></li>
+<li><a href="#logical_or_level">logical_or_level</a></li>
+<li><a href="#member_level">member_level</a></li>
+<li><a href="#minimal_alternating_sequence">minimal_alternating_sequence</a></li>
+<li><a href="#missing_closing_delimiter_diagnostic">missing_closing_delimiter_diagnostic</a></li>
+<li><a href="#multiplicative_level">multiplicative_level</a></li>
+<li><a href="#name_binding_level">name_binding_level</a></li>
+<li><a href="#non_associative_chain">non_associative_chain</a></li>
+<li><a href="#non_associative_chain_diagnostic">non_associative_chain_diagnostic</a></li>
+<li><a href="#non_associative_operator">non_associative_operator</a></li>
+<li><a href="#operand">operand</a></li>
+<li><a href="#operand_error">operand_error</a></li>
+<li><a href="#operand_stack">operand_stack</a></li>
+<li><a href="#operator">operator</a></li>
+<li><a href="#operator_binding">operator_binding</a></li>
+<li><a href="#operator_error">operator_error</a></li>
+<li><a href="#parse_diagnostic">parse_diagnostic</a></li>
+<li><a href="#parse_status">parse_status</a></li>
+<li><a href="#parsed_group">parsed_group</a></li>
+<li><a href="#parsed_sequence">parsed_sequence</a></li>
+<li><a href="#parsed_source">parsed_source</a> <span class="root-label">root</span></li>
+<li><a href="#postfix_prefix_level">postfix_prefix_level</a></li>
+<li><a href="#precedence_diagnostic">precedence_diagnostic</a></li>
+<li><a href="#precedence_expression">precedence_expression</a></li>
+<li><a href="#recovered_error_run">recovered_error_run</a></li>
+<li><a href="#relational_level">relational_level</a></li>
+<li><a href="#sequence_level">sequence_level</a></li>
+<li><a href="#shift_level">shift_level</a></li>
+<li><a href="#shunting_yard_parse">shunting_yard_parse</a></li>
+<li><a href="#source_operand">source_operand</a></li>
+<li><a href="#source_operator">source_operator</a></li>
+<li><a href="#source_or_inserted_operator">source_or_inserted_operator</a></li>
+<li><a href="#spread_level">spread_level</a></li>
+<li><a href="#structural_entry">structural_entry</a></li>
+<li><a href="#structural_sequence">structural_sequence</a></li>
+<li><a href="#synthetic_closer">synthetic_closer</a></li>
+<li><a href="#touching_operands_diagnostic">touching_operands_diagnostic</a></li>
+<li><a href="#trivia">trivia</a></li>
+<li><a href="#trivia_only_sequence">trivia_only_sequence</a></li>
+<li><a href="#trivia_or_structural_entry">trivia_or_structural_entry</a></li>
+<li><a href="#unexpected_closer_error">unexpected_closer_error</a></li>
+<li><a href="#unexpected_closing_delimiter_diagnostic">unexpected_closing_delimiter_diagnostic</a></li>
+<li><a href="#unknown_operator_precedence_diagnostic">unknown_operator_precedence_diagnostic</a></li>
+<li><a href="#unrecognized_character_diagnostic">unrecognized_character_diagnostic</a></li>
+<li><a href="#unsupported_error_run">unsupported_error_run</a></li>
+<li><a href="#unterminated_block_comment_diagnostic">unterminated_block_comment_diagnostic</a></li>
+<li><a href="#unterminated_literal_diagnostic">unterminated_literal_diagnostic</a></li>
+</ul></nav></details>
+<section id="parsed_source"><h2>parsed_source</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parsed_source railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 247.5 62" width="247.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M197.5 31h0" />
+<rect height="22" width="147.5" x="50" y="20" />
+<a xlink:href="#parsed_sequence"><text x="123.75" y="35">parsed_sequence</text>
+</a>
+</g>
+<path d="M197.5 31h10" />
+<path class="end" d="M 207.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="parsed_sequence"><h2>parsed_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parsed_sequence railroad diagram"><svg class="railroad-diagram" height="71" viewBox="0 0 530 71" width="530">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M480 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M231.5 40h0" />
+<rect height="22" width="181.5" x="50" y="29" />
+<a xlink:href="#structural_sequence"><text x="140.75" y="44">structural_sequence</text>
+</a>
+</g>
+<path d="M231.5 40h10" />
+<g class="choice">
+<path d="M241.5 40h0" />
+<path d="M480 40h0" />
+<path d="M241.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M261.5 20h198.5" />
+</g>
+<path d="M460 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M241.5 40h20" />
+<g class="non-terminal">
+<path d="M261.5 40h0" />
+<path d="M460 40h0" />
+<rect height="22" width="198.5" x="261.5" y="29" />
+<a xlink:href="#precedence_expression"><text x="360.75" y="44">precedence_expression</text>
+</a>
+</g>
+<path d="M460 40h20" />
+</g>
+</g>
+<path d="M480 40h10" />
+<path class="end" d="M 490 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="structural_sequence"><h2>structural_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="structural_sequence railroad diagram"><svg class="railroad-diagram" height="110" viewBox="0 0 728 110" width="728">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M688 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h209" />
+<path d="M459 31h209" />
+<rect height="22" width="190" x="269" y="20" />
+<a xlink:href="#trivia_only_sequence"><text x="364" y="35">trivia_only_sequence</text>
+</a>
+</g>
+<path d="M668 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v19a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 70h0" />
+<path d="M668 70h0" />
+<g class="choice">
+<path d="M60 70h0" />
+<path d="M191 70h0" />
+<path d="M60 70a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M80 50h91" />
+</g>
+<path d="M171 50a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M60 70h20" />
+<g class="one-or-more">
+<path d="M80 70h0" />
+<path d="M171 70h0" />
+<path d="M80 70h10" />
+<g class="non-terminal">
+<path d="M90 70h0" />
+<path d="M161 70h0" />
+<rect height="22" width="71" x="90" y="59" />
+<a xlink:href="#trivia"><text x="125.5" y="74">trivia</text>
+</a>
+</g>
+<path d="M161 70h10" />
+<path d="M90 70a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M90 90h71" />
+</g>
+<path d="M161 90a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M171 70h20" />
+</g>
+<path d="M191 70h10" />
+<g class="non-terminal">
+<path d="M201 70h0" />
+<path d="M357 70h0" />
+<rect height="22" width="156" x="201" y="59" />
+<a xlink:href="#structural_entry"><text x="279" y="74">structural_entry</text>
+</a>
+</g>
+<path d="M357 70h10" />
+<g class="choice">
+<path d="M367 70h0" />
+<path d="M668 70h0" />
+<path d="M367 70a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M387 50h261" />
+</g>
+<path d="M648 50a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M367 70h20" />
+<g class="one-or-more">
+<path d="M387 70h0" />
+<path d="M648 70h0" />
+<path d="M387 70h10" />
+<g class="non-terminal">
+<path d="M397 70h0" />
+<path d="M638 70h0" />
+<rect height="22" width="241" x="397" y="59" />
+<a xlink:href="#trivia_or_structural_entry"><text x="517.5" y="74">trivia_or_structural_entry</text>
+</a>
+</g>
+<path d="M638 70h10" />
+<path d="M397 70a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M397 90h241" />
+</g>
+<path d="M638 90a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M648 70h20" />
+</g>
+</g>
+<path d="M668 70a10 10 0 0 0 10 -10v-19a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 688 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="trivia_only_sequence"><h2>trivia_only_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="trivia_only_sequence railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 380 80" width="380">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M330 40h0" />
+<g class="choice">
+<path d="M50 40h0" />
+<path d="M181 40h0" />
+<path d="M50 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M70 20h91" />
+</g>
+<path d="M161 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M50 40h20" />
+<g class="one-or-more">
+<path d="M70 40h0" />
+<path d="M161 40h0" />
+<path d="M70 40h10" />
+<g class="non-terminal">
+<path d="M80 40h0" />
+<path d="M151 40h0" />
+<rect height="22" width="71" x="80" y="29" />
+<a xlink:href="#trivia"><text x="115.5" y="44">trivia</text>
+</a>
+</g>
+<path d="M151 40h10" />
+<path d="M80 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M80 60h71" />
+</g>
+<path d="M151 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M161 40h20" />
+</g>
+<path d="M181 40h10" />
+<g class="non-terminal">
+<path d="M191 40h0" />
+<path d="M330 40h0" />
+<rect height="22" width="139" x="191" y="29" />
+<a xlink:href="#inserted_empty"><text x="260.5" y="44">inserted_empty</text>
+</a>
+</g>
+</g>
+<path d="M330 40h10" />
+<path class="end" d="M 340 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="structural_entry"><h2>structural_entry</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="structural_entry railroad diagram"><svg class="railroad-diagram" height="242" viewBox="0 0 284.5 242" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h12.75" />
+<path d="M211.75 31h12.75" />
+<rect height="22" width="139" x="72.75" y="20" />
+<a xlink:href="#source_operand"><text x="142.25" y="35">source_operand</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h12.75" />
+<path d="M211.75 61h12.75" />
+<rect height="22" width="139" x="72.75" y="50" />
+<a xlink:href="#inserted_empty"><text x="142.25" y="65">inserted_empty</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h21.25" />
+<path d="M203.25 91h21.25" />
+<rect height="22" width="122" x="81.25" y="80" />
+<a xlink:href="#parsed_group"><text x="142.25" y="95">parsed_group</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h0" />
+<path d="M224.5 121h0" />
+<rect height="22" width="164.5" x="60" y="110" />
+<a xlink:href="#explicit_operator"><text x="142.25" y="125">explicit_operator</text>
+</a>
+</g>
+<path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h12.75" />
+<path d="M211.75 151h12.75" />
+<rect height="22" width="139" x="72.75" y="140" />
+<a xlink:href="#inserted_apply"><text x="142.25" y="155">inserted_apply</text>
+</a>
+</g>
+<path d="M224.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h17" />
+<path d="M207.5 181h17" />
+<rect height="22" width="130.5" x="77" y="170" />
+<a xlink:href="#operand_error"><text x="142.25" y="185">operand_error</text>
+</a>
+</g>
+<path d="M224.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 211h12.75" />
+<path d="M211.75 211h12.75" />
+<rect height="22" width="139" x="72.75" y="200" />
+<a xlink:href="#operator_error"><text x="142.25" y="215">operator_error</text>
+</a>
+</g>
+<path d="M224.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="trivia_or_structural_entry"><h2>trivia_or_structural_entry</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="trivia_or_structural_entry railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 276 92" width="276">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M236 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h42.5" />
+<path d="M173.5 31h42.5" />
+<rect height="22" width="71" x="102.5" y="20" />
+<a xlink:href="#trivia"><text x="138" y="35">trivia</text>
+</a>
+</g>
+<path d="M216 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M216 61h0" />
+<rect height="22" width="156" x="60" y="50" />
+<a xlink:href="#structural_entry"><text x="138" y="65">structural_entry</text>
+</a>
+</g>
+<path d="M216 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 236 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="trivia"><h2>trivia</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="trivia railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 284.5 152" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h29.75" />
+<path d="M194.75 31h29.75" />
+<rect height="22" width="105" x="89.75" y="20" />
+<a xlink:href="./Lexer-railroad.html#bom_trivia"><text x="142.25" y="35">bom_trivia</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M224.5 61h0" />
+<rect height="22" width="164.5" x="60" y="50" />
+<a xlink:href="./Lexer-railroad.html#whitespace_trivia"><text x="142.25" y="65">whitespace_trivia</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h21.25" />
+<path d="M203.25 91h21.25" />
+<rect height="22" width="122" x="81.25" y="80" />
+<a xlink:href="./Lexer-railroad.html#line_comment"><text x="142.25" y="95">line_comment</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M207.5 121h17" />
+<rect height="22" width="130.5" x="77" y="110" />
+<a xlink:href="./Lexer-railroad.html#block_comment"><text x="142.25" y="125">block_comment</text>
+</a>
+</g>
+<path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="source_operand"><h2>source_operand</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="source_operand railroad diagram"><svg class="railroad-diagram" height="182" viewBox="0 0 276 182" width="276">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M236 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M216 31h0" />
+<rect height="22" width="156" x="60" y="20" />
+<a xlink:href="./Lexer-railroad.html#identifier_token"><text x="138" y="35">identifier_token</text>
+</a>
+</g>
+<path d="M216 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h17" />
+<path d="M199 61h17" />
+<rect height="22" width="122" x="77" y="50" />
+<a xlink:href="./Lexer-railroad.html#number_token"><text x="138" y="65">number_token</text>
+</a>
+</g>
+<path d="M216 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h4.25" />
+<path d="M211.75 91h4.25" />
+<rect height="22" width="147.5" x="64.25" y="80" />
+<a xlink:href="./Lexer-railroad.html#character_token"><text x="138" y="95">character_token</text>
+</a>
+</g>
+<path d="M216 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M199 121h17" />
+<rect height="22" width="122" x="77" y="110" />
+<a xlink:href="./Lexer-railroad.html#string_token"><text x="138" y="125">string_token</text>
+</a>
+</g>
+<path d="M216 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h0" />
+<path d="M216 151h0" />
+<rect height="22" width="156" x="60" y="140" />
+<a xlink:href="./Lexer-railroad.html#raw_string_token"><text x="138" y="155">raw_string_token</text>
+</a>
+</g>
+<path d="M216 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 236 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="explicit_operator"><h2>explicit_operator</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="explicit_operator railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 247.5 62" width="247.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M197.5 31h0" />
+<rect height="22" width="147.5" x="50" y="20" />
+<a xlink:href="#source_operator"><text x="123.75" y="35">source_operator</text>
+</a>
+</g>
+<path d="M197.5 31h10" />
+<path class="end" d="M 207.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="source_operator"><h2>source_operator</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="source_operator railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M189 31h0" />
+<rect height="22" width="139" x="50" y="20" />
+<a xlink:href="./Lexer-railroad.html#operator_token"><text x="119.5" y="35">operator_token</text>
+</a>
+</g>
+<path d="M189 31h10" />
+<path class="end" d="M 199 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="inserted_apply"><h2>inserted_apply</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="inserted_apply railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 162.5 62" width="162.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M112.5 31h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="50" y="20" />
+<text x="81.25" y="35">APPLY</text>
+</g>
+<path d="M112.5 31h10" />
+<path class="end" d="M 122.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="inserted_empty"><h2>inserted_empty</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="inserted_empty railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 162.5 62" width="162.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M112.5 31h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="50" y="20" />
+<text x="81.25" y="35">EMPTY</text>
+</g>
+<path d="M112.5 31h10" />
+<path class="end" d="M 122.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operand_error"><h2>operand_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operand_error railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 344 122" width="344">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M304 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h21.25" />
+<path d="M262.75 31h21.25" />
+<rect height="22" width="181.5" x="81.25" y="20" />
+<a xlink:href="#lexer_operand_error"><text x="172" y="35">lexer_operand_error</text>
+</a>
+</g>
+<path d="M284 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h4.25" />
+<path d="M279.75 61h4.25" />
+<rect height="22" width="215.5" x="64.25" y="50" />
+<a xlink:href="#unexpected_closer_error"><text x="172" y="65">unexpected_closer_error</text>
+</a>
+</g>
+<path d="M284 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M284 91h0" />
+<rect height="22" width="224" x="60" y="80" />
+<a xlink:href="#contextual_operand_error"><text x="172" y="95">contextual_operand_error</text>
+</a>
+</g>
+<path d="M284 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 304 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operator_error"><h2>operator_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operator_error railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 332.5 62" width="332.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M282.5 31h0" />
+<rect height="22" width="232.5" x="50" y="20" />
+<a xlink:href="#contextual_operator_error"><text x="166.25" y="35">contextual_operator_error</text>
+</a>
+</g>
+<path d="M282.5 31h10" />
+<path class="end" d="M 292.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="lexer_operand_error"><h2>lexer_operand_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="lexer_operand_error railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 335.5 122" width="335.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M295.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h12.75" />
+<path d="M262.75 31h12.75" />
+<rect height="22" width="190" x="72.75" y="20" />
+<a xlink:href="./Lexer-railroad.html#invalid_number_token"><text x="167.75" y="35">invalid_number_token</text>
+</a>
+</g>
+<path d="M275.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M275.5 61h0" />
+<rect height="22" width="215.5" x="60" y="50" />
+<a xlink:href="./Lexer-railroad.html#malformed_literal_token"><text x="167.75" y="65">malformed_literal_token</text>
+</a>
+</g>
+<path d="M275.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h4.25" />
+<path d="M271.25 91h4.25" />
+<rect height="22" width="207" x="64.25" y="80" />
+<a xlink:href="./Lexer-railroad.html#touching_operand_token"><text x="167.75" y="95">touching_operand_token</text>
+</a>
+</g>
+<path d="M275.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 295.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unexpected_closer_error"><h2>unexpected_closer_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unexpected_closer_error railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 148.5 122" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">)</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">]</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">}</text>
+</g>
+<path d="M88.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="contextual_operand_error"><h2>contextual_operand_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="contextual_operand_error railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 298.5 62" width="298.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#unsupported_error_run"><text x="149.25" y="35">unsupported_error_run</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path class="end" d="M 258.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="contextual_operator_error"><h2>contextual_operator_error</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="contextual_operator_error railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 298.5 62" width="298.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#unsupported_error_run"><text x="149.25" y="35">unsupported_error_run</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path class="end" d="M 258.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unsupported_error_run"><h2>unsupported_error_run</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unsupported_error_run railroad diagram"><svg class="railroad-diagram" height="169" viewBox="0 0 395.5 169" width="395.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M355.5 40h0" />
+<path d="M40 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M60 20h275.5" />
+</g>
+<path d="M335.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M40 40h20" />
+<g class="one-or-more">
+<path d="M60 40h0" />
+<path d="M335.5 40h0" />
+<path d="M60 40h10" />
+<g class="choice">
+<path d="M70 40h0" />
+<path d="M325.5 40h0" />
+<path d="M70 40h20" />
+<g class="non-terminal">
+<path d="M90 40h21.25" />
+<path d="M284.25 40h21.25" />
+<rect height="22" width="173" x="111.25" y="29" />
+<a xlink:href="./Lexer-railroad.html#unsupported_region"><text x="197.75" y="44">unsupported_region</text>
+</a>
+</g>
+<path d="M305.5 40h20" />
+<path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M90 70h17" />
+<path d="M288.5 70h17" />
+<rect height="22" width="181.5" x="107" y="59" />
+<a xlink:href="./Lexer-railroad.html#lexical_error_token"><text x="197.75" y="74">lexical_error_token</text>
+</a>
+</g>
+<path d="M305.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M70 40a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M90 100h0" />
+<path d="M305.5 100h0" />
+<rect height="22" width="215.5" x="90" y="89" />
+<a xlink:href="#unexpected_closer_error"><text x="197.75" y="104">unexpected_closer_error</text>
+</a>
+</g>
+<path d="M305.5 100a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M70 40a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M90 130h72.25" />
+<path d="M233.25 130h72.25" />
+<rect height="22" width="71" x="162.25" y="119" />
+<a xlink:href="#trivia"><text x="197.75" y="134">trivia</text>
+</a>
+</g>
+<path d="M305.5 130a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path d="M325.5 40h10" />
+<path d="M70 40a10 10 0 0 0 -10 10v89a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M70 149h255.5" />
+</g>
+<path d="M325.5 149a10 10 0 0 0 10 -10v-89a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M335.5 40h20" />
+</g>
+<path class="end" d="M 355.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="parsed_group"><h2>parsed_group</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parsed_group railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 364.5 122" width="364.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M324.5 31h0" />
+<path d="M40 31h20" />
+<g class="sequence">
+<path d="M60 31h0" />
+<path d="M304.5 31h0" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">(</text>
+</g>
+<path d="M88.5 31h10" />
+<path d="M98.5 31h10" />
+<g class="non-terminal">
+<path d="M108.5 31h0" />
+<path d="M256 31h0" />
+<rect height="22" width="147.5" x="108.5" y="20" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="35">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 31h10" />
+<path d="M266 31h10" />
+<g class="terminal">
+<path d="M276 31h0" />
+<path d="M304.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="276" y="20" />
+<text x="290.25" y="35">)</text>
+</g>
+</g>
+<path d="M304.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h0" />
+<path d="M304.5 61h0" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">{</text>
+</g>
+<path d="M88.5 61h10" />
+<path d="M98.5 61h10" />
+<g class="non-terminal">
+<path d="M108.5 61h0" />
+<path d="M256 61h0" />
+<rect height="22" width="147.5" x="108.5" y="50" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="65">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 61h10" />
+<path d="M266 61h10" />
+<g class="terminal">
+<path d="M276 61h0" />
+<path d="M304.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="276" y="50" />
+<text x="290.25" y="65">}</text>
+</g>
+</g>
+<path d="M304.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 91h0" />
+<path d="M304.5 91h0" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">[</text>
+</g>
+<path d="M88.5 91h10" />
+<path d="M98.5 91h10" />
+<g class="non-terminal">
+<path d="M108.5 91h0" />
+<path d="M256 91h0" />
+<rect height="22" width="147.5" x="108.5" y="80" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="95">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 91h10" />
+<path d="M266 91h10" />
+<g class="terminal">
+<path d="M276 91h0" />
+<path d="M304.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="276" y="80" />
+<text x="290.25" y="95">]</text>
+</g>
+</g>
+<path d="M304.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 324.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="eof_recovered_group"><h2>eof_recovered_group</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="eof_recovered_group railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 540.5 122" width="540.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M500.5 31h0" />
+<path d="M40 31h20" />
+<g class="sequence">
+<path d="M60 31h0" />
+<path d="M480.5 31h0" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">(</text>
+</g>
+<path d="M88.5 31h10" />
+<path d="M98.5 31h10" />
+<g class="non-terminal">
+<path d="M108.5 31h0" />
+<path d="M256 31h0" />
+<rect height="22" width="147.5" x="108.5" y="20" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="35">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 31h10" />
+<path d="M266 31h10" />
+<g class="non-terminal">
+<path d="M276 31h0" />
+<path d="M432 31h0" />
+<rect height="22" width="156" x="276" y="20" />
+<a xlink:href="#synthetic_closer"><text x="354" y="35">synthetic_closer</text>
+</a>
+</g>
+<path d="M432 31h10" />
+<path d="M442 31h10" />
+<g class="terminal">
+<path d="M452 31h0" />
+<path d="M480.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="452" y="20" />
+<text x="466.25" y="35">)</text>
+</g>
+</g>
+<path d="M480.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 61h0" />
+<path d="M480.5 61h0" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">{</text>
+</g>
+<path d="M88.5 61h10" />
+<path d="M98.5 61h10" />
+<g class="non-terminal">
+<path d="M108.5 61h0" />
+<path d="M256 61h0" />
+<rect height="22" width="147.5" x="108.5" y="50" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="65">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 61h10" />
+<path d="M266 61h10" />
+<g class="non-terminal">
+<path d="M276 61h0" />
+<path d="M432 61h0" />
+<rect height="22" width="156" x="276" y="50" />
+<a xlink:href="#synthetic_closer"><text x="354" y="65">synthetic_closer</text>
+</a>
+</g>
+<path d="M432 61h10" />
+<path d="M442 61h10" />
+<g class="terminal">
+<path d="M452 61h0" />
+<path d="M480.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="452" y="50" />
+<text x="466.25" y="65">}</text>
+</g>
+</g>
+<path d="M480.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 91h0" />
+<path d="M480.5 91h0" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">[</text>
+</g>
+<path d="M88.5 91h10" />
+<path d="M98.5 91h10" />
+<g class="non-terminal">
+<path d="M108.5 91h0" />
+<path d="M256 91h0" />
+<rect height="22" width="147.5" x="108.5" y="80" />
+<a xlink:href="#parsed_sequence"><text x="182.25" y="95">parsed_sequence</text>
+</a>
+</g>
+<path d="M256 91h10" />
+<path d="M266 91h10" />
+<g class="non-terminal">
+<path d="M276 91h0" />
+<path d="M432 91h0" />
+<rect height="22" width="156" x="276" y="80" />
+<a xlink:href="#synthetic_closer"><text x="354" y="95">synthetic_closer</text>
+</a>
+</g>
+<path d="M432 91h10" />
+<path d="M442 91h10" />
+<g class="terminal">
+<path d="M452 91h0" />
+<path d="M480.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="452" y="80" />
+<text x="466.25" y="95">]</text>
+</g>
+</g>
+<path d="M480.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 500.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="synthetic_closer"><h2>synthetic_closer</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="synthetic_closer railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 290 62" width="290">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M240 31h0" />
+<rect height="22" rx="10" ry="10" width="190" x="50" y="20" />
+<text x="145" y="35">EOF closer insertion</text>
+</g>
+<path d="M240 31h10" />
+<path class="end" d="M 250 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="delimiter_scope"><h2>delimiter_scope</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="delimiter_scope railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 301.5 122" width="301.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M261.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h25.5" />
+<path d="M216 31h25.5" />
+<rect height="22" width="130.5" x="85.5" y="20" />
+<a xlink:href="#parsed_source"><text x="150.75" y="35">parsed_source</text>
+</a>
+</g>
+<path d="M241.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M241.5 61h0" />
+<rect height="22" width="181.5" x="60" y="50" />
+<a xlink:href="#eof_recovered_group"><text x="150.75" y="65">eof_recovered_group</text>
+</a>
+</g>
+<path d="M241.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h29.75" />
+<path d="M211.75 91h29.75" />
+<rect height="22" width="122" x="89.75" y="80" />
+<a xlink:href="#parsed_group"><text x="150.75" y="95">parsed_group</text>
+</a>
+</g>
+<path d="M241.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 261.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="recovered_error_run"><h2>recovered_error_run</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="recovered_error_run railroad diagram"><svg class="railroad-diagram" height="96" viewBox="0 0 521 96" width="521">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 38v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 48h10" />
+<g class="sequence">
+<path d="M50 48h0" />
+<path d="M471 48h0" />
+<g class="non-terminal">
+<path d="M50 48h0" />
+<path d="M155 48h0" />
+<rect height="22" width="105" x="50" y="37" />
+<a xlink:href="#error_part"><text x="102.5" y="52">error_part</text>
+</a>
+</g>
+<path d="M155 48h10" />
+<g class="choice">
+<path d="M165 48h0" />
+<path d="M471 48h0" />
+<path d="M165 48a10 10 0 0 0 10 -10v-8a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M185 20h266" />
+</g>
+<path d="M451 20a10 10 0 0 1 10 10v8a10 10 0 0 0 10 10" />
+<path d="M165 48h20" />
+<g class="one-or-more">
+<path d="M185 48h0" />
+<path d="M451 48h0" />
+<path d="M185 48h10" />
+<g class="sequence">
+<path d="M195 48h0" />
+<path d="M441 48h0" />
+<g class="choice">
+<path d="M195 48h0" />
+<path d="M326 48h0" />
+<path d="M195 48a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M215 28h91" />
+</g>
+<path d="M306 28a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M195 48h20" />
+<g class="one-or-more">
+<path d="M215 48h0" />
+<path d="M306 48h0" />
+<path d="M215 48h10" />
+<g class="non-terminal">
+<path d="M225 48h0" />
+<path d="M296 48h0" />
+<rect height="22" width="71" x="225" y="37" />
+<a xlink:href="#trivia"><text x="260.5" y="52">trivia</text>
+</a>
+</g>
+<path d="M296 48h10" />
+<path d="M225 48a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M225 68h71" />
+</g>
+<path d="M296 68a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M306 48h20" />
+</g>
+<path d="M326 48h10" />
+<g class="non-terminal">
+<path d="M336 48h0" />
+<path d="M441 48h0" />
+<rect height="22" width="105" x="336" y="37" />
+<a xlink:href="#error_part"><text x="388.5" y="52">error_part</text>
+</a>
+</g>
+</g>
+<path d="M441 48h10" />
+<path d="M195 48a10 10 0 0 0 -10 10v8a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M195 76h246" />
+</g>
+<path d="M441 76a10 10 0 0 0 10 -10v-8a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M451 48h20" />
+</g>
+</g>
+<path d="M471 48h10" />
+<path class="end" d="M 481 48 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="error_part"><h2>error_part</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="error_part railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 335.5 122" width="335.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M295.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h17" />
+<path d="M258.5 31h17" />
+<rect height="22" width="181.5" x="77" y="20" />
+<a xlink:href="#lexer_operand_error"><text x="167.75" y="35">lexer_operand_error</text>
+</a>
+</g>
+<path d="M275.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h21.25" />
+<path d="M254.25 61h21.25" />
+<rect height="22" width="173" x="81.25" y="50" />
+<a xlink:href="./Lexer-railroad.html#unsupported_region"><text x="167.75" y="65">unsupported_region</text>
+</a>
+</g>
+<path d="M275.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M275.5 91h0" />
+<rect height="22" width="215.5" x="60" y="80" />
+<a xlink:href="#unexpected_closer_error"><text x="167.75" y="95">unexpected_closer_error</text>
+</a>
+</g>
+<path d="M275.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 295.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="minimal_alternating_sequence"><h2>minimal_alternating_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="minimal_alternating_sequence railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 819.5 80" width="819.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M769.5 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M257 40h0" />
+<rect height="22" width="207" x="50" y="29" />
+<a xlink:href="#first_alternating_item"><text x="153.5" y="44">first_alternating_item</text>
+</a>
+</g>
+<path d="M257 40h10" />
+<g class="choice">
+<path d="M267 40h0" />
+<path d="M769.5 40h0" />
+<path d="M267 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M287 20h462.5" />
+</g>
+<path d="M749.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M267 40h20" />
+<g class="one-or-more">
+<path d="M287 40h0" />
+<path d="M749.5 40h0" />
+<path d="M287 40h10" />
+<g class="sequence">
+<path d="M297 40h0" />
+<path d="M739.5 40h0" />
+<g class="non-terminal">
+<path d="M297 40h0" />
+<path d="M512.5 40h0" />
+<rect height="22" width="215.5" x="297" y="29" />
+<a xlink:href="#inserted_or_source_item"><text x="404.75" y="44">inserted_or_source_item</text>
+</a>
+</g>
+<path d="M512.5 40h10" />
+<path d="M522.5 40h10" />
+<g class="non-terminal">
+<path d="M532.5 40h0" />
+<path d="M739.5 40h0" />
+<rect height="22" width="207" x="532.5" y="29" />
+<a xlink:href="#first_alternating_item"><text x="636" y="44">first_alternating_item</text>
+</a>
+</g>
+</g>
+<path d="M739.5 40h10" />
+<path d="M297 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M297 60h442.5" />
+</g>
+<path d="M739.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M749.5 40h20" />
+</g>
+</g>
+<path d="M769.5 40h10" />
+<path class="end" d="M 779.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="first_alternating_item"><h2>first_alternating_item</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="first_alternating_item railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 259 92" width="259">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M219 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h29.75" />
+<path d="M169.25 31h29.75" />
+<rect height="22" width="79.5" x="89.75" y="20" />
+<a xlink:href="#operand"><text x="129.5" y="35">operand</text>
+</a>
+</g>
+<path d="M199 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M199 61h0" />
+<rect height="22" width="139" x="60" y="50" />
+<a xlink:href="#inserted_empty"><text x="129.5" y="65">inserted_empty</text>
+</a>
+</g>
+<path d="M199 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 219 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="inserted_or_source_item"><h2>inserted_or_source_item</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="inserted_or_source_item railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 208 92" width="208">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M168 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M148 31h0" />
+<rect height="22" width="88" x="60" y="20" />
+<a xlink:href="#operator"><text x="104" y="35">operator</text>
+</a>
+</g>
+<path d="M148 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h4.25" />
+<path d="M143.75 61h4.25" />
+<rect height="22" width="79.5" x="64.25" y="50" />
+<a xlink:href="#operand"><text x="104" y="65">operand</text>
+</a>
+</g>
+<path d="M148 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 168 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operand"><h2>operand</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operand railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 259 152" width="259">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M219 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M199 31h0" />
+<rect height="22" width="139" x="60" y="20" />
+<a xlink:href="#source_operand"><text x="129.5" y="35">source_operand</text>
+</a>
+</g>
+<path d="M199 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h8.5" />
+<path d="M190.5 61h8.5" />
+<rect height="22" width="122" x="68.5" y="50" />
+<a xlink:href="#parsed_group"><text x="129.5" y="65">parsed_group</text>
+</a>
+</g>
+<path d="M199 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h4.25" />
+<path d="M194.75 91h4.25" />
+<rect height="22" width="130.5" x="64.25" y="80" />
+<a xlink:href="#operand_error"><text x="129.5" y="95">operand_error</text>
+</a>
+</g>
+<path d="M199 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h0" />
+<path d="M199 121h0" />
+<rect height="22" width="139" x="60" y="110" />
+<a xlink:href="#inserted_empty"><text x="129.5" y="125">inserted_empty</text>
+</a>
+</g>
+<path d="M199 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 219 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operator"><h2>operator</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operator railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 284.5 122" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M224.5 31h0" />
+<rect height="22" width="164.5" x="60" y="20" />
+<a xlink:href="#explicit_operator"><text x="142.25" y="35">explicit_operator</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h12.75" />
+<path d="M211.75 61h12.75" />
+<rect height="22" width="139" x="72.75" y="50" />
+<a xlink:href="#inserted_apply"><text x="142.25" y="65">inserted_apply</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h12.75" />
+<path d="M211.75 91h12.75" />
+<rect height="22" width="139" x="72.75" y="80" />
+<a xlink:href="#operator_error"><text x="142.25" y="95">operator_error</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="precedence_expression"><h2>precedence_expression</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="precedence_expression railroad diagram"><svg class="railroad-diagram" height="182" viewBox="0 0 284.5 182" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M224.5 31h0" />
+<rect height="22" width="164.5" x="60" y="20" />
+<a xlink:href="#binary_expression"><text x="142.25" y="35">binary_expression</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h12.75" />
+<path d="M211.75 61h12.75" />
+<rect height="22" width="139" x="72.75" y="50" />
+<a xlink:href="#source_operand"><text x="142.25" y="65">source_operand</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h12.75" />
+<path d="M211.75 91h12.75" />
+<rect height="22" width="139" x="72.75" y="80" />
+<a xlink:href="#inserted_empty"><text x="142.25" y="95">inserted_empty</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M207.5 121h17" />
+<rect height="22" width="130.5" x="77" y="110" />
+<a xlink:href="#operand_error"><text x="142.25" y="125">operand_error</text>
+</a>
+</g>
+<path d="M224.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h21.25" />
+<path d="M203.25 151h21.25" />
+<rect height="22" width="122" x="81.25" y="140" />
+<a xlink:href="#parsed_group"><text x="142.25" y="155">parsed_group</text>
+</a>
+</g>
+<path d="M224.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="binary_expression"><h2>binary_expression</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="binary_expression railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 625 62" width="625">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="sequence">
+<path d="M50 31h0" />
+<path d="M575 31h0" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#precedence_expression"><text x="149.25" y="35">precedence_expression</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path d="M258.5 31h10" />
+<g class="non-terminal">
+<path d="M268.5 31h0" />
+<path d="M356.5 31h0" />
+<rect height="22" width="88" x="268.5" y="20" />
+<a xlink:href="#operator"><text x="312.5" y="35">operator</text>
+</a>
+</g>
+<path d="M356.5 31h10" />
+<path d="M366.5 31h10" />
+<g class="non-terminal">
+<path d="M376.5 31h0" />
+<path d="M575 31h0" />
+<rect height="22" width="198.5" x="376.5" y="20" />
+<a xlink:href="#precedence_expression"><text x="475.75" y="35">precedence_expression</text>
+</a>
+</g>
+</g>
+<path d="M575 31h10" />
+<path class="end" d="M 585 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operator_binding"><h2>operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operator_binding railroad diagram"><svg class="railroad-diagram" height="752" viewBox="0 0 310 752" width="310">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M270 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h8.5" />
+<path d="M241.5 31h8.5" />
+<rect height="22" width="173" x="68.5" y="20" />
+<a xlink:href="#name_binding_level"><text x="155" y="35">name_binding_level</text>
+</a>
+</g>
+<path d="M250 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h34" />
+<path d="M216 61h34" />
+<rect height="22" width="122" x="94" y="50" />
+<a xlink:href="#member_level"><text x="155" y="65">member_level</text>
+</a>
+</g>
+<path d="M250 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h38.25" />
+<path d="M211.75 91h38.25" />
+<rect height="22" width="113.5" x="98.25" y="80" />
+<a xlink:href="#arrow_level"><text x="155" y="95">arrow_level</text>
+</a>
+</g>
+<path d="M250 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h38.25" />
+<path d="M211.75 121h38.25" />
+<rect height="22" width="113.5" x="98.25" y="110" />
+<a xlink:href="#apply_level"><text x="155" y="125">apply_level</text>
+</a>
+</g>
+<path d="M250 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h21.25" />
+<path d="M228.75 151h21.25" />
+<rect height="22" width="147.5" x="81.25" y="140" />
+<a xlink:href="#attribute_level"><text x="155" y="155">attribute_level</text>
+</a>
+</g>
+<path d="M250 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h0" />
+<path d="M250 181h0" />
+<rect height="22" width="190" x="60" y="170" />
+<a xlink:href="#postfix_prefix_level"><text x="155" y="185">postfix_prefix_level</text>
+</a>
+</g>
+<path d="M250 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 211h25.5" />
+<path d="M224.5 211h25.5" />
+<rect height="22" width="139" x="85.5" y="200" />
+<a xlink:href="#exponent_level"><text x="155" y="215">exponent_level</text>
+</a>
+</g>
+<path d="M250 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 241h0" />
+<path d="M250 241h0" />
+<rect height="22" width="190" x="60" y="230" />
+<a xlink:href="#multiplicative_level"><text x="155" y="245">multiplicative_level</text>
+</a>
+</g>
+<path d="M250 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 271h25.5" />
+<path d="M224.5 271h25.5" />
+<rect height="22" width="139" x="85.5" y="260" />
+<a xlink:href="#additive_level"><text x="155" y="275">additive_level</text>
+</a>
+</g>
+<path d="M250 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 301h38.25" />
+<path d="M211.75 301h38.25" />
+<rect height="22" width="113.5" x="98.25" y="290" />
+<a xlink:href="#shift_level"><text x="155" y="305">shift_level</text>
+</a>
+</g>
+<path d="M250 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v280a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 331h12.75" />
+<path d="M237.25 331h12.75" />
+<rect height="22" width="164.5" x="72.75" y="320" />
+<a xlink:href="#bitwise_and_level"><text x="155" y="335">bitwise_and_level</text>
+</a>
+</g>
+<path d="M250 331a10 10 0 0 0 10 -10v-280a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v310a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 361h12.75" />
+<path d="M237.25 361h12.75" />
+<rect height="22" width="164.5" x="72.75" y="350" />
+<a xlink:href="#bitwise_xor_level"><text x="155" y="365">bitwise_xor_level</text>
+</a>
+</g>
+<path d="M250 361a10 10 0 0 0 10 -10v-310a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v340a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 391h17" />
+<path d="M233 391h17" />
+<rect height="22" width="156" x="77" y="380" />
+<a xlink:href="#bitwise_or_level"><text x="155" y="395">bitwise_or_level</text>
+</a>
+</g>
+<path d="M250 391a10 10 0 0 0 10 -10v-340a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v370a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 421h17" />
+<path d="M233 421h17" />
+<rect height="22" width="156" x="77" y="410" />
+<a xlink:href="#relational_level"><text x="155" y="425">relational_level</text>
+</a>
+</g>
+<path d="M250 421a10 10 0 0 0 10 -10v-370a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v400a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 451h25.5" />
+<path d="M224.5 451h25.5" />
+<rect height="22" width="139" x="85.5" y="440" />
+<a xlink:href="#equality_level"><text x="155" y="455">equality_level</text>
+</a>
+</g>
+<path d="M250 451a10 10 0 0 0 10 -10v-400a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v430a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 481h12.75" />
+<path d="M237.25 481h12.75" />
+<rect height="22" width="164.5" x="72.75" y="470" />
+<a xlink:href="#logical_and_level"><text x="155" y="485">logical_and_level</text>
+</a>
+</g>
+<path d="M250 481a10 10 0 0 0 10 -10v-430a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v460a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 511h17" />
+<path d="M233 511h17" />
+<rect height="22" width="156" x="77" y="500" />
+<a xlink:href="#logical_or_level"><text x="155" y="515">logical_or_level</text>
+</a>
+</g>
+<path d="M250 511a10 10 0 0 0 10 -10v-460a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v490a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 541h17" />
+<path d="M233 541h17" />
+<rect height="22" width="156" x="77" y="530" />
+<a xlink:href="#left_arrow_level"><text x="155" y="545">left_arrow_level</text>
+</a>
+</g>
+<path d="M250 541a10 10 0 0 0 10 -10v-490a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v520a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 571h12.75" />
+<path d="M237.25 571h12.75" />
+<rect height="22" width="164.5" x="72.75" y="560" />
+<a xlink:href="#conditional_level"><text x="155" y="575">conditional_level</text>
+</a>
+</g>
+<path d="M250 571a10 10 0 0 0 10 -10v-520a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v550a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 601h38.25" />
+<path d="M211.75 601h38.25" />
+<rect height="22" width="113.5" x="98.25" y="590" />
+<a xlink:href="#colon_level"><text x="155" y="605">colon_level</text>
+</a>
+</g>
+<path d="M250 601a10 10 0 0 0 10 -10v-550a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v580a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 631h17" />
+<path d="M233 631h17" />
+<rect height="22" width="156" x="77" y="620" />
+<a xlink:href="#assignment_level"><text x="155" y="635">assignment_level</text>
+</a>
+</g>
+<path d="M250 631a10 10 0 0 0 10 -10v-580a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v610a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 661h34" />
+<path d="M216 661h34" />
+<rect height="22" width="122" x="94" y="650" />
+<a xlink:href="#spread_level"><text x="155" y="665">spread_level</text>
+</a>
+</g>
+<path d="M250 661a10 10 0 0 0 10 -10v-610a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v640a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 691h38.25" />
+<path d="M211.75 691h38.25" />
+<rect height="22" width="113.5" x="98.25" y="680" />
+<a xlink:href="#comma_level"><text x="155" y="695">comma_level</text>
+</a>
+</g>
+<path d="M250 691a10 10 0 0 0 10 -10v-640a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v670a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 721h25.5" />
+<path d="M224.5 721h25.5" />
+<rect height="22" width="139" x="85.5" y="710" />
+<a xlink:href="#sequence_level"><text x="155" y="725">sequence_level</text>
+</a>
+</g>
+<path d="M250 721a10 10 0 0 0 10 -10v-670a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 270 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="name_binding_level"><h2>name_binding_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="name_binding_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">#</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="member_level"><h2>member_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="member_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">.</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="arrow_level"><h2>arrow_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="arrow_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 137 62" width="137">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M87 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="20" />
+<text x="68.5" y="35">-&gt;</text>
+</g>
+<path d="M87 31h10" />
+<path class="end" d="M 97 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="apply_level"><h2>apply_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="apply_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M189 31h0" />
+<rect height="22" width="139" x="50" y="20" />
+<a xlink:href="#inserted_apply"><text x="119.5" y="35">inserted_apply</text>
+</a>
+</g>
+<path d="M189 31h10" />
+<path class="end" d="M 199 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="attribute_level"><h2>attribute_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="attribute_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">@</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="postfix_prefix_level"><h2>postfix_prefix_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="postfix_prefix_level railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 157 152" width="157">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M117 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h4.25" />
+<path d="M92.75 31h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="64.25" y="20" />
+<text x="78.5" y="35">!</text>
+</g>
+<path d="M97 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M97 61h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="50" />
+<text x="78.5" y="65">++</text>
+</g>
+<path d="M97 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M97 91h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="80" />
+<text x="78.5" y="95">--</text>
+</g>
+<path d="M97 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h4.25" />
+<path d="M92.75 121h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="64.25" y="110" />
+<text x="78.5" y="125">~</text>
+</g>
+<path d="M97 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 117 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="exponent_level"><h2>exponent_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="exponent_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 137 62" width="137">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M87 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="20" />
+<text x="68.5" y="35">**</text>
+</g>
+<path d="M87 31h10" />
+<path class="end" d="M 97 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="multiplicative_level"><h2>multiplicative_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="multiplicative_level railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 148.5 122" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">*</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">/</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M88.5 91h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="80" />
+<text x="74.25" y="95">%</text>
+</g>
+<path d="M88.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="additive_level"><h2>additive_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="additive_level railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 148.5 92" width="148.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M108.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M88.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="20" />
+<text x="74.25" y="35">+</text>
+</g>
+<path d="M88.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M88.5 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="60" y="50" />
+<text x="74.25" y="65">-</text>
+</g>
+<path d="M88.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 108.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="shift_level"><h2>shift_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="shift_level railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 157 92" width="157">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M117 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M97 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="20" />
+<text x="78.5" y="35">&lt;&lt;</text>
+</g>
+<path d="M97 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M97 61h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="50" />
+<text x="78.5" y="65">&gt;&gt;</text>
+</g>
+<path d="M97 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 117 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="bitwise_and_level"><h2>bitwise_and_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="bitwise_and_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">&amp;</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="bitwise_xor_level"><h2>bitwise_xor_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="bitwise_xor_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">^</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="bitwise_or_level"><h2>bitwise_or_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="bitwise_or_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">|</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="relational_level"><h2>relational_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="relational_level railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 157 152" width="157">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M117 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h4.25" />
+<path d="M92.75 31h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="64.25" y="20" />
+<text x="78.5" y="35">&lt;</text>
+</g>
+<path d="M97 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M97 61h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="50" />
+<text x="78.5" y="65">&lt;=</text>
+</g>
+<path d="M97 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h4.25" />
+<path d="M92.75 91h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="64.25" y="80" />
+<text x="78.5" y="95">&gt;</text>
+</g>
+<path d="M97 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h0" />
+<path d="M97 121h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="110" />
+<text x="78.5" y="125">&gt;=</text>
+</g>
+<path d="M97 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 117 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="equality_level"><h2>equality_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="equality_level railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 157 92" width="157">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M117 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M97 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="20" />
+<text x="78.5" y="35">==</text>
+</g>
+<path d="M97 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M97 61h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="50" />
+<text x="78.5" y="65">!=</text>
+</g>
+<path d="M97 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 117 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="logical_and_level"><h2>logical_and_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="logical_and_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 137 62" width="137">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M87 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="20" />
+<text x="68.5" y="35">&amp;&amp;</text>
+</g>
+<path d="M87 31h10" />
+<path class="end" d="M 97 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="logical_or_level"><h2>logical_or_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="logical_or_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 137 62" width="137">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M87 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="20" />
+<text x="68.5" y="35">||</text>
+</g>
+<path d="M87 31h10" />
+<path class="end" d="M 97 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="left_arrow_level"><h2>left_arrow_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="left_arrow_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 137 62" width="137">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M87 31h0" />
+<rect height="22" rx="10" ry="10" width="37" x="50" y="20" />
+<text x="68.5" y="35">&lt;-</text>
+</g>
+<path d="M87 31h10" />
+<path class="end" d="M 97 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="conditional_level"><h2>conditional_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="conditional_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">?</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="colon_level"><h2>colon_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="colon_level railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 157 92" width="157">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M117 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h4.25" />
+<path d="M92.75 31h4.25" />
+<rect height="22" rx="10" ry="10" width="28.5" x="64.25" y="20" />
+<text x="78.5" y="35">:</text>
+</g>
+<path d="M97 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h0" />
+<path d="M97 61h0" />
+<rect height="22" rx="10" ry="10" width="37" x="60" y="50" />
+<text x="78.5" y="65">::</text>
+</g>
+<path d="M97 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 117 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="assignment_level"><h2>assignment_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="assignment_level railroad diagram"><svg class="railroad-diagram" height="422" viewBox="0 0 165.5 422" width="165.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M125.5 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h8.5" />
+<path d="M97 31h8.5" />
+<rect height="22" rx="10" ry="10" width="28.5" x="68.5" y="20" />
+<text x="82.75" y="35">=</text>
+</g>
+<path d="M105.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h4.25" />
+<path d="M101.25 61h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="50" />
+<text x="82.75" y="65">:=</text>
+</g>
+<path d="M105.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 91h0" />
+<path d="M105.5 91h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="80" />
+<text x="82.75" y="95">::=</text>
+</g>
+<path d="M105.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 121h4.25" />
+<path d="M101.25 121h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="110" />
+<text x="82.75" y="125">+=</text>
+</g>
+<path d="M105.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 151h4.25" />
+<path d="M101.25 151h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="140" />
+<text x="82.75" y="155">-=</text>
+</g>
+<path d="M105.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 181h4.25" />
+<path d="M101.25 181h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="170" />
+<text x="82.75" y="185">*=</text>
+</g>
+<path d="M105.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 211h4.25" />
+<path d="M101.25 211h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="200" />
+<text x="82.75" y="215">/=</text>
+</g>
+<path d="M105.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 241h4.25" />
+<path d="M101.25 241h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="230" />
+<text x="82.75" y="245">%=</text>
+</g>
+<path d="M105.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 271h4.25" />
+<path d="M101.25 271h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="260" />
+<text x="82.75" y="275">&amp;=</text>
+</g>
+<path d="M105.5 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v250a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 301h4.25" />
+<path d="M101.25 301h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="290" />
+<text x="82.75" y="305">|=</text>
+</g>
+<path d="M105.5 301a10 10 0 0 0 10 -10v-250a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v280a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 331h4.25" />
+<path d="M101.25 331h4.25" />
+<rect height="22" rx="10" ry="10" width="37" x="64.25" y="320" />
+<text x="82.75" y="335">^=</text>
+</g>
+<path d="M105.5 331a10 10 0 0 0 10 -10v-280a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v310a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 361h0" />
+<path d="M105.5 361h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="350" />
+<text x="82.75" y="365">&lt;&lt;=</text>
+</g>
+<path d="M105.5 361a10 10 0 0 0 10 -10v-310a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v340a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 391h0" />
+<path d="M105.5 391h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="60" y="380" />
+<text x="82.75" y="395">&gt;&gt;=</text>
+</g>
+<path d="M105.5 391a10 10 0 0 0 10 -10v-340a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 125.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="spread_level"><h2>spread_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="spread_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 145.5 62" width="145.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M95.5 31h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="50" y="20" />
+<text x="72.75" y="35">...</text>
+</g>
+<path d="M95.5 31h10" />
+<path class="end" d="M 105.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="comma_level"><h2>comma_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="comma_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">,</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="sequence_level"><h2>sequence_level</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="sequence_level railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 128.5 62" width="128.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M78.5 31h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="50" y="20" />
+<text x="64.25" y="35">;</text>
+</g>
+<path d="M78.5 31h10" />
+<path class="end" d="M 88.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="shunting_yard_parse"><h2>shunting_yard_parse</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="shunting_yard_parse railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 700.5 80" width="700.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M650.5 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M180.5 40h0" />
+<rect height="22" width="130.5" x="50" y="29" />
+<a xlink:href="#operand_stack"><text x="115.25" y="44">operand_stack</text>
+</a>
+</g>
+<path d="M180.5 40h10" />
+<g class="choice">
+<path d="M190.5 40h0" />
+<path d="M650.5 40h0" />
+<path d="M190.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M210.5 20h420" />
+</g>
+<path d="M630.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M190.5 40h20" />
+<g class="one-or-more">
+<path d="M210.5 40h0" />
+<path d="M630.5 40h0" />
+<path d="M210.5 40h10" />
+<g class="sequence">
+<path d="M220.5 40h0" />
+<path d="M620.5 40h0" />
+<g class="non-terminal">
+<path d="M220.5 40h0" />
+<path d="M470 40h0" />
+<rect height="22" width="249.5" x="220.5" y="29" />
+<a xlink:href="#source_or_inserted_operator"><text x="345.25" y="44">source_or_inserted_operator</text>
+</a>
+</g>
+<path d="M470 40h10" />
+<path d="M480 40h10" />
+<g class="non-terminal">
+<path d="M490 40h0" />
+<path d="M620.5 40h0" />
+<rect height="22" width="130.5" x="490" y="29" />
+<a xlink:href="#operand_stack"><text x="555.25" y="44">operand_stack</text>
+</a>
+</g>
+</g>
+<path d="M620.5 40h10" />
+<path d="M220.5 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M220.5 60h400" />
+</g>
+<path d="M620.5 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M630.5 40h20" />
+</g>
+</g>
+<path d="M650.5 40h10" />
+<path class="end" d="M 660.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="operand_stack"><h2>operand_stack</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operand_stack railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 298.5 62" width="298.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M248.5 31h0" />
+<rect height="22" width="198.5" x="50" y="20" />
+<a xlink:href="#precedence_expression"><text x="149.25" y="35">precedence_expression</text>
+</a>
+</g>
+<path d="M248.5 31h10" />
+<path class="end" d="M 258.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="source_or_inserted_operator"><h2>source_or_inserted_operator</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="source_or_inserted_operator railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 284.5 122" width="284.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M244.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M224.5 31h0" />
+<rect height="22" width="164.5" x="60" y="20" />
+<a xlink:href="#explicit_operator"><text x="142.25" y="35">explicit_operator</text>
+</a>
+</g>
+<path d="M224.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h12.75" />
+<path d="M211.75 61h12.75" />
+<rect height="22" width="139" x="72.75" y="50" />
+<a xlink:href="#inserted_apply"><text x="142.25" y="65">inserted_apply</text>
+</a>
+</g>
+<path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h12.75" />
+<path d="M211.75 91h12.75" />
+<rect height="22" width="139" x="72.75" y="80" />
+<a xlink:href="#operator_error"><text x="142.25" y="95">operator_error</text>
+</a>
+</g>
+<path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 244.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="non_associative_chain"><h2>non_associative_chain</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="non_associative_chain railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 862 80" width="862">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 30v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 40h10" />
+<g class="sequence">
+<path d="M50 40h0" />
+<path d="M812 40h0" />
+<g class="non-terminal">
+<path d="M50 40h0" />
+<path d="M274 40h0" />
+<rect height="22" width="224" x="50" y="29" />
+<a xlink:href="#non_associative_operator"><text x="162" y="44">non_associative_operator</text>
+</a>
+</g>
+<path d="M274 40h10" />
+<path d="M284 40h10" />
+<g class="non-terminal">
+<path d="M294 40h0" />
+<path d="M518 40h0" />
+<rect height="22" width="224" x="294" y="29" />
+<a xlink:href="#non_associative_operator"><text x="406" y="44">non_associative_operator</text>
+</a>
+</g>
+<path d="M518 40h10" />
+<g class="choice">
+<path d="M528 40h0" />
+<path d="M812 40h0" />
+<path d="M528 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M548 20h244" />
+</g>
+<path d="M792 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M528 40h20" />
+<g class="one-or-more">
+<path d="M548 40h0" />
+<path d="M792 40h0" />
+<path d="M548 40h10" />
+<g class="non-terminal">
+<path d="M558 40h0" />
+<path d="M782 40h0" />
+<rect height="22" width="224" x="558" y="29" />
+<a xlink:href="#non_associative_operator"><text x="670" y="44">non_associative_operator</text>
+</a>
+</g>
+<path d="M782 40h10" />
+<path d="M558 40a10 10 0 0 0 -10 10v0a10 10 0 0 0 10 10" />
+<g class="skip">
+<path d="M558 60h224" />
+</g>
+<path d="M782 60a10 10 0 0 0 10 -10v0a10 10 0 0 0 -10 -10" />
+</g>
+<path d="M792 40h20" />
+</g>
+</g>
+<path d="M812 40h10" />
+<path class="end" d="M 822 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="non_associative_operator"><h2>non_associative_operator</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="non_associative_operator railroad diagram"><svg class="railroad-diagram" height="212" viewBox="0 0 310 212" width="310">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M270 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h8.5" />
+<path d="M241.5 31h8.5" />
+<rect height="22" width="173" x="68.5" y="20" />
+<a xlink:href="#name_binding_level"><text x="155" y="35">name_binding_level</text>
+</a>
+</g>
+<path d="M250 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h38.25" />
+<path d="M211.75 61h38.25" />
+<rect height="22" width="113.5" x="98.25" y="50" />
+<a xlink:href="#arrow_level"><text x="155" y="65">arrow_level</text>
+</a>
+</g>
+<path d="M250 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M250 91h0" />
+<rect height="22" width="190" x="60" y="80" />
+<a xlink:href="#postfix_prefix_level"><text x="155" y="95">postfix_prefix_level</text>
+</a>
+</g>
+<path d="M250 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M233 121h17" />
+<rect height="22" width="156" x="77" y="110" />
+<a xlink:href="#left_arrow_level"><text x="155" y="125">left_arrow_level</text>
+</a>
+</g>
+<path d="M250 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h38.25" />
+<path d="M211.75 151h38.25" />
+<rect height="22" width="113.5" x="98.25" y="140" />
+<a xlink:href="#colon_level"><text x="155" y="155">colon_level</text>
+</a>
+</g>
+<path d="M250 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h34" />
+<path d="M216 181h34" />
+<rect height="22" width="122" x="94" y="170" />
+<a xlink:href="#spread_level"><text x="155" y="185">spread_level</text>
+</a>
+</g>
+<path d="M250 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 270 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="error_operator_binding"><h2>error_operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="error_operator_binding railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="non-terminal">
+<path d="M50 31h0" />
+<path d="M189 31h0" />
+<rect height="22" width="139" x="50" y="20" />
+<a xlink:href="#operator_error"><text x="119.5" y="35">operator_error</text>
+</a>
+</g>
+<path d="M189 31h10" />
+<path class="end" d="M 199 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="parse_diagnostic"><h2>parse_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parse_diagnostic railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 318.5 122" width="318.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M278.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h12.75" />
+<path d="M245.75 31h12.75" />
+<rect height="22" width="173" x="72.75" y="20" />
+<a xlink:href="#lexical_diagnostic"><text x="159.25" y="35">lexical_diagnostic</text>
+</a>
+</g>
+<path d="M258.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h8.5" />
+<path d="M250 61h8.5" />
+<rect height="22" width="181.5" x="68.5" y="50" />
+<a xlink:href="#grouping_diagnostic"><text x="159.25" y="65">grouping_diagnostic</text>
+</a>
+</g>
+<path d="M258.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h0" />
+<path d="M258.5 91h0" />
+<rect height="22" width="198.5" x="60" y="80" />
+<a xlink:href="#precedence_diagnostic"><text x="159.25" y="95">precedence_diagnostic</text>
+</a>
+</g>
+<path d="M258.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 278.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="lexical_diagnostic"><h2>lexical_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="lexical_diagnostic railroad diagram"><svg class="railroad-diagram" height="302" viewBox="0 0 454.5 302" width="454.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M414.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h59.5" />
+<path d="M335 31h59.5" />
+<rect height="22" width="215.5" x="119.5" y="20" />
+<a xlink:href="#invalid_utf8_diagnostic"><text x="227.25" y="35">invalid_utf8_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h17" />
+<path d="M377.5 61h17" />
+<rect height="22" width="300.5" x="77" y="50" />
+<a xlink:href="#invalid_unicode_escape_diagnostic"><text x="227.25" y="65">invalid_unicode_escape_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h25.5" />
+<path d="M369 91h25.5" />
+<rect height="22" width="283.5" x="85.5" y="80" />
+<a xlink:href="#unterminated_literal_diagnostic"><text x="227.25" y="95">unterminated_literal_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 121h17" />
+<path d="M377.5 121h17" />
+<rect height="22" width="300.5" x="77" y="110" />
+<a xlink:href="#invalid_literal_escape_diagnostic"><text x="227.25" y="125">invalid_literal_escape_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 151h8.5" />
+<path d="M386 151h8.5" />
+<rect height="22" width="317.5" x="68.5" y="140" />
+<a xlink:href="#invalid_character_length_diagnostic"><text x="227.25" y="155">invalid_character_length_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 181h0" />
+<path d="M394.5 181h0" />
+<rect height="22" width="334.5" x="60" y="170" />
+<a xlink:href="#unterminated_block_comment_diagnostic"><text x="227.25" y="185">unterminated_block_comment_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 211h17" />
+<path d="M377.5 211h17" />
+<rect height="22" width="300.5" x="77" y="200" />
+<a xlink:href="#unrecognized_character_diagnostic"><text x="227.25" y="215">unrecognized_character_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 211a10 10 0 0 0 10 -10v-160a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v190a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 241h51" />
+<path d="M343.5 241h51" />
+<rect height="22" width="232.5" x="111" y="230" />
+<a xlink:href="#invalid_number_diagnostic"><text x="227.25" y="245">invalid_number_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 241a10 10 0 0 0 10 -10v-190a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v220a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 271h38.25" />
+<path d="M356.25 271h38.25" />
+<rect height="22" width="258" x="98.25" y="260" />
+<a xlink:href="#touching_operands_diagnostic"><text x="227.25" y="275">touching_operands_diagnostic</text>
+</a>
+</g>
+<path d="M394.5 271a10 10 0 0 0 10 -10v-220a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 414.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="grouping_diagnostic"><h2>grouping_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="grouping_diagnostic railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 471.5 92" width="471.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M431.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h0" />
+<path d="M411.5 31h0" />
+<rect height="22" width="351.5" x="60" y="20" />
+<a xlink:href="#unexpected_closing_delimiter_diagnostic"><text x="235.75" y="35">unexpected_closing_delimiter_diagnostic</text>
+</a>
+</g>
+<path d="M411.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h12.75" />
+<path d="M398.75 61h12.75" />
+<rect height="22" width="326" x="72.75" y="50" />
+<a xlink:href="#missing_closing_delimiter_diagnostic"><text x="235.75" y="65">missing_closing_delimiter_diagnostic</text>
+</a>
+</g>
+<path d="M411.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 431.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="precedence_diagnostic"><h2>precedence_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="precedence_diagnostic railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 463 122" width="463">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M423 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h25.5" />
+<path d="M377.5 31h25.5" />
+<rect height="22" width="292" x="85.5" y="20" />
+<a xlink:href="#non_associative_chain_diagnostic"><text x="231.5" y="35">non_associative_chain_diagnostic</text>
+</a>
+</g>
+<path d="M403 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M403 61h0" />
+<rect height="22" width="343" x="60" y="50" />
+<a xlink:href="#unknown_operator_precedence_diagnostic"><text x="231.5" y="65">unknown_operator_precedence_diagnostic</text>
+</a>
+</g>
+<path d="M403 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="non-terminal">
+<path d="M60 91h8.5" />
+<path d="M394.5 91h8.5" />
+<rect height="22" width="326" x="68.5" y="80" />
+<a xlink:href="#invalid_operator_sequence_diagnostic"><text x="231.5" y="95">invalid_operator_sequence_diagnostic</text>
+</a>
+</g>
+<path d="M403 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 423 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_utf8_diagnostic"><h2>invalid_utf8_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_utf8_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 222 62" width="222">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M172 31h0" />
+<rect height="22" rx="10" ry="10" width="122" x="50" y="20" />
+<text x="111" y="35">invalid-utf8</text>
+</g>
+<path d="M172 31h10" />
+<path class="end" d="M 182 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_unicode_escape_diagnostic"><h2>invalid_unicode_escape_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_unicode_escape_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 307 62" width="307">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M257 31h0" />
+<rect height="22" rx="10" ry="10" width="207" x="50" y="20" />
+<text x="153.5" y="35">invalid-unicode-escape</text>
+</g>
+<path d="M257 31h10" />
+<path class="end" d="M 267 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unterminated_literal_diagnostic"><h2>unterminated_literal_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unterminated_literal_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 290 62" width="290">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M240 31h0" />
+<rect height="22" rx="10" ry="10" width="190" x="50" y="20" />
+<text x="145" y="35">unterminated-literal</text>
+</g>
+<path d="M240 31h10" />
+<path class="end" d="M 250 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_literal_escape_diagnostic"><h2>invalid_literal_escape_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_literal_escape_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 307 62" width="307">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M257 31h0" />
+<rect height="22" rx="10" ry="10" width="207" x="50" y="20" />
+<text x="153.5" y="35">invalid-literal-escape</text>
+</g>
+<path d="M257 31h10" />
+<path class="end" d="M 267 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_character_length_diagnostic"><h2>invalid_character_length_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_character_length_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 324 62" width="324">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M274 31h0" />
+<rect height="22" rx="10" ry="10" width="224" x="50" y="20" />
+<text x="162" y="35">invalid-character-length</text>
+</g>
+<path d="M274 31h10" />
+<path class="end" d="M 284 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unterminated_block_comment_diagnostic"><h2>unterminated_block_comment_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unterminated_block_comment_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 341 62" width="341">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M291 31h0" />
+<rect height="22" rx="10" ry="10" width="241" x="50" y="20" />
+<text x="170.5" y="35">unterminated-block-comment</text>
+</g>
+<path d="M291 31h10" />
+<path class="end" d="M 301 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unrecognized_character_diagnostic"><h2>unrecognized_character_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unrecognized_character_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 307 62" width="307">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M257 31h0" />
+<rect height="22" rx="10" ry="10" width="207" x="50" y="20" />
+<text x="153.5" y="35">unrecognized-character</text>
+</g>
+<path d="M257 31h10" />
+<path class="end" d="M 267 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_number_diagnostic"><h2>invalid_number_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_number_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M189 31h0" />
+<rect height="22" rx="10" ry="10" width="139" x="50" y="20" />
+<text x="119.5" y="35">invalid-number</text>
+</g>
+<path d="M189 31h10" />
+<path class="end" d="M 199 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="touching_operands_diagnostic"><h2>touching_operands_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="touching_operands_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 264.5 62" width="264.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M214.5 31h0" />
+<rect height="22" rx="10" ry="10" width="164.5" x="50" y="20" />
+<text x="132.25" y="35">touching-operands</text>
+</g>
+<path d="M214.5 31h10" />
+<path class="end" d="M 224.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unexpected_closing_delimiter_diagnostic"><h2>unexpected_closing_delimiter_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unexpected_closing_delimiter_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 358 62" width="358">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M308 31h0" />
+<rect height="22" rx="10" ry="10" width="258" x="50" y="20" />
+<text x="179" y="35">unexpected-closing-delimiter</text>
+</g>
+<path d="M308 31h10" />
+<path class="end" d="M 318 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="missing_closing_delimiter_diagnostic"><h2>missing_closing_delimiter_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="missing_closing_delimiter_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 332.5 62" width="332.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M282.5 31h0" />
+<rect height="22" rx="10" ry="10" width="232.5" x="50" y="20" />
+<text x="166.25" y="35">missing-closing-delimiter</text>
+</g>
+<path d="M282.5 31h10" />
+<path class="end" d="M 292.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="non_associative_chain_diagnostic"><h2>non_associative_chain_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="non_associative_chain_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 375 62" width="375">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M325 31h0" />
+<rect height="22" rx="10" ry="10" width="275" x="50" y="20" />
+<text x="187.5" y="35">non-associative-operator-chain</text>
+</g>
+<path d="M325 31h10" />
+<path class="end" d="M 335 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="unknown_operator_precedence_diagnostic"><h2>unknown_operator_precedence_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="unknown_operator_precedence_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 349.5 62" width="349.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M299.5 31h0" />
+<rect height="22" rx="10" ry="10" width="249.5" x="50" y="20" />
+<text x="174.75" y="35">unknown-operator-precedence</text>
+</g>
+<path d="M299.5 31h10" />
+<path class="end" d="M 309.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="invalid_operator_sequence_diagnostic"><h2>invalid_operator_sequence_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="invalid_operator_sequence_diagnostic railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 332.5 62" width="332.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<path d="M40 31h10" />
+<g class="terminal">
+<path d="M50 31h0" />
+<path d="M282.5 31h0" />
+<rect height="22" rx="10" ry="10" width="232.5" x="50" y="20" />
+<text x="166.25" y="35">invalid-operator-sequence</text>
+</g>
+<path d="M282.5 31h10" />
+<path class="end" d="M 292.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="parse_status"><h2>parse_status</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parse_status railroad diagram"><svg class="railroad-diagram" height="92" viewBox="0 0 208 92" width="208">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M168 31h0" />
+<path d="M40 31h20" />
+<g class="terminal">
+<path d="M60 31h0" />
+<path d="M148 31h0" />
+<rect height="22" rx="10" ry="10" width="88" x="60" y="20" />
+<text x="104" y="35">complete</text>
+</g>
+<path d="M148 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M60 61h12.75" />
+<path d="M135.25 61h12.75" />
+<rect height="22" rx="10" ry="10" width="62.5" x="72.75" y="50" />
+<text x="104" y="65">error</text>
+</g>
+<path d="M148 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 168 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+</main></body>
+</html>
