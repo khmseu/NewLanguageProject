@@ -1,0 +1,390 @@
+(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
+
+(* Complete syntax of the implemented core lexer.
+   Unicode property names, the NFC/NFKC normalizer, and malformed UTF-8
+   maximal-subpart recovery are defined by the implementation contracts below.
+   A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.
+*)
+
+lexed_source
+  = [ initial_utf8_bom ], { core_item }, EOF ;
+
+core_item
+  = core_token
+  | core_trivia
+  | unsupported_region ;
+
+(* UTF-8 source processing *)
+
+initial_utf8_bom
+  = ? three bytes EF BB BF at byte offset zero ? ;
+
+source_unit
+  = valid_unicode_scalar
+  | utf8_replacement_unit ;
+
+translated_source
+  = { translated_unit } ;
+
+translated_unit
+  = ordinary_source_unit
+  | translated_unicode_escape
+  | invalid_unicode_escape_unit ;
+
+ordinary_source_unit
+  = ? one decoded Unicode scalar ? ;
+
+translated_unicode_escape
+  = backslash, 'u', 4 hexadecimal_digit
+  | backslash, 'U', 8 hexadecimal_digit ;
+
+invalid_unicode_escape_unit
+  = replacement_character ;
+
+(* Global escape translation is one pass. Escape output is not reprocessed.
+   \u and \U are eligible only when escape eligibility is true:
+   eligible = previous_output_was_escape OR trailing_backslashes_is_even.
+   Malformed or non-scalar escapes consume their fixed-width candidate and
+   produce U+FFFD; malformed UTF-8 remains diagnosed independently.
+*)
+
+hexadecimal_digit
+  = decimal_digit
+  | 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
+  | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' ;
+
+unicode_scalar
+  = ? a scalar value, excluding surrogate code points ? ;
+
+replacement_character
+  = ? U+FFFD ? ;
+
+(* Whitespace and comments *)
+
+core_trivia
+  = bom_trivia
+  | whitespace_trivia
+  | line_comment
+  | block_comment ;
+
+bom_trivia
+  = initial_utf8_bom ;
+
+whitespace_trivia
+  = unicode_white_space, { unicode_white_space } ;
+
+unicode_white_space
+  = ? one code point with Unicode 18.0.0 White_Space property ? ;
+
+line_comment
+  = '//', { not_hard_line_break } ;
+
+block_comment
+  = '/*', { block_comment_unit }, '*/'
+  | '/*', { block_comment_unit } ;
+
+block_comment_unit
+  = ? any translated scalar except the closing '*' '/' pair ? ;
+
+not_hard_line_break
+  = ? one scalar that is not LF, CR, VT, FF, NEL, LS or PS ? ;
+
+hard_line_break
+  = LF
+  | CR
+  | CR, LF
+  | VT
+  | FF
+  | NEL
+  | LS
+  | PS ;
+
+LF = ? U+000A ? ;
+CR = ? U+000D ? ;
+VT = ? U+000B ? ;
+FF = ? U+000C ? ;
+NEL = ? U+0085 ? ;
+LS = ? U+2028 ? ;
+PS = ? U+2029 ? ;
+
+(* Core token recognition *)
+
+core_token
+  = identifier_token
+  | operator_token
+  | delimiter_token
+  | character_token
+  | string_token
+  | raw_string_token
+  | number_token
+  | lexical_error_token ;
+
+identifier_token
+  = xid_start, { xid_continue } ;
+
+xid_start
+  = ? one Unicode 18.0.0 XID_Start scalar ? ;
+
+xid_continue
+  = ? one Unicode 18.0.0 XID_Continue scalar ? ;
+
+delimiter_token
+  = '(' | ')' | '{' | '}' | '[' | ']' ;
+
+identifier_metadata
+  = translated_identifier, NFC_identifier, NFKC_identifier ;
+
+translated_identifier
+  = identifier_token ;
+
+NFC_identifier
+  = ? NFC(Unicode 18.0.0, identifier token text) ? ;
+
+NFKC_identifier
+  = ? NFKC(Unicode 18.0.0, identifier token text) ? ;
+
+(* Operators are matched longest-first. The list is fixed and exhaustive.
+   No keyword token kinds exist.
+*)
+
+operator_token
+  = '...'
+  | '<<=' | '>>=' | '::='
+  | '++' | '--' | '**' | '<<' | '>>'
+  | '<=' | '>=' | '==' | '!=' | '&&' | '||'
+  | '<-' | '->' | ':='
+  | '+=' | '-=' | '*=' | '/=' | '%='
+  | '&=' | '|=' | '^=' | '::'
+  | '!' | '~' | '*' | '/' | '%' | '+' | '-'
+  | '&' | '^' | '|' | '<' | '>' | '=' | ':'
+  | '?' | '#' | '.' | '@' | ',' | ';' ;
+
+(* Literals *)
+
+character_token
+  = "'", ordinary_character_content, "'" ;
+
+string_token
+  = '"', ordinary_string_content, '"' ;
+
+ordinary_character_content
+  = { ordinary_content_unit } ;
+
+ordinary_string_content
+  = { ordinary_string_unit } ;
+
+ordinary_content_unit
+  = ? any scalar except "'", backslash or hard_line_break ?
+  | ordinary_escape ;
+
+ordinary_string_unit
+  = ? any scalar except '"', backslash or hard_line_break ?
+  | ordinary_escape
+  | backslash, hard_line_break, { ' ' | '\t' } ;
+
+ordinary_escape
+  = backslash, simple_escape
+  | backslash, 'c', control_character
+  | backslash, 'x', '{', [ hexadecimal_digit, { hexadecimal_digit } ], '}'
+  | backslash, 'N', '{', unicode_character_name_or_alias, '}' ;
+
+backslash = ? U+005C reverse solidus ? ;
+
+simple_escape
+  = 'a' | 'b' | 'e' | 'f' | 'n' | 'r' | 't' | 'v'
+  | "'" | '"' | ? U+005C reverse solidus ? ;
+
+control_character
+  = ? one scalar U+003F through U+007E in the cX escape ? ;
+
+unicode_character_name_or_alias
+  = ? one Unicode 18.0.0 character name or official alias
+    from a name lookup whose result is a Unicode scalar ? ;
+
+(* Ordinary literal text is NFC-normalized before ordinary escape decoding.
+   Escapes are not applied again to normalize decoded output.
+   Invalid escapes use U+FFFD in a best-effort value and produce a diagnostic.
+   Character values must decode to exactly one Unicode scalar.
+*)
+
+raw_string_token
+  = '`', raw_tag, '"', raw_string_content, '"', raw_tag, '`' ;
+
+raw_tag
+  = { ASCII_letter | ASCII_digit | '_' } ;
+
+raw_string_content
+  = { raw_content_unit } ;
+
+raw_content_unit
+  = not_raw_closer
+  | hard_line_break ;
+
+not_raw_closer
+  = ? any scalar not beginning the exact closing '"', raw_tag, '`' sequence ? ;
+
+(* Raw strings require the complete ASCII-tag opener. Raw tags have no
+   length limit. In raw values, line endings become LF and backslashes,
+   including ordinary escape-looking text, remain literal.
+   Global Unicode escape translation has already occurred.
+*)
+
+(* Unified numeric candidate recognition *)
+
+number_token
+  = decimal_integer
+  | decimal_float
+  | prefixed_integer
+  | hexadecimal_float
+  | radix_integer ;
+
+decimal_integer
+  = decimal_field, [ suffix ] ;
+
+decimal_field
+  = decimal_digit, { decimal_digit | '_' } ;
+
+decimal_float
+  = decimal_point_significand, [ decimal_exponent ], [ suffix ]
+  | decimal_field, decimal_exponent, [ suffix ]
+  | '.', decimal_field, [ decimal_exponent ], [ suffix ] ;
+
+decimal_significand
+  = decimal_field
+  | decimal_field, '.', permissive_decimal_component
+  | '.', decimal_field ;
+
+decimal_point_significand
+  = decimal_field, '.', permissive_decimal_component
+  | '.', decimal_field ;
+
+decimal_exponent
+  = ('e' | 'E'), [ '+' | '-' ], exponent_field ;
+
+exponent_field
+  = decimal_digit, { decimal_digit | '_' } ;
+
+prefixed_integer
+  = ('0b' | '0B'), binary_component, [ suffix ]
+  | ('0o' | '0O'), octal_component, [ suffix ]
+  | ('0d' | '0D'), decimal_component, [ suffix ]
+  | ('0x' | '0X'), hexadecimal_component, [ suffix ] ;
+
+binary_component
+  = { binary_digit | '_' } ;
+
+octal_component
+  = { octal_digit | '_' } ;
+
+decimal_component
+  = { decimal_digit | '_' } ;
+
+hexadecimal_component
+  = { hexadecimal_digit | '_' } ;
+
+hexadecimal_float
+  = ('0x' | '0X'), hexadecimal_significand,
+    ('p' | 'P'), [ '+' | '-' ], exponent_field, [ suffix ] ;
+
+hexadecimal_significand
+  = hexadecimal_component
+  | hexadecimal_component, '.', permissive_hex_component
+  | '.', hexadecimal_component ;
+
+permissive_decimal_component
+  = { ASCII_alphanumeric | '_' } ;
+
+permissive_hex_component
+  = { ASCII_alphanumeric | '_' } ;
+
+radix_integer
+  = radix_field, '#', radix_digits ;
+
+radix_field
+  = decimal_digit, { decimal_digit | '_' } ;
+
+radix_digits
+  = ASCII_alphanumeric, { ASCII_alphanumeric | '_' },
+    [ '#', numeric_suffix ] ;
+
+numeric_suffix
+  = ASCII_alphanumeric, { ASCII_alphanumeric } ;
+
+suffix
+  = '#', numeric_suffix ;
+
+decimal_digit
+  = '0' | '1' | '2' | '3' | '4'
+  | '5' | '6' | '7' | '8' | '9' ;
+
+binary_digit = '0' | '1' ;
+octal_digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' ;
+
+ASCII_letter
+  = ? one ASCII letter A-Z or a-z ? ;
+
+ASCII_digit
+  = decimal_digit ;
+
+ASCII_alphanumeric
+  = ASCII_letter | ASCII_digit ;
+
+(* Candidate validation and disambiguation:
+   - A candidate begins with a decimal digit or '.' followed by a digit.
+   - In a radix field, the bounded base is decimal 2 through 36.
+   - An unmarked integer's leading zeroes remain decimal.
+   - 0b, 0o, 0d and 0x select bases 2, 8, 10 and 16 case-insensitively.
+   - Radix digits use ASCII 0-9 and case-insensitive A-Z.
+   - One underscore may separate digits; it may not start/end a component or double.
+   - Decimal floats require decimal points or e/E exponents.
+   - Hexadecimal floats require p/P exponents.
+   - Exponents may carry a sign and contain only decimal digits/separators.
+   - A numeric suffix is nonempty ASCII alphanumeric text.
+   - The first '#' after an unmarked integer value 2-36 selects radix notation;
+     a second '#' introduces the suffix. 0d forces decimal interpretation.
+   - The unified candidate is matched before component validation; invalid
+     incomplete or malformed candidates never fall back to shorter valid tokens.
+   - Invalid numeric candidates are error operands with invalid-number.
+*)
+
+lexical_error_token
+  = invalid_number_token
+  | touching_operand_token
+  | malformed_literal_token ;
+
+invalid_number_token
+  = ? one maximal numeric candidate that fails validation ? ;
+
+malformed_literal_token
+  = ? one malformed character, string, or raw-string candidate ? ;
+
+touching_operand_token
+  = identifier_or_number_candidate,
+    { identifier_or_number_candidate } ;
+
+identifier_or_number_candidate
+  = identifier_token
+  | number_token ;
+
+unsupported_region
+  = unsupported_scalar, { unsupported_scalar } ;
+
+unsupported_scalar
+  = ? one translated scalar with no core-token spelling and no source isError
+    encoding that scalar ? ;
+
+(* Lexing order and maximal matching:
+   1. initial BOM trivia
+   2. pinned Unicode whitespace
+   3. line comment
+   4. block comment
+   5. XID identifier
+   6. delimiter
+   7. unified numeric candidate
+   8. character, ordinary string, or complete raw-string candidate
+   9. longest fixed operator
+  10. unsupported fallback
+   Identifier/numeric touching runs merge into one error operand.
+   Unsupported and source-error runs use separate fallback rules.
+   Comments and whitespace separate but do not join surrounding tokens.
+*)

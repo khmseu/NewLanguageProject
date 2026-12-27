@@ -82,3 +82,12 @@ sequence; malformed delimiters and lexical errors are recovered with
 diagnostics, as shown in the retained parser overview. In that production,
 `Operator` is an explicit operator token or an inserted `APPLY`; an
 operator-classified error appears only in recovered input.
+
+## Next-language grammar
+
+The incomplete ordinary-language grammar in
+[Grammar.ebnf](design-research/Grammar.ebnf) has an indexed railroad reference in
+[Grammar-railroad.html](design-research/Grammar-railroad.html). It distinguishes
+approved source forms from tentative or unresolved productions and links
+references to the lexer and parser EBNF files where applicable. Regenerate it
+with `npm run railroad:grammar`.

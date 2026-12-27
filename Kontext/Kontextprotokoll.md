@@ -4068,3 +4068,99 @@ global and per-user levels.
 **Offen:** Project-level discovery, compiler/built-in location and defaults,
 macOS/Windows conventions when those platforms become supported, and
 precedence/merge rules across the four levels.
+
+### KP-182 - Table of contents added to the current language summary
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user request in this conversation; existing heading structure
+  inspected in [Language-Design-Current.md](../docs/design-research/Language-Design-Current.md).
+- Status: documentation navigation improvement; no language behavior or
+  decision changed.
+
+**Nutzerangabe / beschlossen:** Add a table of contents to
+[Language-Design-Current.md](../docs/design-research/Language-Design-Current.md)
+for easier navigation.
+
+**Belegt:** A Markdown table of contents now links to the eight major subject
+sections and the manifest-examples subsection.
+
+### KP-183 - ISO/IEC 14977 notation identified in Grammar.ebnf
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user request in this conversation.
+- Status: documentation clarification; no grammar production or implementation
+  behavior changed.
+
+**Nutzerangabe / beschlossen:** [Grammar.ebnf](../docs/design-research/Grammar.ebnf)
+starts with a comment stating that the file uses ISO/IEC 14977 : 1996(E) EBNF.
+
+**Belegt:** The file begins with the EBNF comment
+`(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)`.
+
+### KP-184 - Implemented lexer and parser syntax recorded in EBNF
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user request in this conversation; inspected lexer, parser,
+  structural CST, source-processing, Unicode, and operator-binding implementations.
+- Status: documentation of the current implemented front end; no compiler
+  implementation or language semantics changed.
+
+**Nutzerangabe / beschlossen:** Add complete syntax descriptions for what the
+lexer and parser implement to [Lexer.ebnf](../docs/design-research/Lexer.ebnf)
+and [Parser.ebnf](../docs/design-research/Parser.ebnf).
+
+**Belegt:** The lexer file records source preprocessing, Unicode escapes,
+trivia, comments, identifiers, literals, numeric candidates, longest matching,
+touching operands, and fallback regions. The parser file records delimiter
+grouping, EOF recovery, error collapse, minimal APPLY/EMPTY insertion,
+associativity and precedence, binary CST reduction, spread-prefix behavior,
+and parser diagnostics.
+
+### KP-185 - Next-language grammar draft added to Grammar.ebnf
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user request in this conversation; inspected
+  [Language-Design.md](../docs/design-research/Language-Design.md),
+  [Language-Design-Current.md](../docs/design-research/Language-Design-Current.md),
+  manifest schemas, and the implementation/semantic status recorded in context.
+- Status: incomplete documentation grammar; no semantic analyzer, parser
+  productions or runtime behavior changed.
+
+**Nutzerangabe / beschlossen:** Add the still-incomplete next grammar level as
+EBNF to [Grammar.ebnf](../docs/design-research/Grammar.ebnf).
+
+**Belegt:** The grammar now covers compilation-unit structure, name-first
+bindings, expression/type/function placeholders, flat/reference categories,
+tentative object and control-form shapes, package/import sketches, approved
+manifest structure and metadata, and semantic-only requirements. The file
+marks tentative adaptations separately and leaves unresolved URI, SemVer,
+identifier, type, inference, overload and lifetime details open.
+
+### KP-186 - Indexed railroad reference generated for Grammar.ebnf
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user request in this conversation; inspected the existing railroad
+  documentation and [Grammar.ebnf](../docs/design-research/Grammar.ebnf).
+- Status: documentation artifact added; no grammar semantics or implementation
+  behavior changed.
+
+**Nutzerangabe / beschlossen:** Create railroad diagrams for the productions
+in [Grammar.ebnf](../docs/design-research/Grammar.ebnf).
+
+**Belegt:** Added `npm run railroad:grammar` and the reproducible generator
+[generate-grammar-railroad.mjs](../scripts/generate-grammar-railroad.mjs).
+The generated [Grammar-railroad.html](../docs/design-research/Grammar-railroad.html)
+is linked from [railroad-diagrams.md](../docs/railroad-diagrams.md).
+
+### KP-187 - Railroad generator constructor bug corrected
+
+- Event/documentation date: 2026-12-26 (+01:00).
+- Source: user report that all generated Grammar railroad diagrams appeared
+  identical and did not reflect [Grammar.ebnf](../docs/design-research/Grammar.ebnf).
+- Status: rendering bug identified and corrected; no grammar semantics changed.
+
+**Belegt:** The generator passed the parsed component array as one
+`Diagram` argument, producing `[object Object]` in every representative SVG.
+It now passes components with spread arguments. Regeneration produced 124
+sections and 124 SVGs with distinct production labels and source expressions;
+no `[object Object]` text remains.

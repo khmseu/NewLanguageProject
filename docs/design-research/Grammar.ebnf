@@ -1,0 +1,285 @@
+(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
+(* NEXT-GRAMMAR LEVEL
+   This is the incomplete, ordinary-programming-language description layer
+   above Lexer.ebnf and Parser.ebnf. Terminal names such as identifier,
+   operator, literal, and group refer to their definitions in those files.
+
+   Approved productions describe DEC-011, DEC-019, DEC-020, DEC-063,
+   DEC-094, DEC-097 through DEC-103, and the related name-first bindings.
+   Tentative productions are marked as such and are not approved language
+   grammar or implemented syntax.
+*)
+(* 1. Compilation unit and source structure *)
+compilation_unit
+    = [ package_header ], { source_declaration };
+
+package_header
+    = identifier_application_package, qualified_name, ';';
+
+identifier_application_package
+    = 'package';
+
+source_declaration
+    = binding_declaration
+    | type_declaration
+    | control_statement
+    | expression_statement;
+
+qualified_name
+    = identifier, { '.', identifier };
+
+template_arguments
+    = '[', [ expression, { ',', expression } ], ']';
+
+template_parameters
+    = '[', [ binding_or_type_parameter, { ',', binding_or_type_parameter } ], ']';
+
+binding_or_type_parameter
+    = identifier
+    | binding_declaration;
+
+(* 2. Name-first bindings and declarations
+   Approved binding model. Exact inference, scope, visibility, type/initializer
+   distinction and declaration-versus-definition semantics remain incomplete.
+*)
+binding_declaration
+    = '#', identifier, ':', binding_subject
+    | '#', identifier, ':=', binding_subject
+    | '#', identifier, '::=', binding_subject;
+
+binding_subject
+    = type_expression
+    | initializer_expression;
+
+constant_binding
+    = '#', identifier, ':', [ template_parameters ], binding_subject;
+
+variable_binding
+    = '#', identifier, ':=', [ template_parameters ], binding_subject;
+
+type_declaration
+    = '#', identifier, '::=', [ template_parameters ], type_expression;
+
+initializer_expression
+    = expression;
+
+(* 3. Expressions, types and function forms *)
+expression
+    = ? expression syntax from Parser.ebnf, without new parser productions ?;
+
+expression_statement
+    = expression, ';';
+
+type_expression
+    = expression;
+
+name_or_member_type
+    = qualified_name, [ template_arguments ];
+
+function_expression
+    = '{', { source_statement }, '}';
+
+function_type
+    = '(', parameter_list, ')', '->', '(', return_list, ')';
+
+parameter_list
+    = [ parameter, { ',', parameter } ];
+
+parameter
+    = binding_declaration
+    | identifier
+    | rest_parameter;
+
+rest_parameter
+    = '...', '#', identifier, [ ':', type_expression ];
+
+return_list
+    = [ type_expression, { ',', type_expression } ];
+
+source_statement
+    = binding_declaration
+    | control_statement
+    | expression_statement;
+
+(* 4. Flat and reference type categories
+   These are semantic type categories, not approved concrete declarations.
+*)
+flat_type
+    = primitive_flat_type
+    | enum_type
+    | subrange_type
+    | set_type
+    | fixed_index_array_type
+    | struct_type;
+
+primitive_flat_type
+    = integer_type
+    | floating_point_type
+    | character_type;
+
+integer_type
+    = ? approved or predefined integer type name ?;
+
+floating_point_type
+    = ? approved or predefined floating-point type name ?;
+
+character_type
+    = ? approved or predefined character type name ?;
+
+enum_type
+    = 'enum', '{', enum_member, { ',', enum_member }, '}';
+
+enum_member
+    = identifier, [ '=', expression ];
+
+subrange_type
+    = 'subrange', expression, '...', expression;
+
+set_type
+    = 'set', '{', type_expression, '}';
+
+fixed_index_array_type
+    = 'array', '[', expression, ']', 'of', type_expression;
+
+struct_type
+    = 'struct', '{', { field_or_member_binding }, '}';
+
+field_or_member_binding
+    = binding_declaration, [ ';' ];
+
+reference_type
+    = 'Object'
+    | constructed_reference_type
+    | mixin_type;
+
+constructed_reference_type
+    = qualified_name, [ template_arguments ];
+
+mixin_type
+    = qualified_name, [ template_arguments ];
+
+reference_type_expression
+    = reference_type;
+
+field_collection
+    = '{', { named_field
+    | indexed_field }, '}';
+
+named_field
+    = binding_declaration, [ ';' ];
+
+indexed_field
+    = '[', expression, ']', ':', type_expression;
+
+(* 5. Object-model source forms
+   The following is a tentative source skeleton over approved object-model
+   concepts. Inheritance, modifiers, constructors, visibility, instantiation,
+   mixin realization and runtime semantics remain unresolved.
+*)
+module_declaration
+    = '#', identifier, '::=', 'class', '{', { class_member }, '}';
+
+class_declaration
+    = '#', identifier, '::=', 'class', [ template_parameters ], [ superclass_clause ], [ interface_clause ], '{', { class_member }, '}';
+
+superclass_clause
+    = 'extends', type_expression;
+
+interface_clause
+    = 'implements', type_expression, { ',', type_expression };
+
+class_member
+    = field_declaration
+    | method_declaration
+    | constructor_declaration
+    | nested_type_declaration
+    | ';';
+
+field_declaration
+    = binding_declaration, [ ';' ];
+
+nested_type_declaration
+    = class_declaration
+    | interface_declaration;
+
+interface_declaration
+    = '#', identifier, '::=', 'interface', [ template_parameters ], '{', { interface_member }, '}';
+
+interface_member
+    = method_signature
+    | nested_type_declaration
+    | ';';
+
+method_signature
+    = '#', identifier, ':', function_type, [ ';' ];
+
+method_declaration
+    = '#', identifier, ':', function_type, function_expression;
+
+constructor_declaration
+    = '#', identifier, ':', '(', parameter_list, ')', function_expression;
+
+(* 6. Tentative predefined-identifier control forms
+   These forms are a CST adaptation, not approved parser productions.
+   Braces are scopes and not unselected aggregate literals.
+*)
+control_statement
+    = if_statement
+    | while_statement
+    | for_statement
+    | return_statement
+    | throw_statement
+    | break_statement
+    | continue_statement
+    | try_statement;
+
+if_statement
+    = 'if', '(', expression, ')', block, [ 'else', block ], [ ';' ];
+
+while_statement
+    = 'while', '(', expression, ')', block, [ ';' ];
+
+for_statement
+    = 'for', '(', [ for_initializer ], ';', [ expression ], ';', [ for_update ], ')', block, [ ';' ];
+
+for_initializer
+    = expression
+    | binding_declaration;
+
+for_update
+    = expression;
+
+return_statement
+    = 'return', '(', [ expression, { ',', expression } ], ')', ';';
+
+throw_statement
+    = 'throw', '(', expression, ')', ';';
+
+break_statement
+    = 'break', ';';
+
+continue_statement
+    = 'continue', ';';
+
+try_statement
+    = 'try', block, { 'catch', '(', type_expression, ')', block }, [ 'finally', block ], [ ';' ];
+
+block
+    = '{', { source_statement }, '}';
+
+(* 7. Tentative name-first package and import forms
+   DEC-094 governs manifests, not source-language package headers.
+   The concrete header/export syntax below remains open.
+*)
+tentative_package_header
+    = 'package', qualified_name, ';';
+
+tentative_import_declaration
+    = 'import', qualified_name, ';';
+
+tentative_package_interface
+    = 'export', qualified_name, [ ';' ];
+
+(* Missing productions *)
+identifier
+    = ? an identifier_token from the Lexer ?;

@@ -1,0 +1,389 @@
+(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
+
+(* Complete syntax and construction rules of the implemented generic parser.
+   The parser consumes the core lexer stream and does not recognize keywords,
+   declarations, function constructs, AST meanings, or semantic legality.
+*)
+
+parsed_source
+  = parsed_sequence ;
+
+parsed_sequence
+  = structural_sequence,
+    [ precedence_expression ] ;
+
+structural_sequence
+  = trivia_only_sequence
+  | { trivia }, structural_entry, { trivia_or_structural_entry } ;
+
+trivia_only_sequence
+  = { trivia }, inserted_empty ;
+
+structural_entry
+  = source_operand
+  | inserted_empty
+  | parsed_group
+  | explicit_operator
+  | inserted_apply
+  | operand_error
+  | operator_error ;
+
+trivia_or_structural_entry
+  = trivia
+  | structural_entry ;
+
+trivia
+  = bom_trivia
+  | whitespace_trivia
+  | line_comment
+  | block_comment ;
+
+source_operand
+  = identifier_token
+  | number_token
+  | character_token
+  | string_token
+  | raw_string_token ;
+
+explicit_operator
+  = source_operator ;
+
+source_operator
+  = operator_token ;
+
+inserted_apply
+  = 'APPLY' ;
+
+inserted_empty
+  = 'EMPTY' ;
+
+operand_error
+  = lexer_operand_error
+  | unexpected_closer_error
+  | contextual_operand_error ;
+
+operator_error
+  = contextual_operator_error ;
+
+lexer_operand_error
+  = invalid_number_token
+  | malformed_literal_token
+  | touching_operand_token ;
+
+unexpected_closer_error
+  = ')' | ']' | '}' ;
+
+contextual_operand_error
+  = unsupported_error_run ;
+
+contextual_operator_error
+  = unsupported_error_run ;
+
+unsupported_error_run
+  = { unsupported_region | lexical_error_token | unexpected_closer_error
+      | trivia } ;
+
+(* Delimiter grouping *)
+
+parsed_group
+  = '(' , parsed_sequence , ')'
+  | '{' , parsed_sequence , '}'
+  | '[' , parsed_sequence , ']' ;
+
+eof_recovered_group
+  = '(' , parsed_sequence , synthetic_closer ')'
+  | '{' , parsed_sequence , synthetic_closer '}'
+  | '[' , parsed_sequence , synthetic_closer ']' ;
+
+synthetic_closer
+  = 'EOF closer insertion' ;
+
+delimiter_scope
+  = parsed_source
+  | eof_recovered_group
+  | parsed_group ;
+
+(* Group matching is innermost-first:
+   - '(' expects ')' ; '[' expects ']' ; '{' expects '}'.
+   - A matching closer closes the innermost open frame.
+   - A closer that mismatches or has no opener is preserved as an error.
+   - Each outstanding opener at EOF inserts its expected zero-width closer.
+   - Every group acts as one operand outside its interior sequence.
+*)
+
+(* Error collapse and alternation recovery *)
+
+recovered_error_run
+  = error_part, { { trivia }, error_part } ;
+
+error_part
+  = lexer_operand_error
+  | unsupported_region
+  | unexpected_closer_error ;
+
+(* Consecutive error parts separated only by trivia collapse across the trivia.
+   Trivia before or after a run remains at scope level.
+   A run containing a lexically designated operand error is forced to operand.
+   Other runs choose operand or operator by minimizing inserted APPLY/EMPTY
+   against fixed neighboring entries; tie prefers operand.
+*)
+
+minimal_alternating_sequence
+  = first_alternating_item,
+    { inserted_or_source_item, first_alternating_item } ;
+
+first_alternating_item
+  = operand
+  | inserted_empty;
+
+inserted_or_source_item
+  = operator
+  | operand ;
+
+operand
+  = source_operand
+  | parsed_group
+  | operand_error
+  | inserted_empty ;
+
+operator
+  = explicit_operator
+  | inserted_apply
+  | operator_error ;
+
+(* Alternation insertion rules:
+   - If an empty/trivia-only scope has no significant entries, insert EMPTY.
+   - If two operands would be adjacent, insert APPLY at the following operand
+     byte offset.
+   - If two operators would be adjacent, insert EMPTY at the following operator
+     byte offset.
+   - If the sequence ends in an operator, append EMPTY at the operator's end.
+   - Prefix and postfix operator forms use ordinary EMPTY insertion.
+   - ... at its start uses grouping's generic prefix behavior: EMPTY, then ...
+     as the operator, then the right operand.
+*)
+
+(* Precedence expression construction *)
+
+precedence_expression
+  = binary_expression
+  | source_operand
+  | inserted_empty
+  | operand_error
+  | parsed_group ;
+
+binary_expression
+  = precedence_expression, operator, precedence_expression ;
+
+(* Each scope is reduced independently. Delimiter groups are parsed after
+   their interior scope and become one operand in the containing scope.
+   The structural CST is retained even if no expression tree is produced.
+*)
+
+(* Operator binding, tightest to loosest:
+   smaller implementation priority values bind more tightly.
+*)
+
+operator_binding
+  = name_binding_level
+  | member_level
+  | arrow_level
+  | apply_level
+  | postfix_prefix_level
+  | exponent_level
+  | multiplicative_level
+  | additive_level
+  | shift_level
+  | bitwise_and_level
+  | bitwise_xor_level
+  | bitwise_or_level
+  | relational_level
+  | equality_level
+  | logical_and_level
+  | logical_or_level
+  | left_arrow_level
+  | conditional_level
+  | colon_level
+  | assignment_level
+  | spread_level
+  | comma_level
+  | sequence_level ;
+
+name_binding_level
+  = '#' ;
+
+member_level
+  = '.' ;
+
+arrow_level
+  = '->' ;
+
+apply_level
+  = inserted_apply ;
+
+postfix_prefix_level
+  = '!' | '++' | '--' | '~' ;
+
+exponent_level
+  = '**' ;
+
+multiplicative_level
+  = '*' | '/' | '%' ;
+
+additive_level
+  = '+' | '-' ;
+
+shift_level
+  = '<<' | '>>' ;
+
+bitwise_and_level
+  = '&' ;
+
+bitwise_xor_level
+  = '^' ;
+
+bitwise_or_level
+  = '|' ;
+
+relational_level
+  = '<' | '<=' | '>' | '>=' ;
+
+equality_level
+  = '==' | '!=' ;
+
+logical_and_level
+  = '&&' ;
+
+logical_or_level
+  = '||' ;
+
+left_arrow_level
+  = '<-' ;
+
+conditional_level
+  = '?' ;
+
+colon_level
+  = ':' | '::' ;
+
+assignment_level
+  = '=' | ':=' | '::='
+  | '+=' | '-=' | '*=' | '/=' | '%='
+  | '&=' | '|=' | '^=' | '<<=' | '>>=' ;
+
+spread_level
+  = '...' ;
+
+comma_level
+  = ',' ;
+
+sequence_level
+  = ';' ;
+
+(* Level associativity:
+   - '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
+     and level-21 chains: non-associative.
+   - '.' and all multiplicative, additive, shift, bitwise, relational,
+     equality, logical, comma, and sequence levels: left.
+   - '**', '?', ':', '::', assignment operators: right.
+   - APPLY: left.
+   Operators at one level share associativity.
+*)
+
+(* Operator precedence reduction *)
+
+shunting_yard_parse
+  = operand_stack, { source_or_inserted_operator, operand_stack } ;
+
+operand_stack
+  = precedence_expression ;
+
+source_or_inserted_operator
+  = explicit_operator
+  | inserted_apply
+  | operator_error ;
+
+(* Reduction rule:
+   with pending top operator P and incoming operator I:
+   reduce P before I when P.priority < I.priority;
+   reduce P before I at equal priority unless I is right-associative;
+   otherwise leave P pending.
+
+   Right-associative operators remain stacked at equal priority.
+   Equal-priority left-associative and non-associative operators reduce
+   immediately under the above rule. Ungrouped chains of equal non-associative
+   operators produce a non-associative-operator-chain diagnostic.
+*)
+
+non_associative_chain
+  = non_associative_operator,
+    non_associative_operator,
+    { non_associative_operator } ;
+
+non_associative_operator
+  = name_binding_level
+  | arrow_level
+  | postfix_prefix_level
+  | left_arrow_level
+  | colon_level
+  | spread_level ;
+
+(* Error operator binding:
+   operator-classified collapsed errors bind tighter than every source operator
+   and are left-associative for binary CST reduction.
+*)
+
+error_operator_binding
+  = operator_error ;
+
+(* Known-operator diagnostics:
+   @ has no precedence entry and, outside a future semantic grammar, produces
+   unknown-operator-precedence.
+   :: has a parser binding entry but is reserved and has no valid operands;
+   semantic validity is outside this parser.
+   Every malformed structural alternation produces invalid-operator-sequence.
+*)
+
+parse_diagnostic
+  = lexical_diagnostic
+  | grouping_diagnostic
+  | precedence_diagnostic ;
+
+lexical_diagnostic
+  = invalid_utf8_diagnostic
+  | invalid_unicode_escape_diagnostic
+  | unterminated_literal_diagnostic
+  | invalid_literal_escape_diagnostic
+  | invalid_character_length_diagnostic
+  | unterminated_block_comment_diagnostic
+  | unrecognized_character_diagnostic
+  | invalid_number_diagnostic
+  | touching_operands_diagnostic ;
+
+grouping_diagnostic
+  = unexpected_closing_delimiter_diagnostic
+  | missing_closing_delimiter_diagnostic ;
+
+precedence_diagnostic
+  = non_associative_chain_diagnostic
+  | unknown_operator_precedence_diagnostic
+  | invalid_operator_sequence_diagnostic ;
+
+invalid_utf8_diagnostic = 'invalid-utf8' ;
+invalid_unicode_escape_diagnostic = 'invalid-unicode-escape' ;
+unterminated_literal_diagnostic = 'unterminated-literal' ;
+invalid_literal_escape_diagnostic = 'invalid-literal-escape' ;
+invalid_character_length_diagnostic = 'invalid-character-length' ;
+unterminated_block_comment_diagnostic = 'unterminated-block-comment' ;
+unrecognized_character_diagnostic = 'unrecognized-character' ;
+invalid_number_diagnostic = 'invalid-number' ;
+touching_operands_diagnostic = 'touching-operands' ;
+unexpected_closing_delimiter_diagnostic = 'unexpected-closing-delimiter' ;
+missing_closing_delimiter_diagnostic = 'missing-closing-delimiter' ;
+non_associative_chain_diagnostic = 'non-associative-operator-chain' ;
+unknown_operator_precedence_diagnostic = 'unknown-operator-precedence' ;
+invalid_operator_sequence_diagnostic = 'invalid-operator-sequence' ;
+
+parse_status
+  = 'complete'
+  | 'error' ;

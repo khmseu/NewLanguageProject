@@ -18,11 +18,13 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --project tsconfig.build.json",
     "parse": "npm run --silent build && node dist/cli/main.js",
-    "smoke:exports": "npm run build && node tests/built-exports.mjs"
+    "smoke:exports": "npm run build && node tests/built-exports.mjs",
+    "railroad:grammar": "node scripts/generate-grammar-railroad.mjs"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
     "ajv": "8.20.0",
+    "railroad-diagrams": "^4.0.1",
     "typescript": "7.0.2",
     "vitest": "5.1.0"
   },

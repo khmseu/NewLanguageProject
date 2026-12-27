@@ -9,6 +9,18 @@ The detailed decision text and its qualifications are in
 [Operator binding](../operator-binding.md). This summary is not a replacement
 for either source.
 
+## Table of contents
+
+- [Language structure and implementation boundary](#language-structure-and-implementation-boundary)
+- [Source text, Unicode, and identifiers](#source-text-unicode-and-identifiers)
+- [Comments and literals](#comments-and-literals)
+- [Numeric literals](#numeric-literals)
+- [Expressions, delimiters, and operators](#expressions-delimiters-and-operators)
+- [Declarations, types, and name resolution](#declarations-types-and-name-resolution)
+- [Values and object model](#values-and-object-model)
+- [Packages and manifests](#packages-and-manifests)
+  - [Manifest examples](#manifest-examples)
+
 ## Language structure and implementation boundary
 
 - The language uses an operator/operand syntax model. The selected syntax for
