@@ -1,7 +1,8 @@
 # Current proposal grammars and frontend compatibility
 
 Assessment date: 2026-12-23, with the DEC-096 parser update noted below
-(2026-12-24). This report reassesses the user-selected
+(2026-12-24) and the DEC-104 operator update (2026-12-27). This report
+reassesses the user-selected
 [compilation-unit proposal](../Proposals/cu_files.ye) together with the
 [Java-type proposal](../Proposals/javatypes.ye) against the current TypeScript
 frontend and approved decisions in the [Language Design](./design-research/Language-Design.md).
@@ -14,10 +15,13 @@ forward unless restated and rechecked here.
 **DEC-096 update:** The name-declaration marker is now `#name`, retaining the
 former tightest non-associative precedence. Numeric radix/suffix interpretation
 of `#` is unchanged; an unconsumed `#` after a numeric candidate is now an
-operator. `@` remains a lexer token but has no expression precedence, so Java
-annotation spellings such as `@Ann` do not currently produce a complete
-expression tree. The lexer/parser change has focused regression tests; this
-update does not rerun the 14 historical proposal probes.
+operator. The lexer/parser change has focused regression tests; this update
+does not rerun the 14 historical proposal probes.
+
+**DEC-104 update:** `@` is now a left-associative attribute-application
+operator between `APPLY` and `!`. Java annotation productions and semantic
+validation remain unapproved; the generic parser treats `@Ann` as an
+attribute-application tree with an implicit `EMPTY` left operand.
 
 ## Bottom line
 
@@ -162,7 +166,7 @@ parser.
 | Classes, interfaces, structs, enums and modifiers             | These forms are relevant to the approved broad model in DEC-019, but the exact Java-shaped syntax and meanings remain unapproved. The frontend produces generic application and brace-group trees, not declaration nodes or scopes with Java member categories. Class definitions and inheritance forms need mapping into approved bindings/semantics, not assumed acceptance.                                                              |
 | Java type parameters and arguments                            | The proposal uses `<...>`, but DEC-011/063 selects `[...]` for templates. The current lexer treats `<` and `>` as operators; nested closing `>>` is one shift token. Do not reinterpret comparison/shift trees as Java generics. Bounds, wildcards, and diamond syntax are not selected.                                                                                                                                                    |
 | Arrays, dimensions, and indexing                              | Square brackets form generic delimiter groups and are assigned template roles by DEC-011/063. The parser sees `a[i]` as application to a group, not a dedicated indexing node. No array-indexing meaning or precedence is established by that tree. Java dimension and initializer syntax is not reproduced by the generic parser.                                                                                                          |
-| Annotations                                                   | `@` remains a lexer token, but DEC-096 removes it from expression precedence; `@Ann` therefore gets an unknown-precedence parse error, not an expression tree. Java annotations and `@interface` are not approved or implemented by virtue of tokenization.                                                                                                                                                                                 |
+| Annotations                                                   | This assessment predates DEC-104. `@Ann` now parses as a generic attribute-application tree, but Java annotation declarations and `@interface` are not approved or implemented by virtue of that tree.                                                                                                                                                                                                                                                                                    |
 | Java lambdas and function arrows                              | DEC-037/066 selects non-associative `->`; the approved uses include function types and definitions, with additional details open. Java's expression-bodied lambda does not bind its right-hand expression as the proposal intends. A Java-style nested unparenthesized lambda chain is rejected by the current parser.                                                                                                                      |
 | `::` method references                                        | The current parser builds a `::` binary operator tree, but DEC-050/074 reserves `::` with no valid operands; semantic analysis is to diagnose its use. A syntactically complete tree is not a valid method-reference meaning.                                                                                                                                                                                                               |
 | Java unary and postfix expressions                            | DEC-010/073 represents prefix/postfix uses through ordinary operators and `EMPTY`, not recursive Java unary productions. Current binding deliberately retains the unusual tree for `a * -b` (DEC-065). Java unary grammar is not matched by accepting its tokens.                                                                                                                                                                           |
@@ -232,11 +236,13 @@ question from SEM-003 is newly approved by the name matches above.
 
 ## Historical frontend probes (2026-12-23)
 
-These exact inputs and outputs record the built frontend before DEC-096.
+These exact inputs and outputs record the built frontend before DEC-096 and
+DEC-104.
 Every row was checked then for parser status, diagnostic codes, and the shown
 tree; the error row was checked for its diagnostic as well. The `@x` binding
-row is superseded: current binding syntax uses `#x`, and `@` has no expression
-precedence. See the DEC-096 update above and KP-154 for current behavior.
+row is superseded: current binding syntax uses `#x`, and `@` now has the
+attribute-application role. See the DEC-096/104 updates above and KP-154/KP-193
+for current behavior.
 
 | Source               | Status / diagnostics                         | Actual tree                                              |
 | -------------------- | -------------------------------------------- | -------------------------------------------------------- |

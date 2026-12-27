@@ -118,30 +118,35 @@ for either source.
   | 2     | `.`                                            | Left            |
   | 3     | `->`                                           | Non-associative |
   | 4     | implicit `APPLY`                               | Left            |
-  | 5     | `!`, `++`, `--`, `~`                           | Non-associative |
-  | 6     | `**`                                           | Right           |
-  | 7     | `*`, `/`, `%`                                  | Left            |
-  | 8     | `+`, `-`                                       | Left            |
-  | 9     | `<<`, `>>`                                     | Left            |
-  | 10–12 | `&`; `^`; `\|`                                 | Left            |
-  | 13–16 | `<`, `<=`, `>`, `>=`; `==`, `!=`; `&&`; `\|\|` | Left            |
-  | 17    | `<-`                                           | Non-associative |
-  | 18    | `?`                                            | Right           |
-  | 19    | `:`, `::`                                      | Right           |
-  | 20    | `=`, `:=`, `::=`, compound assignments         | Right           |
-  | 21    | `...`                                          | Non-associative |
-  | 22    | `,`                                            | Left            |
-  | 23    | `;`                                            | Left            |
+  | 5     | `@`                                            | Left            |
+  | 6     | `!`, `++`, `--`, `~`                           | Non-associative |
+  | 7     | `**`                                           | Right           |
+  | 8     | `*`, `/`, `%`                                  | Left            |
+  | 9     | `+`, `-`                                       | Left            |
+  | 10    | `<<`, `>>`                                     | Left            |
+  | 11–13 | `&`; `^`; `\|`                                 | Left            |
+  | 14–17 | `<`, `<=`, `>`, `>=`; `==`, `!=`; `&&`; `\|\|` | Left            |
+  | 18    | `<-`                                           | Non-associative |
+  | 19    | `?`                                            | Right           |
+  | 20    | `:`, `::`                                      | Right           |
+  | 21    | `=`, `:=`, `::=`, compound assignments         | Right           |
+  | 22    | `...`                                          | Non-associative |
+  | 23    | `,`                                            | Left            |
+  | 24    | `;`                                            | Left            |
 
 - Operators at a shared level share its associativity. Ungrouped chains of
   non-associative operators are rejected. The conditional then-branch requires
   parentheses when it contains another conditional.
+- `@` applies a right-side attribute function to the left expression. It is
+  left-associative between `APPLY` and `!`; `@ #name` with no left operand
+  defines an attribute function.
 - `...` is prefix spread: it has an implicit `EMPTY` left operand and a
   required right operand. Its legal semantic contexts are not defined here.
 - `#name` is the required left operand for the binding meanings of `:`
   (constant), `:=` (variable), and `::=` (type). `:` also separates
   conditional arms. `::` is reserved, parses as an operator, and has no valid
-  operands. `@` remains lexically recognized but has no expression precedence.
+  operands. Attribute-function parsing is generic; semantic validation and
+  execution are not implemented by the frontend.
 
 ## Declarations, types, and name resolution
 

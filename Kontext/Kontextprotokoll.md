@@ -4242,3 +4242,31 @@ table cells, replaced inline HTML operator markup, corrected graph heading level
 and expressed the required trailing space in the license prefix in prose.
 Trunk 1.31.0 Markdown lint and Prettier passed on all five affected documents;
 `git diff --check` passed.
+
+### KP-193 - Add the attribute-application operator
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user's current request in this conversation.
+- Status: DEC-104 approved, implemented, documented, and tested.
+
+**Nutzerangabe / beschlossen:** Add `@` as a left-associative operator between
+implicit `APPLY` and `!`. Its left side is the expression being operated on;
+its right side is an attribute function, with or without parameters. With no
+left operand, `@ #name` defines an attribute function.
+
+**Ableitung / scope:** The frontend follows its approved generic operator and
+operand model: parameterized function forms use ordinary implicit `APPLY`, and
+an absent left side becomes `EMPTY`. It does not validate or execute attribute
+functions. DEC-104 supersedes DEC-096's removal of `@` from expression
+precedence, while preserving `#` as the name-declaration marker and retaining
+the existing numeric `#` behavior.
+
+**Belegt / implementation:** Added the new precedence level and adjusted
+subsequent relative priority values. Focused tests assert operator-level order,
+the APPLY/@/! boundary, left-associative `@` chaining, parameterized and
+unparameterized right operands, and the `@#name` tree.
+
+**Belegt / verification:** The updated focused precedence suite first failed
+because `@` had no precedence and then passed (40 tests). The complete test
+suite passed (615 tests across 14 files); `npm run typecheck`, `npm run build`,
+and `git diff --check` also passed.

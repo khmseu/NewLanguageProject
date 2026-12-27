@@ -49,6 +49,7 @@ const operatorsFromTightToLoose = [
   ".",
   "->",
   "APPLY",
+  "@",
   "!",
   "**",
   "*",
@@ -78,31 +79,32 @@ const expectedPrecedenceLevels: readonly {
   { priority: 1, associativity: "left", operators: ["."] },
   { priority: 2, associativity: "non-associative", operators: ["->"] },
   { priority: 3, associativity: "left", operators: ["APPLY"] },
+  { priority: 4, associativity: "left", operators: ["@"] },
   {
-    priority: 4,
+    priority: 5,
     associativity: "non-associative",
     operators: ["++", "--", "!", "~"],
   },
-  { priority: 5, associativity: "right", operators: ["**"] },
-  { priority: 6, associativity: "left", operators: ["*", "/", "%"] },
-  { priority: 7, associativity: "left", operators: ["+", "-"] },
-  { priority: 8, associativity: "left", operators: ["<<", ">>"] },
-  { priority: 9, associativity: "left", operators: ["&"] },
-  { priority: 10, associativity: "left", operators: ["^"] },
-  { priority: 11, associativity: "left", operators: ["|"] },
+  { priority: 6, associativity: "right", operators: ["**"] },
+  { priority: 7, associativity: "left", operators: ["*", "/", "%"] },
+  { priority: 8, associativity: "left", operators: ["+", "-"] },
+  { priority: 9, associativity: "left", operators: ["<<", ">>"] },
+  { priority: 10, associativity: "left", operators: ["&"] },
+  { priority: 11, associativity: "left", operators: ["^"] },
+  { priority: 12, associativity: "left", operators: ["|"] },
   {
-    priority: 12,
+    priority: 13,
     associativity: "left",
     operators: ["<", "<=", ">", ">="],
   },
-  { priority: 13, associativity: "left", operators: ["==", "!="] },
-  { priority: 14, associativity: "left", operators: ["&&"] },
-  { priority: 15, associativity: "left", operators: ["||"] },
-  { priority: 16, associativity: "non-associative", operators: ["<-"] },
-  { priority: 17, associativity: "right", operators: ["?"] },
-  { priority: 18, associativity: "right", operators: [":", "::"] },
+  { priority: 14, associativity: "left", operators: ["==", "!="] },
+  { priority: 15, associativity: "left", operators: ["&&"] },
+  { priority: 16, associativity: "left", operators: ["||"] },
+  { priority: 17, associativity: "non-associative", operators: ["<-"] },
+  { priority: 18, associativity: "right", operators: ["?"] },
+  { priority: 19, associativity: "right", operators: [":", "::"] },
   {
-    priority: 19,
+    priority: 20,
     associativity: "right",
     operators: [
       "=",
@@ -120,9 +122,9 @@ const expectedPrecedenceLevels: readonly {
       ">>=",
     ],
   },
-  { priority: 20, associativity: "non-associative", operators: ["..."] },
-  { priority: 21, associativity: "left", operators: [","] },
-  { priority: 22, associativity: "left", operators: [";"] },
+  { priority: 21, associativity: "non-associative", operators: ["..."] },
+  { priority: 22, associativity: "left", operators: [","] },
+  { priority: 23, associativity: "left", operators: [";"] },
 ];
 
 function operandsWith(operators: readonly string[]): string {
@@ -134,7 +136,7 @@ function operandsWith(operators: readonly string[]): string {
   return source;
 }
 
-describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/088/093/095)", () => {
+describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/088/093/095/104)", () => {
   it("publishes every approved operator, priority, and level associativity", () => {
     const levels = new Map<
       number,
@@ -187,6 +189,23 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
   it("binds APPLY between -> and the prefix/postfix operator level", () => {
     expect(signature(expression(parse("a b -> c")))).toBe("(APPLY a (-> b c))");
     expect(signature(expression(parse("a b ! c")))).toBe("(! (APPLY a b) c)");
+  });
+
+  it("parses attribute application with its selected binding and associativity (DEC-104)", () => {
+    const examples = [
+      ["a @ f", "(@ a f)"],
+      ["a @ f(x)", "(@ a (APPLY f group(x)))"],
+      ["a @ f @ g", "(@ (@ a f) g)"],
+      ["a b @ f ! c", "(! (@ (APPLY a b) f) c)"],
+      ["@#name", "(@ EMPTY (# EMPTY name))"],
+    ] as const;
+
+    for (const [source, expected] of examples) {
+      const result = parse(source);
+      expect(result.status).toBe("complete");
+      expect(result.diagnostics).toEqual([]);
+      expect(signature(expression(result))).toBe(expected);
+    }
   });
 
   it("uses left associativity for ordinary levels and implicit APPLY", () => {
@@ -259,15 +278,6 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
         "non-associative-operator-chain",
       ]);
     }
-  });
-
-  it("does not assign expression precedence to @ while retaining its token", () => {
-    const result = parse("@Override");
-    expect(result.status).toBe("error");
-    expect(result.root.expression).toBeUndefined();
-    expect(result.diagnostics.map(({ code }) => code)).toEqual([
-      "unknown-operator-precedence",
-    ]);
   });
 
   it("treats a group as an operand and parses its interior independently", () => {

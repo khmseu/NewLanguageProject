@@ -41,14 +41,15 @@ forms. Numeric candidates are deliberately matched permissively and validated
 after matching; malformed candidates remain error tokens. See DEC-028/033,
 DEC-047/058–061, and DEC-089–091 for exact numeric constraints. The recognized
 operator spellings and literal escape forms are specified in the normative
-Language Design (DEC-022/025–030, DEC-039–045, DEC-093/096).
+Language Design (DEC-022/025–030, DEC-039–045, DEC-093/096/104).
 
 The explicit operator tokens are `<<=`, `>>=`, `::=`, `++`, `--`, `**`, `<<`,
 `>>`, `<=`, `>=`, `==`, `!=`, `&&`, `||`, `<-`, `->`, `:=`, `+=`, `-=`, `*=`,
 `/=`, `%=`, `&=`, `|=`, `^=`, `::`, `!`, `~`, `*`, `/`, `%`, `+`, `-`, `&`,
 `^`, `|`, `<`, `>`, `=`, `:`, `?`, `.`, `#`, `@`, `,`, and `;`. Overlapping
 spellings use longest match. `#` is the name-declaration marker outside numeric
-candidates; `@` remains lexed but has no expression precedence (DEC-096).
+candidates; `@` is a left-associative attribute-application operator between
+implicit `APPLY` and `!` (DEC-104).
 
 ## Generic grouped-expression parser
 
