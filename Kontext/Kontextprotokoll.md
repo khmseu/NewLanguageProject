@@ -4230,3 +4230,15 @@ grammar also admits a rest form without marking KP-130 as tentative or its
 binding and position restrictions as unresolved. The current binding
 production references the templated alternatives, and the `try` correction
 remains present.
+
+### KP-192 - Repair reported Markdown lint issues
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user-provided Trunk output and request to fix its 16 Markdown issues.
+- Status: documentation repair; no compiler behavior or language decision changed.
+
+**Belegt:** Corrected bare links, restored escaped pipe operators in malformed
+table cells, replaced inline HTML operator markup, corrected graph heading levels,
+and expressed the required trailing space in the license prefix in prose.
+Trunk 1.31.0 Markdown lint and Prettier passed on all five affected documents;
+`git diff --check` passed.

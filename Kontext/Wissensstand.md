@@ -3,6 +3,10 @@
 ## Maintenance and coverage
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
+- Markdown lint repair (KP-192): corrected the reported links, table cells,
+  inline operator markup, heading levels, and code-span spacing without
+  changing language decisions. Trunk Markdown lint and Prettier passed on the
+  five affected documents.
 - Design and research documents: [Language Design](../docs/design-research/Language-Design.md) and [langlist](../docs/design-research/langlist), relocated from the project root (KP-090).
 - Current language decisions: [subject-ordered summary](../docs/design-research/Language-Design-Current.md), derived from approved decisions in Language Design; it intentionally omits history, proposals, and open questions (KP-159).
 - Documentation checkpoint: 2026-12-25 (+01:00); the ODF packaging decision is recorded in both design views, and the ECMA-376 reference files have been removed at the user's request. No implementation behavior changed (KP-159, KP-174–175).

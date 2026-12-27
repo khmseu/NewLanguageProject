@@ -388,9 +388,9 @@ conformance fixture (2,863,708 bytes; SHA-256
 The test checks all 20,171 data rows, five input columns for each of NFC and
 NFKC (201,710 normalization assertions). The fixture retains its official
 Unicode copyright/license notice. Unicode data copyright and use terms are
-at https://www.unicode.org/terms_of_use.html. The official versioned release
+at <https://www.unicode.org/terms_of_use.html>. The official versioned release
 metadata and source data are published at
-https://www.unicode.org/Public/18.0.0/ucd/ReadMe.txt, including the
+<https://www.unicode.org/Public/18.0.0/ucd/ReadMe.txt>, including the
 18.0.0-tagged `DerivedCoreProperties.txt`, `NameAliases.txt`, and related
 files. The adapter's Unicode-18-only U+0558 fixture is verified against
 [`DerivedAge.txt`](https://www.unicode.org/Public/18.0.0/ucd/DerivedAge.txt)

@@ -34,7 +34,7 @@ section; referenced targets, including those from other sections, are repeated
 as needed. A repeated node represents the same production, not a duplicate
 definition. Zooming may still be needed.
 
-### Productions 1–60
+## Productions 1–60
 
 ```mermaid
 classDiagram
@@ -253,7 +253,7 @@ classDiagram
     p60 --> p102
 ```
 
-### Productions 61–120
+## Productions 61–120
 
 ```mermaid
 classDiagram
@@ -504,7 +504,7 @@ classDiagram
     p120 --> p153
 ```
 
-### Productions 121–180
+## Productions 121–180
 
 ```mermaid
 classDiagram
@@ -753,7 +753,7 @@ classDiagram
     p180 --> p176
 ```
 
-### Productions 181–230
+## Productions 181–230
 
 ```mermaid
 classDiagram
