@@ -27,9 +27,7 @@ async function readProductions() {
   let source = await readFile(sourceUrl, "utf8");
   source = source.replace(/\(\*[\s\S]*?\*\)/g, "");
 
-  const starts = [...source.matchAll(
-    /^([a-z_][a-z0-9_]*)\s*\r?\n\s*=/gm,
-  )];
+  const starts = [...source.matchAll(/^([a-z_][a-z0-9_]*)\s*\r?\n\s*=/gm)];
   const productions = new Map();
 
   for (let index = 0; index < starts.length; index += 1) {
@@ -37,9 +35,7 @@ async function readProductions() {
     const name = match[1];
     const equals = match.index + match[0].lastIndexOf("=");
     const end =
-      index + 1 < starts.length
-        ? starts[index + 1].index
-        : source.length;
+      index + 1 < starts.length ? starts[index + 1].index : source.length;
     const segment = source.slice(equals + 1, end);
     const terminator = segment.lastIndexOf(";");
     if (terminator < 0) {
@@ -144,8 +140,12 @@ class EbnfParser {
     while (!this.atEnd()) {
       this.skipWhitespace();
       const character = this.text[this.position];
-      if (character === "|" || character === ")" ||
-          character === "]" || character === "}") {
+      if (
+        character === "|" ||
+        character === ")" ||
+        character === "]" ||
+        character === "}"
+      ) {
         break;
       }
       items.push(this.parseAtom());
@@ -185,7 +185,10 @@ class EbnfParser {
       if (end < 0) {
         throw new SyntaxError("Unclosed pseudo-terminal");
       }
-      const value = this.text.slice(this.position, end).replace(/\s+/g, " ").trim();
+      const value = this.text
+        .slice(this.position, end)
+        .replace(/\s+/g, " ")
+        .trim();
       this.position = end + 1;
       return rr.Terminal(value);
     }
@@ -275,33 +278,38 @@ async function main() {
     });
     sections.push(
       `<section id="${name}"><h2>${name}</h2>` +
-      `<p class="source">Grammar.ebnf</p>` +
-      `<div class="diagram" role="img" aria-label="${name} railroad diagram">${svg}</div></section>`,
+        `<p class="source">Grammar.ebnf</p>` +
+        `<div class="diagram" role="img" aria-label="${name} railroad diagram">${svg}</div></section>`,
     );
   }
 
-const index = [...productions.keys()]
-  .sort((left, right) => left.localeCompare(right))
-  .map(
-    (name) =>
-      `<li><a href="#${name}">${name}</a>${
-        name === "compilation_unit" ? ' <span class="root-label">root</span>' : ""
-      }</li>`,
-  )
-  .join("\n");
+  const index = [...productions.keys()]
+    .sort((left, right) => left.localeCompare(right))
+    .map(
+      (name) =>
+        `<li><a href="#${name}">${name}</a>${
+          name === "compilation_unit"
+            ? ' <span class="root-label">root</span>'
+            : ""
+        }</li>`,
+    )
+    .join("\n");
 
-const unresolved = [...allUnresolved]
-  .filter((name) => name !== "identifier" && name !== "expression" && name !== "EOF")
-  .sort((left, right) => left.localeCompare(right));
+  const unresolved = [...allUnresolved]
+    .filter(
+      (name) =>
+        name !== "identifier" && name !== "expression" && name !== "EOF",
+    )
+    .sort((left, right) => left.localeCompare(right));
 
-const unresolvedList =
-  unresolved.length === 0
-    ? ""
-    : `<p class="missing-list"><strong>Undefined bare references:</strong> ${
-        unresolved.map((name) => `<code>${name}</code>`).join(", ")
-      }</p>`;
+  const unresolvedList =
+    unresolved.length === 0
+      ? ""
+      : `<p class="missing-list"><strong>Undefined bare references:</strong> ${unresolved
+          .map((name) => `<code>${name}</code>`)
+          .join(", ")}</p>`;
 
-const html = `<!doctype html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">

@@ -112,26 +112,26 @@ for either source.
   need not, be evaluated in parallel.
 - Binding levels, tightest to loosest:
 
-  | Level | Operators | Associativity |
-  | --- | --- | --- |
-  | 1 | `#` | Non-associative |
-  | 2 | `.` | Left |
-  | 3 | `->` | Non-associative |
-  | 4 | implicit `APPLY` | Left |
-  | 5 | `!`, `++`, `--`, `~` | Non-associative |
-  | 6 | `**` | Right |
-  | 7 | `*`, `/`, `%` | Left |
-  | 8 | `+`, `-` | Left |
-  | 9 | `<<`, `>>` | Left |
-  | 10–12 | `&`; `^`; ` | ` | Left |
-  | 13–16 | `<`, `<=`, `>`, `>=`; `==`, `!=`; `&&`; ` | | ` | Left |
-  | 17 | `<-` | Non-associative |
-  | 18 | `?` | Right |
-  | 19 | `:`, `::` | Right |
-  | 20 | `=`, `:=`, `::=`, compound assignments | Right |
-  | 21 | `...` | Non-associative |
-  | 22 | `,` | Left |
-  | 23 | `;` | Left |
+  | Level | Operators                                 | Associativity   |
+  | ----- | ----------------------------------------- | --------------- |
+  | 1     | `#`                                       | Non-associative |
+  | 2     | `.`                                       | Left            |
+  | 3     | `->`                                      | Non-associative |
+  | 4     | implicit `APPLY`                          | Left            |
+  | 5     | `!`, `++`, `--`, `~`                      | Non-associative |
+  | 6     | `**`                                      | Right           |
+  | 7     | `*`, `/`, `%`                             | Left            |
+  | 8     | `+`, `-`                                  | Left            |
+  | 9     | `<<`, `>>`                                | Left            |
+  | 10–12 | `&`; `^`; `                               | `               | Left |
+  | 13–16 | `<`, `<=`, `>`, `>=`; `==`, `!=`; `&&`; ` |                 | `    | Left |
+  | 17    | `<-`                                      | Non-associative |
+  | 18    | `?`                                       | Right           |
+  | 19    | `:`, `::`                                 | Right           |
+  | 20    | `=`, `:=`, `::=`, compound assignments    | Right           |
+  | 21    | `...`                                     | Non-associative |
+  | 22    | `,`                                       | Left            |
+  | 23    | `;`                                       | Left            |
 
 - Operators at a shared level share its associativity. Ungrouped chains of
   non-associative operators are rejected. The conditional then-branch requires
@@ -248,14 +248,14 @@ Root `rootpackage.json5`:
 
 ```json5
 {
-  "canonicalUrl": "https://example.org/packages/demo/",
-  "version": "1.2.3",
-  "subpackages": ["text", "math"],
-  "imports": {
-    "collections": "file:///opt/language/collections",
-    "graphics": "file:///opt/language/graphics"
+  canonicalUrl: "https://example.org/packages/demo/",
+  version: "1.2.3",
+  subpackages: ["text", "math"],
+  imports: {
+    collections: "file:///opt/language/collections",
+    graphics: "file:///opt/language/graphics",
   },
-  "exportFile": "exports.nl"
+  exportFile: "exports.nl",
 }
 ```
 
@@ -263,9 +263,9 @@ Subpackage `text/subpackage.json5`:
 
 ```json5
 {
-  "version": "0.4.0",
-  "subpackages": ["format"],
-  "exportFile": "exports.nl"
+  version: "0.4.0",
+  subpackages: ["format"],
+  exportFile: "exports.nl",
 }
 ```
 
@@ -273,8 +273,8 @@ Leaf `text/format/subpackage.json5`:
 
 ```json5
 {
-  "subpackages": [],
-  "exportFile": "exports.nl"
+  subpackages: [],
+  exportFile: "exports.nl",
 }
 ```
 

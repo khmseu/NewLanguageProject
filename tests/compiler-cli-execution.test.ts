@@ -43,11 +43,13 @@ describe("importable CLI execution", () => {
     "represents empty scopes without source metadata: %j",
     async (source) => {
       const result = await run([
-        "--reduced-json", await sourceFile(Buffer.from(source)),
+        "--reduced-json",
+        await sourceFile(Buffer.from(source)),
       ]);
       const empty = { tokenKind: "empty", spelling: "EMPTY" };
       expect(JSON.parse(result.stdout)).toEqual({
-        root: source === "" ? empty : { delimiter: source[0], expression: empty },
+        root:
+          source === "" ? empty : { delimiter: source[0], expression: empty },
         diagnostics: [],
         status: "complete",
       });
@@ -296,22 +298,28 @@ describe("importable CLI execution", () => {
 
 describe("stack-safe parse-result JSON", () => {
   it("streams a deep reduced tree without changing the original CST", async () => {
-    const result = parseSource(new SourceInput(Buffer.from(
-      Array.from({ length: 1_500 }, () => "a").join("+"),
-    )));
+    const result = parseSource(
+      new SourceInput(
+        Buffer.from(Array.from({ length: 1_500 }, () => "a").join("+")),
+      ),
+    );
     const originalRoot = result.root.expression;
     let operators = 0;
     let matchingTail = "";
     let tail = "";
     let chunks = 0;
-    await writeParseResult(result, (chunk) => {
-      chunks++;
-      const combined = matchingTail + chunk;
-      operators += combined.split('"spelling": "+"').length - 1;
-      matchingTail = combined.slice(-'"spelling": "+"'.length + 1);
-      tail = (tail + chunk).slice(-100);
-      expect(chunk).not.toContain('"structure"');
-    }, true);
+    await writeParseResult(
+      result,
+      (chunk) => {
+        chunks++;
+        const combined = matchingTail + chunk;
+        operators += combined.split('"spelling": "+"').length - 1;
+        matchingTail = combined.slice(-'"spelling": "+"'.length + 1);
+        tail = (tail + chunk).slice(-100);
+        expect(chunk).not.toContain('"structure"');
+      },
+      true,
+    );
     expect(operators).toBe(1_499);
     expect(chunks).toBeGreaterThan(1);
     expect(tail).toContain('"status": "complete"');

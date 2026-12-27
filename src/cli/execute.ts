@@ -72,7 +72,9 @@ export async function writeParseResult(
   reducedJson = false,
 ): Promise<void> {
   let buffer = "";
-  for (const piece of jsonPieces(reducedJson ? reduceParseResult(result) : result)) {
+  for (const piece of jsonPieces(
+    reducedJson ? reduceParseResult(result) : result,
+  )) {
     buffer += piece;
     if (buffer.length >= 16_384) {
       await write(buffer);

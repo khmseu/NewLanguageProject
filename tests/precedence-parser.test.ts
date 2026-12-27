@@ -185,12 +185,8 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
   );
 
   it("binds APPLY between -> and the prefix/postfix operator level", () => {
-    expect(signature(expression(parse("a b -> c")))).toBe(
-      "(APPLY a (-> b c))",
-    );
-    expect(signature(expression(parse("a b ! c")))).toBe(
-      "(! (APPLY a b) c)",
-    );
+    expect(signature(expression(parse("a b -> c")))).toBe("(APPLY a (-> b c))");
+    expect(signature(expression(parse("a b ! c")))).toBe("(! (APPLY a b) c)");
   });
 
   it("uses left associativity for ordinary levels and implicit APPLY", () => {
@@ -222,9 +218,7 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
     expect(signature(expression(parse("...c ? a : b")))).toBe(
       "(... EMPTY (: (? c a) b))",
     );
-    expect(signature(expression(parse("...x,y")))).toBe(
-      "(, (... EMPTY x) y)",
-    );
+    expect(signature(expression(parse("...x,y")))).toBe("(, (... EMPTY x) y)");
     expect(signature(expression(parse("...(a,b)")))).toBe(
       "(... EMPTY group((, a b)))",
     );
@@ -235,9 +229,9 @@ describe("precedence-based binary CST (DEC-021/022/066/068/069/072/073/074/076/0
       "non-associative-operator-chain",
     ]);
 
-    expect(
-      signature(expression(parse("f(...xs,...ys)"))),
-    ).toBe("(APPLY f group((, (... EMPTY xs) (... EMPTY ys))))");
+    expect(signature(expression(parse("f(...xs,...ys)")))).toBe(
+      "(APPLY f group((, (... EMPTY xs) (... EMPTY ys))))",
+    );
   });
 
   it("diagnoses mixed non-associative operators while retaining a deterministic tree", () => {

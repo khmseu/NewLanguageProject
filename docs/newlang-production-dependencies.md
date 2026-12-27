@@ -926,7 +926,7 @@ inventory (Git blob `2b9ad96477be31cf8d2d439d3e39b4e7edd63974`), D/U markers,
 graph nodes, section boundaries, and all edges. It checks that every disposition
 is present, not its semantic correctness; it does not render Mermaid.
 
-```sh
+````sh
 python3 <<'PY'
 from pathlib import Path
 from collections import Counter, defaultdict
@@ -1055,4 +1055,4 @@ print("Unreferenced:", sorted(set(names) - incoming))
 print("Undefined:", sorted(undefined))
 print("Edges:", len(edges), "cross-file edges:", len(cross))
 PY
-```
+````

@@ -25,6 +25,12 @@
     },
     "exportFile": true
   },
-  "required": ["canonicalUrl", "version", "subpackages", "imports", "exportFile"],
+  "required": [
+    "canonicalUrl",
+    "version",
+    "subpackages",
+    "imports",
+    "exportFile"
+  ],
   "unevaluatedProperties": false
 }

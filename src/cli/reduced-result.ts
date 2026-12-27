@@ -91,7 +91,8 @@ export function reduceParseResult(result: CstParseResult) {
         pending.push({ node: node.contents.expression, visited: false });
       }
     } else if (
-      node.kind === "binary" && node.operator.operatorKind !== "error"
+      node.kind === "binary" &&
+      node.operator.operatorKind !== "error"
     ) {
       reduced.set(node, {
         left: child(node.left),
