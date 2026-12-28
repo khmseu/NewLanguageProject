@@ -1,0 +1,172 @@
+(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
+
+(* Expression binding after generic APPLY and EMPTY insertion (DEC-048/073).
+   Operator terminals denote whole lexer tokens, not character sequences to
+   be split or joined here. Trivia is omitted. APPLY and EMPTY are inserted
+   symbols, not source spellings. Operand token productions are defined in
+   Lexer.ebnf. Groups restart at the root expression level.
+
+   Left recursion records left associativity; right recursion records right
+   associativity. Optional single operators at non-associative levels exclude
+   ungrouped chains. This describes syntax, not operand or operator semantics.
+*)
+
+expression = sequence_level ;
+
+(* Levels are ordered from loosest to tightest. *)
+
+sequence_level
+  = comma_level | sequence_level, semicolon_operator, comma_level ;
+
+comma_level
+  = spread_level | comma_level, comma_operator, spread_level ;
+
+spread_level
+  = assignment_level, [ spread_operator, assignment_level ] ;
+
+assignment_level
+  = colon_level,
+    [ ( assign_operator | variable_binding_operator | type_binding_operator
+      | add_assign_operator | subtract_assign_operator
+      | multiply_assign_operator | divide_assign_operator
+      | remainder_assign_operator | and_assign_operator | or_assign_operator
+      | xor_assign_operator | left_shift_assign_operator
+      | right_shift_assign_operator ), assignment_level ] ;
+
+colon_level
+  = conditional_level,
+    [ ( colon_operator | double_colon_operator ), colon_level ] ;
+
+conditional_level
+  = left_arrow_level, [ question_operator, conditional_level ] ;
+
+left_arrow_level
+  = logical_or_level, [ left_arrow_operator, logical_or_level ] ;
+
+logical_or_level
+  = logical_and_level
+  | logical_or_level, logical_or_operator, logical_and_level ;
+
+logical_and_level
+  = equality_level
+  | logical_and_level, logical_and_operator, equality_level ;
+
+equality_level
+  = relational_level
+  | equality_level, ( equal_operator | not_equal_operator ), relational_level ;
+
+relational_level
+  = bitwise_or_level
+  | relational_level,
+    ( less_operator | less_equal_operator | greater_operator
+    | greater_equal_operator ), bitwise_or_level ;
+
+bitwise_or_level
+  = bitwise_xor_level
+  | bitwise_or_level, bitwise_or_operator, bitwise_xor_level ;
+
+bitwise_xor_level
+  = bitwise_and_level
+  | bitwise_xor_level, bitwise_xor_operator, bitwise_and_level ;
+
+bitwise_and_level
+  = shift_level | bitwise_and_level, bitwise_and_operator, shift_level ;
+
+shift_level
+  = additive_level
+  | shift_level, ( left_shift_operator | right_shift_operator ), additive_level ;
+
+additive_level
+  = multiplicative_level
+  | additive_level, ( add_operator | subtract_operator ), multiplicative_level ;
+
+multiplicative_level
+  = exponent_level
+  | multiplicative_level,
+    ( multiply_operator | divide_operator | remainder_operator ),
+    exponent_level ;
+
+exponent_level
+  = prefix_postfix_level, [ exponent_operator, exponent_level ] ;
+
+prefix_postfix_level
+  = attribute_level,
+    [ ( increment_operator | decrement_operator | not_operator
+      | complement_operator ), attribute_level ] ;
+
+attribute_level
+  = apply_level | attribute_level, attribute_operator, apply_level ;
+
+apply_level
+  = arrow_level | apply_level, apply_operator, arrow_level ;
+
+arrow_level
+  = member_level, [ right_arrow_operator, member_level ] ;
+
+member_level
+  = name_level | member_level, member_operator, name_level ;
+
+name_level
+  = operand, [ name_operator, operand ] ;
+
+operand
+  = identifier_token | number_token | character_token | string_token
+  | raw_string_token | empty_operand
+  | parenthesized_expression | bracketed_expression | braced_expression ;
+
+parenthesized_expression = '(', expression, ')' ;
+bracketed_expression = '[', expression, ']' ;
+braced_expression = '{', expression, '}' ;
+
+empty_operand = ? inserted EMPTY operand ? ;
+
+(* One production per operator, including the implicit APPLY operator. *)
+
+name_operator = '#' ;
+member_operator = '.' ;
+right_arrow_operator = '->' ;
+apply_operator = ? inserted APPLY operator ? ;
+attribute_operator = '@' ;
+increment_operator = '++' ;
+decrement_operator = '--' ;
+not_operator = '!' ;
+complement_operator = '~' ;
+exponent_operator = '**' ;
+multiply_operator = '*' ;
+divide_operator = '/' ;
+remainder_operator = '%' ;
+add_operator = '+' ;
+subtract_operator = '-' ;
+left_shift_operator = '<<' ;
+right_shift_operator = '>>' ;
+bitwise_and_operator = '&' ;
+bitwise_xor_operator = '^' ;
+bitwise_or_operator = '|' ;
+less_operator = '<' ;
+less_equal_operator = '<=' ;
+greater_operator = '>' ;
+greater_equal_operator = '>=' ;
+equal_operator = '==' ;
+not_equal_operator = '!=' ;
+logical_and_operator = '&&' ;
+logical_or_operator = '||' ;
+left_arrow_operator = '<-' ;
+question_operator = '?' ;
+colon_operator = ':' ;
+double_colon_operator = '::' ;
+assign_operator = '=' ;
+variable_binding_operator = ':=' ;
+type_binding_operator = '::=' ;
+add_assign_operator = '+=' ;
+subtract_assign_operator = '-=' ;
+multiply_assign_operator = '*=' ;
+divide_assign_operator = '/=' ;
+remainder_assign_operator = '%=' ;
+and_assign_operator = '&=' ;
+or_assign_operator = '|=' ;
+xor_assign_operator = '^=' ;
+left_shift_assign_operator = '<<=' ;
+right_shift_assign_operator = '>>=' ;
+spread_operator = '...' ;
+comma_operator = ',' ;
+semicolon_operator = ';' ;

@@ -55,8 +55,28 @@ describe("EBNF railroad references", () => {
       expect(diagram).toContain("startNode([Start])");
       expect(diagram).toContain("endNode([End])");
     }
-    expect(markdown).toContain("-->|skip|");
-    expect(markdown).toContain("-->|repeat|");
+  });
+
+  it("renders optional and repeated paths", () => {
+    const parserMarkdown = readFileSync(
+      new URL("../docs/design-research/Parser-railroad.md", import.meta.url),
+      "utf8",
+    );
+    expect(parserMarkdown).toContain("-->|skip|");
+    expect(parserMarkdown).toContain("-->|repeat|");
+  });
+
+  it("defines expression groups for all delimiter pairs", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Expression.ebnf", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("parenthesized_expression = '(', expression, ')' ;");
+    expect(source).toContain("bracketed_expression = '[', expression, ']' ;");
+    expect(source).toContain("braced_expression = '{', expression, '}' ;");
+    expect(source).toMatch(
+      /operand\s*=[\s\S]*?parenthesized_expression[\s\S]*?bracketed_expression[\s\S]*?braced_expression\s*;/,
+    );
   });
 
   it("renders numeric EBNF repetitions as fixed-length paths", () => {

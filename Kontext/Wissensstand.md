@@ -3,6 +3,14 @@
 ## Maintenance and coverage
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
+- Expression grammar (KP-198, 2026-12-27): [Expression.ebnf](../docs/design-research/Expression.ebnf)
+  documents the normalized expression stream after implicit `APPLY`/`EMPTY`
+  insertion, with one production per operator and per binding level, and
+  associativity encoded by recursion or a non-associative optional suffix.
+  Separate productions cover parenthesized, bracketed, and braced expressions
+  (KP-199). Operand legality and insertion itself remain outside this grammar.
+  Indexed HTML and Mermaid references were generated. No language rule or
+  compiler behavior changed.
 - Markdown lint repair (KP-192): corrected the reported links, table cells,
   inline operator markup, heading levels, and code-span spacing without
   changing language decisions. Trunk Markdown lint and Prettier passed on the

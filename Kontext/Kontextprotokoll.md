@@ -4357,3 +4357,48 @@ The generated references cover 74 Grammar, 89 Lexer, and 82 Parser
 productions. The focused railroad test passed all 6 cases, including full
 production coverage and DEC-104's `@` level. `git diff --check` and
 `git diff --cached --check` passed. No EBNF source changed during this refresh.
+
+### KP-198 - Document expression binding grammar
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user's request in this conversation.
+- Status: implemented and verified; no commit or staging operation performed.
+
+**Nutzerangabe:** Add an expression grammar based on the Language Design
+precedence table, with a root expression, one production per operator and one
+per binding level, reflecting precedence and associativity.
+
+**Belegt / implementation:** `docs/design-research/Expression.ebnf` describes
+the normalized stream after generic `APPLY` and `EMPTY` insertion. Its 24
+levels use left or right recursion and optional single non-associative
+operators; groups restart at the expression root. Its 48 operator productions
+include implicit APPLY. Insertion and semantic operand legality are not
+specified by this grammar. The existing railroad generator produced 75
+production diagrams in each of the HTML and Mermaid references. The railroad
+test no longer assumes every input grammar uses EBNF repetition; it still
+checks repetition and optional rendering on the Parser reference. No language
+decision or compiler behavior changed.
+
+**Belegt / verification:** The railroad test initially failed because the
+left-recursive grammar contains no EBNF repetition. After correcting that
+test assumption, all 8 focused tests passed and `npm run typecheck` passed.
+A local structural check compared all 24 level relationships and
+associativities and all 48 operator productions with the selected table.
+
+### KP-199 - Name delimiter group productions
+
+- Event/documentation date: 2026-12-27 (+01:00).
+- Source: user's follow-up request in this conversation.
+- Status: implemented and verified; no commit or staging operation performed.
+
+**Nutzerangabe:** Also add productions for the various parentheses.
+
+**Belegt / implementation:** The expression grammar now names the `()`, `[]`,
+and `{}` group productions separately; each contains a root expression and is
+an operand. Regenerated HTML and Mermaid references contain 78 productions.
+This only names existing grouping alternatives, without changing language or
+compiler behavior.
+
+**Belegt / verification:** The focused group-production test failed before
+the change and then passed. All 9 railroad tests, `npm run typecheck`, and
+`git diff --check` passed.

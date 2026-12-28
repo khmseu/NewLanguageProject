@@ -90,6 +90,7 @@ Each source has indexed HTML and Markdown/Mermaid references:
 
 - [Lexer.ebnf](design-research/Lexer.ebnf): [HTML](design-research/Lexer-railroad.html) · [Markdown/Mermaid](design-research/Lexer-railroad.md)
 - [Parser.ebnf](design-research/Parser.ebnf): [HTML](design-research/Parser-railroad.html) · [Markdown/Mermaid](design-research/Parser-railroad.md)
+- [Expression.ebnf](design-research/Expression.ebnf): [HTML](design-research/Expression-railroad.html) · [Markdown/Mermaid](design-research/Expression-railroad.md). Its levels describe precedence after implicit insertion; left-recursive productions record left associativity.
 - Incomplete [Grammar.ebnf](design-research/Grammar.ebnf): [HTML](design-research/Grammar-railroad.html) · [Markdown/Mermaid](design-research/Grammar-railroad.md)
 
 The Grammar references preserve the source's approved/tentative status. Run
