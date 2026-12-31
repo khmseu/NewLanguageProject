@@ -15,7 +15,7 @@ Generated from [Expression.ebnf](./Expression.ebnf), alongside the [HTML railroa
 
 No undefined references.
 
-## Production index (30)
+## Production index (29)
 
 - [`additive_level`](#additive_level)
 - [`apply_level`](#apply_level)
@@ -30,7 +30,6 @@ No undefined references.
 - [`colon_level`](#colon_level)
 - [`comma_level`](#comma_level)
 - [`conditional_level`](#conditional_level)
-- [`empty_operand`](#empty_operand)
 - [`equality_level`](#equality_level)
 - [`exponent_level`](#exponent_level)
 - [`expression`](#expression) (root)
@@ -972,12 +971,12 @@ class junction0,junction2 junction;
 flowchart LR
 startNode([Start])
 endNode([End])
-node0["identifier_token"]
-node1["number_token"]
-node2["character_token"]
-node3["string_token"]
-node4["raw_string_token"]
-node5["empty_operand"]
+node0["identifier token"]
+node1["number token"]
+node2["character token"]
+node3["string token"]
+node4["raw string token"]
+node5["inserted EMPTY operand"]
 node6["parenthesized_expression"]
 node7["bracketed_expression"]
 node8["braced_expression"]
@@ -1007,8 +1006,8 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node5,node6,node7,node8 production;
-class node0,node1,node2,node3,node4 external;
+class node0,node1,node2,node3,node4,node5 pseudo;
+class node6,node7,node8 production;
 ```
 
 ## parenthesized_expression
@@ -1105,26 +1104,4 @@ class startNode,endNode endpoint;
 class node1,node4 terminal;
 class node3 production;
 class junction0,junction2 junction;
-```
-
-## empty_operand
-
-[Source production](./Expression.ebnf)
-
-```mermaid
-flowchart LR
-startNode([Start])
-endNode([End])
-node0["inserted EMPTY operand"]
-startNode --> node0
-node0 --> endNode
-classDef endpoint fill:#ffffff,stroke:#34495e;
-classDef terminal fill:#d7edff,stroke:#145a8d;
-classDef pseudo fill:#f5e8ff,stroke:#674ea7;
-classDef production fill:#e4f2dc,stroke:#3a6e2b;
-classDef external fill:#eef0ff,stroke:#5264a8;
-classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
-classDef junction fill:transparent,stroke:transparent,color:transparent;
-class startNode,endNode endpoint;
-class node0 pseudo;
 ```

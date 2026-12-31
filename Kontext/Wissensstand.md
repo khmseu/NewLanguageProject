@@ -9,7 +9,8 @@
   (KP-200 supersedes the separate per-operator productions), and
   associativity encoded by recursion or a non-associative optional suffix.
   Separate productions cover parenthesized, bracketed, and braced expressions
-  (KP-199). Operand legality and insertion itself remain outside this grammar.
+  (KP-199). Operand tokens and `EMPTY` are inline special sequences (KP-201).
+  Operand legality and insertion itself remain outside this grammar.
   Indexed HTML and Mermaid references were generated. No language rule or
   compiler behavior changed.
 - Markdown lint repair (KP-192): corrected the reported links, table cells,

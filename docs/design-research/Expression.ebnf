@@ -3,8 +3,9 @@
 (* Expression binding after generic APPLY and EMPTY insertion (DEC-048/073).
    Operator terminals denote whole lexer tokens, not character sequences to
    be split or joined here. Trivia is omitted. APPLY and EMPTY are inserted
-   symbols, not source spellings. Operand token productions are defined in
-   Lexer.ebnf. Groups restart at the root expression level.
+   symbols, not source spellings. Operand tokens are written as special
+   sequences; Lexer.ebnf defines them. Groups restart at the root expression
+   level.
 
    Left recursion records left associativity; right recursion records right
    associativity. Optional single operators at non-associative levels exclude
@@ -95,12 +96,10 @@ name_level
   = operand, [ '#', operand ] ;
 
 operand
-  = identifier_token | number_token | character_token | string_token
-  | raw_string_token | empty_operand
+  = ? identifier token ? | ? number token ? | ? character token ?
+  | ? string token ? | ? raw string token ? | ? inserted EMPTY operand ?
   | parenthesized_expression | bracketed_expression | braced_expression ;
 
 parenthesized_expression = '(', expression, ')' ;
 bracketed_expression = '[', expression, ']' ;
 braced_expression = '{', expression, '}' ;
-
-empty_operand = ? inserted EMPTY operand ? ;

@@ -4417,3 +4417,17 @@ operator; the per-level productions remain.
 is an inline special sequence. Regenerated HTML and Mermaid references contain
 one diagram per remaining production (32). All 9 railroad tests and
 `git diff --check` passed. No language or compiler behavior changed.
+
+### KP-201 - Inline expression operands
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user's request in this conversation.
+- Status: implemented and verified.
+
+**Nutzerangabe / beschlossen:** Convert all `xxx_token` references in
+`Expression.ebnf` to `? xxx token ?` special sequences and inline
+`empty_operand`.
+
+**Belegt:** Applied, with the header comment adjusted to match. Regenerated
+references contain 31 productions. All 9 railroad tests and `git diff --check`
+passed. No language or compiler behavior changed.

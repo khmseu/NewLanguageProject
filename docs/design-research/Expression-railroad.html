@@ -45,7 +45,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <span><span class="key production-key"></span>Defined production</span>
 </div>
 
-<details open><summary>Production index (30)</summary><nav aria-label="Production index"><ul>
+<details open><summary>Production index (29)</summary><nav aria-label="Production index"><ul>
 <li><a href="#additive_level">additive_level</a></li>
 <li><a href="#apply_level">apply_level</a></li>
 <li><a href="#arrow_level">arrow_level</a></li>
@@ -59,7 +59,6 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <li><a href="#colon_level">colon_level</a></li>
 <li><a href="#comma_level">comma_level</a></li>
 <li><a href="#conditional_level">conditional_level</a></li>
-<li><a href="#empty_operand">empty_operand</a></li>
 <li><a href="#equality_level">equality_level</a></li>
 <li><a href="#exponent_level">exponent_level</a></li>
 <li><a href="#expression">expression</a> <span class="root-label">root</span></li>
@@ -1641,57 +1640,51 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <path d="M40 31h0" />
 <path d="M304 31h0" />
 <path d="M40 31h20" />
-<g class="non-terminal">
+<g class="terminal">
 <path d="M60 31h34" />
 <path d="M250 31h34" />
-<rect height="22" width="156" x="94" y="20" />
-<a xlink:href="./Lexer-railroad.html#identifier_token"><text x="172" y="35">identifier_token</text>
-</a>
+<rect height="22" rx="10" ry="10" width="156" x="94" y="20" />
+<text x="172" y="35">identifier token</text>
 </g>
 <path d="M284 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="terminal">
 <path d="M60 61h51" />
 <path d="M233 61h51" />
-<rect height="22" width="122" x="111" y="50" />
-<a xlink:href="./Lexer-railroad.html#number_token"><text x="172" y="65">number_token</text>
-</a>
+<rect height="22" rx="10" ry="10" width="122" x="111" y="50" />
+<text x="172" y="65">number token</text>
 </g>
 <path d="M284 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="terminal">
 <path d="M60 91h38.25" />
 <path d="M245.75 91h38.25" />
-<rect height="22" width="147.5" x="98.25" y="80" />
-<a xlink:href="./Lexer-railroad.html#character_token"><text x="172" y="95">character_token</text>
-</a>
+<rect height="22" rx="10" ry="10" width="147.5" x="98.25" y="80" />
+<text x="172" y="95">character token</text>
 </g>
 <path d="M284 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="terminal">
 <path d="M60 121h51" />
 <path d="M233 121h51" />
-<rect height="22" width="122" x="111" y="110" />
-<a xlink:href="./Lexer-railroad.html#string_token"><text x="172" y="125">string_token</text>
-</a>
+<rect height="22" rx="10" ry="10" width="122" x="111" y="110" />
+<text x="172" y="125">string token</text>
 </g>
 <path d="M284 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="terminal">
 <path d="M60 151h34" />
 <path d="M250 151h34" />
-<rect height="22" width="156" x="94" y="140" />
-<a xlink:href="./Lexer-railroad.html#raw_string_token"><text x="172" y="155">raw_string_token</text>
-</a>
+<rect height="22" rx="10" ry="10" width="156" x="94" y="140" />
+<text x="172" y="155">raw string token</text>
 </g>
 <path d="M284 151a10 10 0 0 0 10 -10v-100a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v130a10 10 0 0 0 10 10" />
-<g class="non-terminal">
-<path d="M60 181h46.75" />
-<path d="M237.25 181h46.75" />
-<rect height="22" width="130.5" x="106.75" y="170" />
-<a xlink:href="#empty_operand"><text x="172" y="185">empty_operand</text>
-</a>
+<g class="terminal">
+<path d="M60 181h8.5" />
+<path d="M275.5 181h8.5" />
+<rect height="22" rx="10" ry="10" width="207" x="68.5" y="170" />
+<text x="172" y="185">inserted EMPTY operand</text>
 </g>
 <path d="M284 181a10 10 0 0 0 10 -10v-130a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v160a10 10 0 0 0 10 10" />
@@ -1837,23 +1830,6 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 <path d="M252 31h10" />
 <path class="end" d="M 262 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
-</g>
-</svg>
-</div></section>
-<section id="empty_operand"><h2>empty_operand</h2><p class="source">Expression.ebnf</p><div class="diagram" role="img" aria-label="empty_operand railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 307 62" width="307">
-<g transform="translate(.5 .5)">
-<g class="start">
-<path d="M20 21v20m10 -20v20m-10 -10h20" />
-</g>
-<path d="M40 31h10" />
-<g class="terminal">
-<path d="M50 31h0" />
-<path d="M257 31h0" />
-<rect height="22" rx="10" ry="10" width="207" x="50" y="20" />
-<text x="153.5" y="35">inserted EMPTY operand</text>
-</g>
-<path d="M257 31h10" />
-<path class="end" d="M 267 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
 </g>
 </svg>
 </div></section>
