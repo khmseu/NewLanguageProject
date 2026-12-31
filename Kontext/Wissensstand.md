@@ -5,7 +5,8 @@
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
 - Expression grammar (KP-198, 2026-12-27): [Expression.ebnf](../docs/design-research/Expression.ebnf)
   documents the normalized expression stream after implicit `APPLY`/`EMPTY`
-  insertion, with one production per operator and per binding level, and
+  insertion, with one production per binding level, operators written inline
+  (KP-200 supersedes the separate per-operator productions), and
   associativity encoded by recursion or a non-associative optional suffix.
   Separate productions cover parenthesized, bracketed, and braced expressions
   (KP-199). Operand legality and insertion itself remain outside this grammar.

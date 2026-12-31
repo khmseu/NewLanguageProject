@@ -4402,3 +4402,18 @@ compiler behavior.
 **Belegt / verification:** The focused group-production test failed before
 the change and then passed. All 9 railroad tests, `npm run typecheck`, and
 `git diff --check` passed.
+
+### KP-200 - Inline expression operator productions
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user's request in this conversation.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe / beschlossen:** Inline all `xxx_operator` productions in
+`Expression.ebnf`. This supersedes KP-198's requirement of one production per
+operator; the per-level productions remain.
+
+**Belegt:** Operators are now terminals in the level rules, and implicit APPLY
+is an inline special sequence. Regenerated HTML and Mermaid references contain
+one diagram per remaining production (32). All 9 railroad tests and
+`git diff --check` passed. No language or compiler behavior changed.
