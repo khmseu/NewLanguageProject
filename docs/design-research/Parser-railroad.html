@@ -27,10 +27,13 @@ section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 .source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
 .root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
 .diagram { overflow-x: auto; }
+.comment { max-width: 960px; margin: 6px 0 10px; white-space: pre-wrap; color: #425569; }
+.note { border-top: 1px solid #d5dee7; padding: 8px 0; }
 svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
 svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
 svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
-svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram rect { stroke-width: 2; }
+svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
@@ -45,6 +48,9 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <span><span class="key production-key"></span>Defined production</span>
 </div>
 
+<p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">Complete syntax and construction rules of the implemented generic parser.
+The parser consumes the core lexer stream and does not recognize keywords,
+declarations, function constructs, AST meanings, or semantic legality.</p>
 <details open><summary>Production index (82)</summary><nav aria-label="Production index"><ul>
 <li><a href="#additive_level">additive_level</a></li>
 <li><a href="#apply_level">apply_level</a></li>
@@ -861,6 +867,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Delimiter grouping</p></div>
 <section id="parsed_group"><h2>parsed_group</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parsed_group railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 364.5 122" width="364.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1145,6 +1152,12 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Group matching is innermost-first:
+- '(' expects ')' ; '[' expects ']' ; '{' expects '}'.
+- A matching closer closes the innermost open frame.
+- A closer that mismatches or has no opener is preserved as an error.
+- Each outstanding opener at EOF inserts its expected zero-width closer.
+- Every group acts as one operand outside its interior sequence.</p><p class="comment">Error collapse and alternation recovery</p></div>
 <section id="recovered_error_run"><h2>recovered_error_run</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="recovered_error_run railroad diagram"><svg class="railroad-diagram" height="96" viewBox="0 0 521 96" width="521">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1271,6 +1284,11 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Consecutive error parts separated only by trivia collapse across the trivia.
+Trivia before or after a run remains at scope level.
+A run containing a lexically designated operand error is forced to operand.
+Other runs choose operand or operator by minimizing inserted APPLY/EMPTY
+against fixed neighboring entries; tie prefers operand.</p></div>
 <section id="minimal_alternating_sequence"><h2>minimal_alternating_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="minimal_alternating_sequence railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 819.5 80" width="819.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1487,6 +1505,16 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Alternation insertion rules:
+- If an empty/trivia-only scope has no significant entries, insert EMPTY.
+- If two operands would be adjacent, insert APPLY at the following operand
+  byte offset.
+- If two operators would be adjacent, insert EMPTY at the following operator
+  byte offset.
+- If the sequence ends in an operator, append EMPTY at the operator's end.
+- Prefix and postfix operator forms use ordinary EMPTY insertion.
+- ... at its start uses grouping's generic prefix behavior: EMPTY, then ...
+  as the operator, then the right operand.</p><p class="comment">Precedence expression construction</p></div>
 <section id="precedence_expression"><h2>precedence_expression</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="precedence_expression railroad diagram"><svg class="railroad-diagram" height="182" viewBox="0 0 284.5 182" width="284.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1585,6 +1613,10 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Each scope is reduced independently. Delimiter groups are parsed after
+their interior scope and become one operand in the containing scope.
+The structural CST is retained even if no expression tree is produced.</p><p class="comment">Operator binding, tightest to loosest:
+smaller implementation priority values bind more tightly.</p></div>
 <section id="operator_binding"><h2>operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operator_binding railroad diagram"><svg class="railroad-diagram" height="752" viewBox="0 0 310 752" width="310">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2447,6 +2479,14 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Level associativity:
+- '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
+  and level-21 chains: non-associative.
+- '.', '@', and all multiplicative, additive, shift, bitwise, relational,
+  equality, logical, comma, and sequence levels: left.
+- '**', '?', ':', '::', assignment operators: right.
+- APPLY: left.
+Operators at one level share associativity.</p><p class="comment">Operator precedence reduction</p></div>
 <section id="shunting_yard_parse"><h2>shunting_yard_parse</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="shunting_yard_parse railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 700.5 80" width="700.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2570,6 +2610,16 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Reduction rule:
+with pending top operator P and incoming operator I:
+reduce P before I when P.priority &lt; I.priority;
+reduce P before I at equal priority unless I is right-associative;
+otherwise leave P pending.
+
+Right-associative operators remain stacked at equal priority.
+Equal-priority left-associative and non-associative operators reduce
+immediately under the above rule. Ungrouped chains of equal non-associative
+operators produce a non-associative-operator-chain diagnostic.</p></div>
 <section id="non_associative_chain"><h2>non_associative_chain</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="non_associative_chain railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 862 80" width="862">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2698,6 +2748,9 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Error operator binding:
+operator-classified collapsed errors bind tighter than every source operator
+and are left-associative for binary CST reduction.</p></div>
 <section id="error_operator_binding"><h2>error_operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="error_operator_binding railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2716,6 +2769,12 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Known-operator diagnostics:
+@ has the DEC-104 attribute-application precedence; attribute-function
+validation and execution remain outside this generic parser.
+:: has a parser binding entry but is reserved and has no valid operands;
+semantic validity is outside this parser.
+Every malformed structural alternation produces invalid-operator-sequence.</p></div>
 <section id="parse_diagnostic"><h2>parse_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parse_diagnostic railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 318.5 122" width="318.5">
 <g transform="translate(.5 .5)">
 <g class="start">

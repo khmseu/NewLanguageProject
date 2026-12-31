@@ -27,10 +27,13 @@ section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 .source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
 .root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
 .diagram { overflow-x: auto; }
+.comment { max-width: 960px; margin: 6px 0 10px; white-space: pre-wrap; color: #425569; }
+.note { border-top: 1px solid #d5dee7; padding: 8px 0; }
 svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
 svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
 svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
-svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram rect { stroke-width: 2; }
+svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
@@ -44,6 +47,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
 <span><span class="key production-key"></span>Defined production</span>
 </div>
+
 
 <details open><summary>Production index (74)</summary><nav aria-label="Production index"><ul>
 <li><a href="#binding_declaration">binding_declaration</a></li>
@@ -121,7 +125,15 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <li><a href="#variable_binding">variable_binding</a></li>
 <li><a href="#while_statement">while_statement</a></li>
 </ul></nav></details>
-<section id="compilation_unit"><h2>compilation_unit</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="compilation_unit railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 512 80" width="512">
+<section id="compilation_unit"><h2>compilation_unit</h2><p class="source">Grammar.ebnf</p><p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">NEXT-GRAMMAR LEVEL
+This is the incomplete, ordinary-programming-language description layer
+above Lexer.ebnf and Parser.ebnf. Terminal names such as identifier,
+operator, literal, and group refer to their definitions in those files.
+
+Approved productions describe DEC-011, DEC-019, DEC-020, DEC-063,
+DEC-094, DEC-097 through DEC-103, and the related name-first bindings.
+Tentative productions are marked as such and are not approved language
+grammar or implemented syntax.</p><p class="comment">1. Compilation unit and source structure</p><div class="diagram" role="img" aria-label="compilation_unit railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 512 80" width="512">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 30v20m10 -20v20m-10 -10h20" />
@@ -569,7 +581,9 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="binding_declaration"><h2>binding_declaration</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="binding_declaration railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 276 122" width="276">
+<section id="binding_declaration"><h2>binding_declaration</h2><p class="source">Grammar.ebnf</p><p class="comment">2. Name-first bindings and declarations
+Approved binding model. Exact inference, scope, visibility, type/initializer
+distinction and declaration-versus-definition semantics remain incomplete.</p><div class="diagram" role="img" aria-label="binding_declaration railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 276 122" width="276">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -853,7 +867,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="expression"><h2>expression</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="expression railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 681 62" width="681">
+<section id="expression"><h2>expression</h2><p class="source">Grammar.ebnf</p><p class="comment">3. Expressions, types and function forms</p><div class="diagram" role="img" aria-label="expression railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 681 62" width="681">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -1383,7 +1397,8 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="flat_type"><h2>flat_type</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="flat_type railroad diagram"><svg class="railroad-diagram" height="212" viewBox="0 0 327 212" width="327">
+<section id="flat_type"><h2>flat_type</h2><p class="source">Grammar.ebnf</p><p class="comment">4. Flat and reference type categories
+These are semantic type categories, not approved concrete declarations.</p><div class="diagram" role="img" aria-label="flat_type railroad diagram"><svg class="railroad-diagram" height="212" viewBox="0 0 327 212" width="327">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -2250,7 +2265,10 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="module_declaration"><h2>module_declaration</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="module_declaration railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 680.5 80" width="680.5">
+<section id="module_declaration"><h2>module_declaration</h2><p class="source">Grammar.ebnf</p><p class="comment">5. Object-model source forms
+The following is a tentative source skeleton over approved object-model
+concepts. Inheritance, modifiers, constructors, visibility, instantiation,
+mixin realization and runtime semantics remain unresolved.</p><div class="diagram" role="img" aria-label="module_declaration railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 680.5 80" width="680.5">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 30v20m10 -20v20m-10 -10h20" />
@@ -3057,7 +3075,9 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="control_statement"><h2>control_statement</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="control_statement railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 293 272" width="293">
+<section id="control_statement"><h2>control_statement</h2><p class="source">Grammar.ebnf</p><p class="comment">6. Tentative predefined-identifier control forms
+These forms are a CST adaptation, not approved parser productions.
+Braces are scopes and not unselected aggregate literals.</p><div class="diagram" role="img" aria-label="control_statement railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 293 272" width="293">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -3994,7 +4014,9 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="tentative_package_header"><h2>tentative_package_header</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="tentative_package_header railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 387 62" width="387">
+<section id="tentative_package_header"><h2>tentative_package_header</h2><p class="source">Grammar.ebnf</p><p class="comment">7. Tentative name-first package and import forms
+DEC-094 governs manifests, not source-language package headers.
+The concrete header/export syntax below remains open.</p><div class="diagram" role="img" aria-label="tentative_package_header railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 387 62" width="387">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -4118,7 +4140,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
-<section id="identifier"><h2>identifier</h2><p class="source">Grammar.ebnf</p><div class="diagram" role="img" aria-label="identifier railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 409 62" width="409">
+<section id="identifier"><h2>identifier</h2><p class="source">Grammar.ebnf</p><p class="comment">Missing productions</p><div class="diagram" role="img" aria-label="identifier railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 409 62" width="409">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />

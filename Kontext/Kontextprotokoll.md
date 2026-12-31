@@ -4431,3 +4431,25 @@ one diagram per remaining production (32). All 9 railroad tests and
 **Belegt:** Applied, with the header comment adjusted to match. Regenerated
 references contain 31 productions. All 9 railroad tests and `git diff --check`
 passed. No language or compiler behavior changed.
+
+### KP-202 - Parse-tree expression grammar with comments
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user's request in this conversation.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe / beschlossen:** The level-based form is not helpful. Assume the
+parse tree already exists: one production per operator with its two operand
+expressions, and one per parenthesis and operand kind. Show EBNF comments in the
+diagrams, and comment the grammar with what is already decided about each
+operation. Supersedes the level productions of KP-198.
+
+**Ableitung:** "expression-one specific operand-expression" was read as
+`expression, <one specific operator>, expression`.
+
+**Belegt:** 58 productions (root, 9 operand/group kinds, 48 operators including
+implicit APPLY). The generator now renders comments in HTML and Markdown for all
+four grammars. The two new tests failed first; afterwards all 625 tests,
+type-check, and `git diff --check` passed. No language or compiler behavior
+changed. A CSS change to diagram rectangles that was already uncommitted in the
+generator was left in place.

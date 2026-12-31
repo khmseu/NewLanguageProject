@@ -15,6 +15,16 @@ Generated from [Parser.ebnf](./Parser.ebnf), alongside the [HTML railroad refere
 
 No undefined references.
 
+```text
+This file uses ISO/IEC 14977 : 1996(E) EBNF.
+```
+
+```text
+Complete syntax and construction rules of the implemented generic parser.
+The parser consumes the core lexer stream and does not recognize keywords,
+declarations, function constructs, AST meanings, or semantic legality.
+```
+
 ## Production index (82)
 
 - [`additive_level`](#additive_level)
@@ -636,6 +646,10 @@ class node2,node3 external;
 class junction0,junction1 junction;
 ```
 
+```text
+Delimiter grouping
+```
+
 ## parsed_group
 
 [Source production](./Parser.ebnf)
@@ -806,6 +820,19 @@ class startNode,endNode endpoint;
 class node0,node1,node2 production;
 ```
 
+```text
+Group matching is innermost-first:
+- '(' expects ')' ; '[' expects ']' ; '{' expects '}'.
+- A matching closer closes the innermost open frame.
+- A closer that mismatches or has no opener is preserved as an error.
+- Each outstanding opener at EOF inserts its expected zero-width closer.
+- Every group acts as one operand outside its interior sequence.
+```
+
+```text
+Error collapse and alternation recovery
+```
+
 ## recovered_error_run
 
 [Source production](./Parser.ebnf)
@@ -876,6 +903,14 @@ classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0,node2 production;
 class node1 external;
+```
+
+```text
+Consecutive error parts separated only by trivia collapse across the trivia.
+Trivia before or after a run remains at scope level.
+A run containing a lexically designated operand error is forced to operand.
+Other runs choose operand or operator by minimizing inserted APPLY/EMPTY
+against fixed neighboring entries; tie prefers operand.
 ```
 
 ## minimal_alternating_sequence
@@ -1024,6 +1059,23 @@ class startNode,endNode endpoint;
 class node0,node1,node2 production;
 ```
 
+```text
+Alternation insertion rules:
+- If an empty/trivia-only scope has no significant entries, insert EMPTY.
+- If two operands would be adjacent, insert APPLY at the following operand
+  byte offset.
+- If two operators would be adjacent, insert EMPTY at the following operator
+  byte offset.
+- If the sequence ends in an operator, append EMPTY at the operator's end.
+- Prefix and postfix operator forms use ordinary EMPTY insertion.
+- ... at its start uses grouping's generic prefix behavior: EMPTY, then ...
+  as the operator, then the right operand.
+```
+
+```text
+Precedence expression construction
+```
+
 ## precedence_expression
 
 [Source production](./Parser.ebnf)
@@ -1087,6 +1139,17 @@ classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node1,node3,node4 production;
 class junction0,junction2 junction;
+```
+
+```text
+Each scope is reduced independently. Delimiter groups are parsed after
+their interior scope and become one operand in the containing scope.
+The structural CST is retained even if no expression tree is produced.
+```
+
+```text
+Operator binding, tightest to loosest:
+smaller implementation priority values bind more tightly.
 ```
 
 ## operator_binding
@@ -1780,6 +1843,21 @@ class startNode,endNode endpoint;
 class node0 terminal;
 ```
 
+```text
+Level associativity:
+- '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
+  and level-21 chains: non-associative.
+- '.', '@', and all multiplicative, additive, shift, bitwise, relational,
+  equality, logical, comma, and sequence levels: left.
+- '**', '?', ':', '::', assignment operators: right.
+- APPLY: left.
+Operators at one level share associativity.
+```
+
+```text
+Operator precedence reduction
+```
+
 ## shunting_yard_parse
 
 [Source production](./Parser.ebnf)
@@ -1867,6 +1945,19 @@ class startNode,endNode endpoint;
 class node0,node1,node2 production;
 ```
 
+```text
+Reduction rule:
+with pending top operator P and incoming operator I:
+reduce P before I when P.priority < I.priority;
+reduce P before I at equal priority unless I is right-associative;
+otherwise leave P pending.
+
+Right-associative operators remain stacked at equal priority.
+Equal-priority left-associative and non-associative operators reduce
+immediately under the above rule. Ungrouped chains of equal non-associative
+operators produce a non-associative-operator-chain diagnostic.
+```
+
 ## non_associative_chain
 
 [Source production](./Parser.ebnf)
@@ -1941,6 +2032,12 @@ class startNode,endNode endpoint;
 class node0,node1,node2,node3,node4,node5 production;
 ```
 
+```text
+Error operator binding:
+operator-classified collapsed errors bind tighter than every source operator
+and are left-associative for binary CST reduction.
+```
+
 ## error_operator_binding
 
 [Source production](./Parser.ebnf)
@@ -1961,6 +2058,15 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0 production;
+```
+
+```text
+Known-operator diagnostics:
+@ has the DEC-104 attribute-application precedence; attribute-function
+validation and execution remain outside this generic parser.
+:: has a parser binding entry but is reserved and has no valid operands;
+semantic validity is outside this parser.
+Every malformed structural alternation produces invalid-operator-sequence.
 ```
 
 ## parse_diagnostic

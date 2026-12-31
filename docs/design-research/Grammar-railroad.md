@@ -15,6 +15,8 @@ Incomplete next-language grammar from [Grammar.ebnf](./Grammar.ebnf), alongside 
 
 No undefined references.
 
+
+
 ## Production index (74)
 
 - [`binding_declaration`](#binding_declaration)
@@ -95,6 +97,26 @@ No undefined references.
 ## compilation_unit
 
 [Source production](./Grammar.ebnf)
+
+```text
+This file uses ISO/IEC 14977 : 1996(E) EBNF.
+```
+
+```text
+NEXT-GRAMMAR LEVEL
+This is the incomplete, ordinary-programming-language description layer
+above Lexer.ebnf and Parser.ebnf. Terminal names such as identifier,
+operator, literal, and group refer to their definitions in those files.
+
+Approved productions describe DEC-011, DEC-019, DEC-020, DEC-063,
+DEC-094, DEC-097 through DEC-103, and the related name-first bindings.
+Tentative productions are marked as such and are not approved language
+grammar or implemented syntax.
+```
+
+```text
+1. Compilation unit and source structure
+```
 
 ```mermaid
 flowchart LR
@@ -372,6 +394,12 @@ class node0,node1 production;
 
 [Source production](./Grammar.ebnf)
 
+```text
+2. Name-first bindings and declarations
+Approved binding model. Exact inference, scope, visibility, type/initializer
+distinction and declaration-versus-definition semantics remain incomplete.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -569,6 +597,10 @@ class node0 production;
 ## expression
 
 [Source production](./Grammar.ebnf)
+
+```text
+3. Expressions, types and function forms
+```
 
 ```mermaid
 flowchart LR
@@ -930,6 +962,11 @@ class node0,node1,node2 production;
 ## flat_type
 
 [Source production](./Grammar.ebnf)
+
+```text
+4. Flat and reference type categories
+These are semantic type categories, not approved concrete declarations.
+```
 
 ```mermaid
 flowchart LR
@@ -1549,6 +1586,13 @@ class junction0,junction2,junction4,junction6 junction;
 
 [Source production](./Grammar.ebnf)
 
+```text
+5. Object-model source forms
+The following is a tentative source skeleton over approved object-model
+concepts. Inheritance, modifiers, constructors, visibility, instantiation,
+mixin realization and runtime semantics remain unresolved.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -2047,6 +2091,12 @@ class junction0,junction2,junction4,junction6,junction8,junction10 junction;
 ## control_statement
 
 [Source production](./Grammar.ebnf)
+
+```text
+6. Tentative predefined-identifier control forms
+These forms are a CST adaptation, not approved parser productions.
+Braces are scopes and not unselected aggregate literals.
+```
 
 ```mermaid
 flowchart LR
@@ -2611,6 +2661,12 @@ class junction0,junction2,junction3,junction4 junction;
 
 [Source production](./Grammar.ebnf)
 
+```text
+7. Tentative name-first package and import forms
+DEC-094 governs manifests, not source-language package headers.
+The concrete header/export syntax below remains open.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -2707,6 +2763,10 @@ class junction0,junction2 junction;
 ## identifier
 
 [Source production](./Grammar.ebnf)
+
+```text
+Missing productions
+```
 
 ```mermaid
 flowchart LR

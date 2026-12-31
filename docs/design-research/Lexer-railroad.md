@@ -15,6 +15,17 @@ Generated from [Lexer.ebnf](./Lexer.ebnf), alongside the [HTML railroad referenc
 
 Undefined references: `utf8_replacement_unit`, `valid_unicode_scalar`.
 
+```text
+This file uses ISO/IEC 14977 : 1996(E) EBNF.
+```
+
+```text
+Complete syntax of the implemented core lexer.
+Unicode property names, the NFC/NFKC normalizer, and malformed UTF-8
+maximal-subpart recovery are defined by the implementation contracts below.
+A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.
+```
+
 ## Production index (89)
 
 - [`ASCII_alphanumeric`](#ASCII_alphanumeric)
@@ -172,6 +183,10 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0,node1,node2 production;
+```
+
+```text
+UTF-8 source processing
 ```
 
 ## initial_utf8_bom
@@ -405,6 +420,14 @@ class startNode,endNode endpoint;
 class node0 production;
 ```
 
+```text
+Global escape translation is one pass. Escape output is not reprocessed.
+\u and \U are eligible only when escape eligibility is true:
+eligible = previous_output_was_escape OR trailing_backslashes_is_even.
+Malformed or non-scalar escapes consume their fixed-width candidate and
+produce U+FFFD; malformed UTF-8 remains diagnosed independently.
+```
+
 ## hexadecimal_digit
 
 [Source production](./Lexer.ebnf)
@@ -506,6 +529,10 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0 pseudo;
+```
+
+```text
+Whitespace and comments
 ```
 
 ## core_trivia
@@ -947,6 +974,10 @@ class startNode,endNode endpoint;
 class node0 pseudo;
 ```
 
+```text
+Core token recognition
+```
+
 ## core_token
 
 [Source production](./Lexer.ebnf)
@@ -1201,6 +1232,11 @@ class startNode,endNode endpoint;
 class node0 pseudo;
 ```
 
+```text
+Operators are matched longest-first. The list is fixed and exhaustive.
+No keyword token kinds exist.
+```
+
 ## operator_token
 
 [Source production](./Lexer.ebnf)
@@ -1359,6 +1395,10 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0,node1,node2,node3,node4,node5,node6,node7,node8,node9,node10,node11,node12,node13,node14,node15,node16,node17,node18,node19,node20,node21,node22,node23,node24,node25,node26,node27,node28,node29,node30,node31,node32,node33,node34,node35,node36,node37,node38,node39,node40,node41,node42,node43,node44,node45,node46 terminal;
+```
+
+```text
+Literals
 ```
 
 ## character_token
@@ -1764,6 +1804,13 @@ class startNode,endNode endpoint;
 class node0 pseudo;
 ```
 
+```text
+Ordinary literal text is NFC-normalized before ordinary escape decoding.
+Escapes are not applied again to normalize decoded output.
+Invalid escapes use U+FFFD in a best-effort value and produce a diagnostic.
+Character values must decode to exactly one Unicode scalar.
+```
+
 ## raw_string_token
 
 [Source production](./Lexer.ebnf)
@@ -1922,6 +1969,17 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0 pseudo;
+```
+
+```text
+Raw strings require the complete ASCII-tag opener. Raw tags have no
+length limit. In raw values, line endings become LF and backslashes,
+including ordinary escape-looking text, remain literal.
+Global Unicode escape translation has already occurred.
+```
+
+```text
+Unified numeric candidate recognition
 ```
 
 ## number_token
@@ -2981,6 +3039,25 @@ class startNode,endNode endpoint;
 class node0,node1 production;
 ```
 
+```text
+Candidate validation and disambiguation:
+- A candidate begins with a decimal digit or '.' followed by a digit.
+- In a radix field, the bounded base is decimal 2 through 36.
+- An unmarked integer's leading zeroes remain decimal.
+- 0b, 0o, 0d and 0x select bases 2, 8, 10 and 16 case-insensitively.
+- Radix digits use ASCII 0-9 and case-insensitive A-Z.
+- One underscore may separate digits; it may not start/end a component or double.
+- Decimal floats require decimal points or e/E exponents.
+- Hexadecimal floats require p/P exponents.
+- Exponents may carry a sign and contain only decimal digits/separators.
+- A numeric suffix is nonempty ASCII alphanumeric text.
+- The first '#' after an unmarked integer value 2-36 selects radix notation;
+  a second '#' introduces the suffix. 0d forces decimal interpretation.
+- The unified candidate is matched before component validation; invalid
+  incomplete or malformed candidates never fall back to shorter valid tokens.
+- Invalid numeric candidates are error operands with invalid-number.
+```
+
 ## lexical_error_token
 
 [Source production](./Lexer.ebnf)
@@ -3164,4 +3241,21 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0 pseudo;
+```
+
+```text
+Lexing order and maximal matching:
+ 1. initial BOM trivia
+ 2. pinned Unicode whitespace
+ 3. line comment
+ 4. block comment
+ 5. XID identifier
+ 6. delimiter
+ 7. unified numeric candidate
+ 8. character, ordinary string, or complete raw-string candidate
+ 9. longest fixed operator
+10. unsupported fallback
+ Identifier/numeric touching runs merge into one error operand.
+ Unsupported and source-error runs use separate fallback rules.
+ Comments and whitespace separate but do not join surrounding tokens.
 ```

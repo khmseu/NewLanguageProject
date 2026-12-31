@@ -66,17 +66,57 @@ describe("EBNF railroad references", () => {
     expect(parserMarkdown).toContain("-->|repeat|");
   });
 
-  it("defines expression groups for all delimiter pairs", () => {
+  it("defines one production per parse-tree node kind", () => {
     const source = readFileSync(
       new URL("../docs/design-research/Expression.ebnf", import.meta.url),
       "utf8",
+    ).replace(/\(\*[\s\S]*?\*\)/g, "");
+    const rules = new Map(
+      [...source.matchAll(/^(\w+)\s*=\s*([\s\S]*?)\s;$/gm)].map(
+        (match) => [match[1], match[2]!.replace(/\s+/g, " ")],
+      ),
     );
-    expect(source).toContain("parenthesized_expression = '(', expression, ')' ;");
-    expect(source).toContain("bracketed_expression = '[', expression, ']' ;");
-    expect(source).toContain("braced_expression = '{', expression, '}' ;");
-    expect(source).toMatch(
-      /operand\s*=[\s\S]*?parenthesized_expression[\s\S]*?bracketed_expression[\s\S]*?braced_expression\s*;/,
+    const operators = [...rules.values()].flatMap((rhs) => {
+      const match = /^expression, ('[^']+'|\? [^?]+ \?), expression$/.exec(rhs);
+      return match ? [match[1]] : [];
+    });
+    expect(operators.sort()).toEqual(
+      [
+        "? inserted APPLY operator ?",
+        ..."# . -> @ ++ -- ! ~ ** * / % + - << >> & ^ | < <= > >= == != && || <- ? : :: = := ::= += -= *= /= %= &= |= ^= <<= >>= ... , ;"
+          .split(" ")
+          .map((spelling) => `'${spelling}'`),
+      ].sort(),
     );
+    expect(rules.get("parenthesized_expression")).toBe("'(', expression, ')'");
+    expect(rules.get("bracketed_expression")).toBe("'[', expression, ']'");
+    expect(rules.get("braced_expression")).toBe("'{', expression, '}'");
+    const alternatives = rules.get("expression")?.split(/\s*\|\s*/);
+    expect(alternatives?.sort()).toEqual(
+      [...rules.keys()].filter((name) => name !== "expression").sort(),
+    );
+  });
+
+  it("shows EBNF comments next to what they describe", () => {
+    const read = (file: string) =>
+      readFileSync(
+        new URL(`../docs/design-research/${file}`, import.meta.url),
+        "utf8",
+      );
+    const markdown = read("Expression-railroad.md");
+    const html = read("Expression-railroad.html");
+
+    const section = markdown.split(/^## /m).find((part) =>
+      part.startsWith("add_expression\n"),
+    );
+    expect(section).toContain("Addition.");
+    expect(html).toMatch(
+      /<section id="add_expression">(?:(?!<\/section>)[\s\S])*Addition\./,
+    );
+    // Detached file comments belong to no production but must still appear.
+    for (const output of [markdown, html]) {
+      expect(output).toContain("Shapes of the finished parse tree");
+    }
   });
 
   it("renders numeric EBNF repetitions as fixed-length paths", () => {

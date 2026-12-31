@@ -11,19 +11,71 @@ import rr from "railroad-diagrams";
 const designResearchUrl = new URL("../docs/design-research/", import.meta.url);
 
 /**
- * Parse the source into named production RHS strings.
- * Comments are removed before production boundaries are located.
+ * @typedef {object} EbnfComment
+ * @property {number} start UTF-16 offset of the opening delimiter.
+ * @property {number} end UTF-16 offset after the closing delimiter.
+ * @property {string} text Comment content without delimiters or common indent.
+ */
+
+/**
+ * @typedef {object} Production
+ * @property {string} rhs Right-hand side with comments blanked.
+ * @property {string[]} comments Comments directly above or inside it.
+ * @property {string[]} notes Comments before it that a blank line or other
+ *   text separates from it.
+ */
+
+/**
+ * Locate comments, ignoring comment delimiters inside quoted terminals and
+ * pseudo-terminals. Nested comments are not supported.
+ * @param {string} source - EBNF text.
+ * @returns {EbnfComment[]} Comments in source order.
+ * @throws {SyntaxError} If a comment is not closed.
+ */
+function findComments(source) {
+  const comments = [];
+  const tokens = /'[^'\n]*'|"[^"\n]*"|\?[^?]*\?|\(\*/g;
+  for (let match = tokens.exec(source); match; match = tokens.exec(source)) {
+    if (match[0] !== "(*") continue;
+    const close = source.indexOf("*)", match.index + 2);
+    if (close < 0) throw new SyntaxError("Unclosed EBNF comment");
+    const [first, ...rest] = source.slice(match.index + 2, close).split("\n");
+    const indent = Math.min(
+      ...rest.filter((line) => line.trim()).map((line) => line.search(/\S/)),
+    );
+    const text = [first.trim(), ...rest.map((line) => line.slice(indent))]
+      .join("\n")
+      .trim();
+    comments.push({ start: match.index, end: close + 2, text });
+    tokens.lastIndex = close + 2;
+  }
+  return comments;
+}
+
+/**
+ * Parse the source into named productions and their comments.
+ * Comments are blanked before production boundaries are located.
  * @param {URL} sourceUrl - EBNF source file.
  * @param {string} sourceName - Source basename without its extension.
- * @returns {Promise<Map<string, string>>} Production names and their RHS text.
- * @throws {SyntaxError} If a named production cannot be found or closed.
+ * @returns {Promise<{productions: Map<string, Production>, trailing: string[]}>}
+ *   Productions by name, and comments after the last production.
+ * @throws {SyntaxError} If a production or comment is not closed.
  */
 async function readProductions(sourceUrl, sourceName) {
-  let source = await readFile(sourceUrl, "utf8");
-  source = source.replace(/\(\*[\s\S]*?\*\)/g, "");
+  const original = await readFile(sourceUrl, "utf8");
+  const comments = findComments(original);
+  let source = original;
+  for (const { start, end } of comments) {
+    source =
+      source.slice(0, start) +
+      source.slice(start, end).replace(/[^\n]/g, " ") +
+      source.slice(end);
+  }
 
   const starts = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
   const productions = new Map();
+  let previousEnd = 0;
+  let nextComment = 0;
 
   for (let index = 0; index < starts.length; index += 1) {
     const match = starts[index];
@@ -38,13 +90,69 @@ async function readProductions(sourceUrl, sourceName) {
         `${sourceName}.ebnf production ${name} has no terminating semicolon`,
       );
     }
-    productions.set(name, segment.slice(0, terminator).trim());
+    const productionEnd = equals + 1 + terminator + 1;
+
+    const preceding = [];
+    const inside = [];
+    while (comments[nextComment]?.start < productionEnd) {
+      const comment = comments[nextComment++];
+      (comment.start < match.index ? preceding : inside).push(comment);
+    }
+    // Walk upwards from the name: a blank line or other text detaches.
+    let attachedFrom = preceding.length;
+    let boundary = match.index;
+    while (attachedFrom > 0) {
+      const comment = preceding[attachedFrom - 1];
+      const gap = original.slice(Math.max(comment.end, previousEnd), boundary);
+      if (!/^[ \t\r]*\n?[ \t\r]*$/.test(gap)) break;
+      boundary = comment.start;
+      attachedFrom -= 1;
+    }
+
+    productions.set(name, {
+      rhs: segment.slice(0, terminator).trim(),
+      comments: [...preceding.slice(attachedFrom), ...inside].map(
+        ({ text }) => text,
+      ),
+      notes: preceding.slice(0, attachedFrom).map(({ text }) => text),
+    });
+    previousEnd = productionEnd;
   }
 
   if (productions.size === 0) {
     throw new SyntaxError(`No productions found in ${sourceName}.ebnf`);
   }
-  return productions;
+  return {
+    productions,
+    trailing: comments.slice(nextComment).map(({ text }) => text),
+  };
+}
+
+/**
+ * Render comment texts as escaped HTML paragraphs.
+ * @param {string[]} comments - Comment texts.
+ * @returns {string} HTML, empty when there are no comments.
+ */
+function toHtmlComments(comments) {
+  return comments
+    .map(
+      (text) =>
+        `<p class="comment">${text
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")}</p>`,
+    )
+    .join("");
+}
+
+/**
+ * Render comment texts as literal Markdown blocks, so that EBNF punctuation is
+ * not interpreted as markup.
+ * @param {string[]} comments - Comment texts.
+ * @returns {string[]} One fenced block per comment.
+ */
+function toMarkdownComments(comments) {
+  return comments.map((text) => `\`\`\`text\n${text}\n\`\`\``);
 }
 
 /**
@@ -492,10 +600,10 @@ async function main() {
       const sourceName = file.slice(0, -".ebnf".length);
       return {
         sourceName,
-        productions: await readProductions(
+        ...(await readProductions(
           new URL(file, designResearchUrl),
           sourceName,
-        ),
+        )),
       };
     }),
   );
@@ -513,7 +621,7 @@ async function main() {
       .map(([name, [sourceName]]) => [name, sourceName]),
   );
 
-  for (const { sourceName, productions } of documents) {
+  for (const { sourceName, productions, trailing } of documents) {
     const outputUrl = new URL(
       `${sourceName}-railroad.html`,
       designResearchUrl,
@@ -528,7 +636,14 @@ async function main() {
     const sections = [];
     const markdownSections = [];
 
-    for (const [name, rhs] of productions) {
+    // Notes above the first production introduce the whole file.
+    const fileNotes = productions.get(rootName).notes;
+
+    for (const [name, { rhs, comments, notes }] of productions) {
+      if (name !== rootName && notes.length > 0) {
+        sections.push(`<div class="note">${toHtmlComments(notes)}</div>`);
+        markdownSections.push(...toMarkdownComments(notes));
+      }
       const parsed = parseExpression(rhs, names, externalSources);
       for (const reference of parsed.unresolved) allUnresolved.add(reference);
       const diagram = rr.Diagram(toRailroadComponent(parsed.expression));
@@ -538,15 +653,21 @@ async function main() {
       sections.push(
         `<section id="${name}"><h2>${name}</h2>` +
           `<p class="source">${sourceName}.ebnf</p>` +
+          toHtmlComments(comments) +
           `<div class="diagram" role="img" aria-label="${name} railroad diagram">${svg}</div></section>`,
       );
       markdownSections.push(
-        `## ${name}\n\n` +
-          `[Source production](./${sourceName}.ebnf)\n\n` +
-          "```mermaid\n" +
-          `${toMermaidFlowchart(parsed.expression)}\n` +
-          "```",
+        [
+          `## ${name}`,
+          `[Source production](./${sourceName}.ebnf)`,
+          ...toMarkdownComments(comments),
+          `\`\`\`mermaid\n${toMermaidFlowchart(parsed.expression)}\n\`\`\``,
+        ].join("\n\n"),
       );
+    }
+    if (trailing.length > 0) {
+      sections.push(`<div class="note">${toHtmlComments(trailing)}</div>`);
+      markdownSections.push(...toMarkdownComments(trailing));
     }
 
     const index = [...productions.keys()]
@@ -604,6 +725,8 @@ ${markdownDescription}
 
 ${markdownUnresolved}
 
+${toMarkdownComments(fileNotes).join("\n\n")}
+
 ## Production index (${productions.size})
 
 ${markdownIndex}
@@ -644,10 +767,13 @@ section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 .source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
 .root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
 .diagram { overflow-x: auto; }
+.comment { max-width: 960px; margin: 6px 0 10px; white-space: pre-wrap; color: #425569; }
+.note { border-top: 1px solid #d5dee7; padding: 8px 0; }
 svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
 svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
 svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
-svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram rect { stroke-width: 2; }
+svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
@@ -662,6 +788,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <span><span class="key production-key"></span>Defined production</span>
 </div>
 ${unresolvedList}
+${toHtmlComments(fileNotes)}
 <details open><summary>Production index (${productions.size})</summary><nav aria-label="Production index"><ul>
 ${index}
 </ul></nav></details>

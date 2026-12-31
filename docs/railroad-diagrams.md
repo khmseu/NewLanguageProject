@@ -90,8 +90,12 @@ Each source has indexed HTML and Markdown/Mermaid references:
 
 - [Lexer.ebnf](design-research/Lexer.ebnf): [HTML](design-research/Lexer-railroad.html) · [Markdown/Mermaid](design-research/Lexer-railroad.md)
 - [Parser.ebnf](design-research/Parser.ebnf): [HTML](design-research/Parser-railroad.html) · [Markdown/Mermaid](design-research/Parser-railroad.md)
-- [Expression.ebnf](design-research/Expression.ebnf): [HTML](design-research/Expression-railroad.html) · [Markdown/Mermaid](design-research/Expression-railroad.md). Its levels describe precedence after implicit insertion; left-recursive productions record left associativity.
+- [Expression.ebnf](design-research/Expression.ebnf): [HTML](design-research/Expression-railroad.html) · [Markdown/Mermaid](design-research/Expression-railroad.md). It describes the shape of the finished parse tree, with one production per operator and operand kind; precedence and associativity are not encoded (see [operator binding](operator-binding.md)).
 - Incomplete [Grammar.ebnf](design-research/Grammar.ebnf): [HTML](design-research/Grammar-railroad.html) · [Markdown/Mermaid](design-research/Grammar-railroad.md)
+
+EBNF comments appear in both formats. A comment directly above or inside a
+production is shown with its diagram; comments separated by a blank line are
+shown as standalone notes (before the index for the first production).
 
 The Grammar references preserve the source's approved/tentative status. Run
 `npm run railroad:all` to regenerate both formats for every `*.ebnf` file in

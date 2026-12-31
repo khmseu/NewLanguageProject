@@ -27,10 +27,13 @@ section h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
 .source { margin: 4px 0 10px; color: #536779; font-size: .85rem; }
 .root-label { font: 600 .75rem system-ui; color: #5a3a00; background: #ffe2a2; border-radius: 12px; padding: 3px 8px; vertical-align: middle; }
 .diagram { overflow-x: auto; }
+.comment { max-width: 960px; margin: 6px 0 10px; white-space: pre-wrap; color: #425569; }
+.note { border-top: 1px solid #d5dee7; padding: 8px 0; }
 svg.railroad-diagram { display: block; max-width: none; height: auto; background: white; }
 svg.railroad-diagram path { stroke: #34495e; stroke-width: 2; fill: none; }
 svg.railroad-diagram text { font: bold 14px monospace; text-anchor: middle; white-space: pre; fill: #172433; }
-svg.railroad-diagram rect { stroke-width: 2; background: lightgray; }
+svg.railroad-diagram rect { stroke-width: 2; }
+svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
@@ -45,6 +48,10 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <span><span class="key production-key"></span>Defined production</span>
 </div>
 <p class="missing-list"><strong>Undefined references:</strong> <code>utf8_replacement_unit</code>, <code>valid_unicode_scalar</code></p>
+<p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">Complete syntax of the implemented core lexer.
+Unicode property names, the NFC/NFKC normalizer, and malformed UTF-8
+maximal-subpart recovery are defined by the implementation contracts below.
+A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.</p>
 <details open><summary>Production index (89)</summary><nav aria-label="Production index"><ul>
 <li><a href="#ASCII_alphanumeric">ASCII_alphanumeric</a></li>
 <li><a href="#ASCII_digit">ASCII_digit</a></li>
@@ -245,6 +252,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">UTF-8 source processing</p></div>
 <section id="initial_utf8_bom"><h2>initial_utf8_bom</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="initial_utf8_bom railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 460 62" width="460">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -575,6 +583,11 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Global escape translation is one pass. Escape output is not reprocessed.
+\u and \U are eligible only when escape eligibility is true:
+eligible = previous_output_was_escape OR trailing_backslashes_is_even.
+Malformed or non-scalar escapes consume their fixed-width candidate and
+produce U+FFFD; malformed UTF-8 remains diagnosed independently.</p></div>
 <section id="hexadecimal_digit"><h2>hexadecimal_digit</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="hexadecimal_digit railroad diagram"><svg class="railroad-diagram" height="422" viewBox="0 0 250.5 422" width="250.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -727,6 +740,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Whitespace and comments</p></div>
 <section id="core_trivia"><h2>core_trivia</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="core_trivia railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 284.5 152" width="284.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1269,6 +1283,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Core token recognition</p></div>
 <section id="core_token"><h2>core_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="core_token railroad diagram"><svg class="railroad-diagram" height="272" viewBox="0 0 301.5 272" width="301.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1593,6 +1608,8 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Operators are matched longest-first. The list is fixed and exhaustive.
+No keyword token kinds exist.</p></div>
 <section id="operator_token"><h2>operator_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="operator_token railroad diagram"><svg class="railroad-diagram" height="1442" viewBox="0 0 165.5 1442" width="165.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1982,6 +1999,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Literals</p></div>
 <section id="character_token"><h2>character_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="character_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 438 62" width="438">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2611,6 +2629,10 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Ordinary literal text is NFC-normalized before ordinary escape decoding.
+Escapes are not applied again to normalize decoded output.
+Invalid escapes use U+FFFD in a best-effort value and produce a diagnostic.
+Character values must decode to exactly one Unicode scalar.</p></div>
 <section id="raw_string_token"><h2>raw_string_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="raw_string_token railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 666 62" width="666">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2830,6 +2852,10 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Raw strings require the complete ASCII-tag opener. Raw tags have no
+length limit. In raw values, line endings become LF and backslashes,
+including ordinary escape-looking text, remain literal.
+Global Unicode escape translation has already occurred.</p><p class="comment">Unified numeric candidate recognition</p></div>
 <section id="number_token"><h2>number_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="number_token railroad diagram"><svg class="railroad-diagram" height="182" viewBox="0 0 284.5 182" width="284.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -4757,6 +4783,22 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Candidate validation and disambiguation:
+- A candidate begins with a decimal digit or '.' followed by a digit.
+- In a radix field, the bounded base is decimal 2 through 36.
+- An unmarked integer's leading zeroes remain decimal.
+- 0b, 0o, 0d and 0x select bases 2, 8, 10 and 16 case-insensitively.
+- Radix digits use ASCII 0-9 and case-insensitive A-Z.
+- One underscore may separate digits; it may not start/end a component or double.
+- Decimal floats require decimal points or e/E exponents.
+- Hexadecimal floats require p/P exponents.
+- Exponents may carry a sign and contain only decimal digits/separators.
+- A numeric suffix is nonempty ASCII alphanumeric text.
+- The first '#' after an unmarked integer value 2-36 selects radix notation;
+  a second '#' introduces the suffix. 0d forces decimal interpretation.
+- The unified candidate is matched before component validation; invalid
+  incomplete or malformed candidates never fall back to shorter valid tokens.
+- Invalid numeric candidates are error operands with invalid-number.</p></div>
 <section id="lexical_error_token"><h2>lexical_error_token</h2><p class="source">Lexer.ebnf</p><div class="diagram" role="img" aria-label="lexical_error_token railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 335.5 122" width="335.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -4983,5 +5025,19 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 </g>
 </svg>
 </div></section>
+<div class="note"><p class="comment">Lexing order and maximal matching:
+ 1. initial BOM trivia
+ 2. pinned Unicode whitespace
+ 3. line comment
+ 4. block comment
+ 5. XID identifier
+ 6. delimiter
+ 7. unified numeric candidate
+ 8. character, ordinary string, or complete raw-string candidate
+ 9. longest fixed operator
+10. unsupported fallback
+ Identifier/numeric touching runs merge into one error operand.
+ Unsupported and source-error runs use separate fallback rules.
+ Comments and whitespace separate but do not join surrounding tokens.</p></div>
 </main></body>
 </html>

@@ -1,105 +1,272 @@
 (* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
 
-(* Expression binding after generic APPLY and EMPTY insertion (DEC-048/073).
-   Operator terminals denote whole lexer tokens, not character sequences to
-   be split or joined here. Trivia is omitted. APPLY and EMPTY are inserted
-   symbols, not source spellings. Operand tokens are written as special
-   sequences; Lexer.ebnf defines them. Groups restart at the root expression
-   level.
+(* Shapes of the finished parse tree. Precedence, associativity, and grouping
+   have already been resolved by the parser, so there are no binding levels
+   here and this grammar is deliberately ambiguous as a text grammar. For
+   binding, see docs/operator-binding.md.
 
-   Left recursion records left associativity; right recursion records right
-   associativity. Optional single operators at non-associative levels exclude
-   ungrouped chains. This describes syntax, not operand or operator semantics.
+   Every operator node has exactly two operands (DEC-069). Where an operand is
+   missing in the source, the tree holds EMPTY, so prefix and postfix forms
+   need no separate shape (DEC-010/073). Whether a particular operand is legal
+   is decided by semantic analysis, not by the parser (DEC-009). Trivia and
+   error nodes are omitted.
+
+   Comments record decisions already made; "open" marks what has not been
+   decided. Language-Design.md remains the authority.
 *)
 
-expression = sequence_level ;
+(* Any node of the tree. *)
+expression
+  = identifier_expression | number_expression | character_expression
+  | string_expression | raw_string_expression | empty_expression
+  | parenthesized_expression | bracketed_expression | braced_expression
+  | name_expression | member_expression | arrow_expression
+  | apply_expression | attribute_expression | increment_expression
+  | decrement_expression | not_expression | complement_expression
+  | exponent_expression | multiply_expression | divide_expression
+  | remainder_expression | add_expression | subtract_expression
+  | left_shift_expression | right_shift_expression | bitwise_and_expression
+  | bitwise_xor_expression | bitwise_or_expression | less_expression
+  | less_equal_expression | greater_expression | greater_equal_expression
+  | equal_expression | not_equal_expression | logical_and_expression
+  | logical_or_expression | left_arrow_expression | question_expression
+  | colon_expression | double_colon_expression | assign_expression
+  | variable_binding_expression | type_binding_expression
+  | add_assign_expression | subtract_assign_expression
+  | multiply_assign_expression | divide_assign_expression
+  | remainder_assign_expression | and_assign_expression
+  | or_assign_expression | xor_assign_expression
+  | left_shift_assign_expression | right_shift_assign_expression
+  | spread_expression | comma_expression | semicolon_expression ;
 
-(* Levels are ordered from loosest to tightest. *)
+(* Operands *)
 
-sequence_level
-  = comma_level | sequence_level, ';', comma_level ;
+(* A name: XID_Start XID_Continue*, case-sensitive, looked up in NFKC form and
+   shown to users in NFC form (DEC-006/007/024). There are no keyword tokens;
+   keyword-like meaning comes from name lookup (DEC-053).
+*)
+identifier_expression = ? identifier token ? ;
 
-comma_level
-  = spread_level | comma_level, ',', spread_level ;
+(* An integer or floating-point literal, optionally radix-based and with a
+   suffix introduced by '#' (DEC-047/089). A leading sign is not part of the
+   number; it is an operator. Suffix meanings, ranges, and rounding are open.
+*)
+number_expression = ? number token ? ;
 
-spread_level
-  = assignment_level, [ '...', assignment_level ] ;
+(* A '...' literal that decodes to exactly one Unicode scalar. *)
+character_expression = ? character token ? ;
 
-assignment_level
-  = colon_level,
-    [ ( '=' | ':=' | '::=' | '+=' | '-=' | '*=' | '/=' | '%=' | '&=' | '|='
-      | '^=' | '<<=' | '>>=' ), assignment_level ] ;
+(* A "..." literal with escapes; its content is NFC-normalized before the
+   ordinary escapes are processed (DEC-082).
+*)
+string_expression = ? string token ? ;
 
-colon_level
-  = conditional_level, [ ( ':' | '::' ), colon_level ] ;
+(* A tagged `TAG"content"TAG` literal. It may span lines, and only global
+   Unicode escapes are interpreted in it (DEC-026/027/055).
+*)
+raw_string_expression = ? raw string token ? ;
 
-conditional_level
-  = left_arrow_level, [ '?', conditional_level ] ;
+(* The inserted missing operand: between adjacent operators, at a missing end,
+   and as the content of an empty group or empty source (DEC-008/048/080).
+*)
+empty_expression = ? inserted EMPTY operand ? ;
 
-left_arrow_level
-  = logical_or_level, [ '<-', logical_or_level ] ;
+(* Groups: each matched pair acts as a single operand (DEC-072). *)
 
-logical_or_level
-  = logical_and_level | logical_or_level, '||', logical_and_level ;
-
-logical_and_level
-  = equality_level | logical_and_level, '&&', equality_level ;
-
-equality_level
-  = relational_level
-  | equality_level, ( '==' | '!=' ), relational_level ;
-
-relational_level
-  = bitwise_or_level
-  | relational_level, ( '<' | '<=' | '>' | '>=' ), bitwise_or_level ;
-
-bitwise_or_level
-  = bitwise_xor_level | bitwise_or_level, '|', bitwise_xor_level ;
-
-bitwise_xor_level
-  = bitwise_and_level | bitwise_xor_level, '^', bitwise_and_level ;
-
-bitwise_and_level
-  = shift_level | bitwise_and_level, '&', shift_level ;
-
-shift_level
-  = additive_level | shift_level, ( '<<' | '>>' ), additive_level ;
-
-additive_level
-  = multiplicative_level
-  | additive_level, ( '+' | '-' ), multiplicative_level ;
-
-multiplicative_level
-  = exponent_level
-  | multiplicative_level, ( '*' | '/' | '%' ), exponent_level ;
-
-exponent_level
-  = prefix_postfix_level, [ '**', exponent_level ] ;
-
-prefix_postfix_level
-  = attribute_level, [ ( '++' | '--' | '!' | '~' ), attribute_level ] ;
-
-attribute_level
-  = apply_level | attribute_level, '@', apply_level ;
-
-apply_level
-  = arrow_level
-  | apply_level, ? inserted APPLY operator ?, arrow_level ;
-
-arrow_level
-  = member_level, [ '->', member_level ] ;
-
-member_level
-  = name_level | member_level, '.', name_level ;
-
-name_level
-  = operand, [ '#', operand ] ;
-
-operand
-  = ? identifier token ? | ? number token ? | ? character token ?
-  | ? string token ? | ? raw string token ? | ? inserted EMPTY operand ?
-  | parenthesized_expression | bracketed_expression | braced_expression ;
-
+(* Grouping (DEC-063). Also used for comma lists such as parameters. *)
 parenthesized_expression = '(', expression, ')' ;
+
+(* Template parameters and arguments (DEC-011/063). Array indexing syntax is
+   open.
+*)
 bracketed_expression = '[', expression, ']' ;
+
+(* A block, which defines a scope (DEC-063). Function bodies use this form. *)
 braced_expression = '{', expression, '}' ;
+
+(* Names, structure, and application *)
+
+(* Name declaration, written #name: the left operand is EMPTY. The binding
+   operators ':', ':=', and '::=' require this form on their left (DEC-096).
+*)
+name_expression = expression, '#', expression ;
+
+(* Member access. Detailed semantics are open. *)
+member_expression = expression, '.', expression ;
+
+(* Function definition and function type, as in (INPARAMS) -> (OUTPARAMS)
+   (DEC-037). Further details of the form are open.
+*)
+arrow_expression = expression, '->', expression ;
+
+(* Function application, inserted between adjacent operands (DEC-048). *)
+apply_expression = expression, ? inserted APPLY operator ?, expression ;
+
+(* Applies the attribute function on the right to the expression on the left.
+   With an EMPTY left operand, @ #name defines an attribute function (DEC-104).
+   Validating and executing attributes is not implemented.
+*)
+attribute_expression = expression, '@', expression ;
+
+(* Prefix and postfix operators: one operand is EMPTY *)
+
+(* Increment. Which prefix and postfix forms are legal, and their effects, are
+   open.
+*)
+increment_expression = expression, '++', expression ;
+
+(* Decrement. Which prefix and postfix forms are legal, and their effects, are
+   open.
+*)
+decrement_expression = expression, '--', expression ;
+
+(* Logical not. Legal forms are open. *)
+not_expression = expression, '!', expression ;
+
+(* Bitwise not. Legal forms are open. *)
+complement_expression = expression, '~', expression ;
+
+(* Arithmetic *)
+
+(* Exponentiation. *)
+exponent_expression = expression, '**', expression ;
+
+(* Multiplication. A form with EMPTY on the left is left to semantics. *)
+multiply_expression = expression, '*', expression ;
+
+(* Division. *)
+divide_expression = expression, '/', expression ;
+
+(* Modulo. *)
+remainder_expression = expression, '%', expression ;
+
+(* Addition. A prefix plus has EMPTY on the left. *)
+add_expression = expression, '+', expression ;
+
+(* Subtraction, or negation when the left operand is EMPTY. There is no special
+   rule for a * -b: its tree is (a * EMPTY) - b (DEC-065, approved for now).
+*)
+subtract_expression = expression, '-', expression ;
+
+(* Shifts and bit operations. Unsigned shift is excluded. *)
+
+(* Left shift. *)
+left_shift_expression = expression, '<<', expression ;
+
+(* Right shift. *)
+right_shift_expression = expression, '>>', expression ;
+
+(* Bitwise AND. A form with EMPTY on the left is left to semantics. *)
+bitwise_and_expression = expression, '&', expression ;
+
+(* Bitwise exclusive OR, not exponentiation. *)
+bitwise_xor_expression = expression, '^', expression ;
+
+(* Bitwise OR. *)
+bitwise_or_expression = expression, '|', expression ;
+
+(* Comparison and logic *)
+
+(* Less than. *)
+less_expression = expression, '<', expression ;
+
+(* Less than or equal. *)
+less_equal_expression = expression, '<=', expression ;
+
+(* Greater than. *)
+greater_expression = expression, '>', expression ;
+
+(* Greater than or equal. *)
+greater_equal_expression = expression, '>=', expression ;
+
+(* Equality. *)
+equal_expression = expression, '==', expression ;
+
+(* Inequality. *)
+not_equal_expression = expression, '!=', expression ;
+
+(* Logical AND. *)
+logical_and_expression = expression, '&&', expression ;
+
+(* Logical OR. *)
+logical_or_expression = expression, '||', expression ;
+
+(* Channel operation; its meaning and forms are open. *)
+left_arrow_expression = expression, '<-', expression ;
+
+(* Conditionals and bindings *)
+
+(* Begins a conditional. c ? a : b has the tree (c ? a) : b, so this node is
+   the left operand of a ':' node. A conditional nested in the then-branch
+   needs parentheses (DEC-056).
+*)
+question_expression = expression, '?', expression ;
+
+(* Either separates the arms of a conditional, or binds a constant when the
+   left operand is #name, as in #name : type (DEC-052/096).
+*)
+colon_expression = expression, ':', expression ;
+
+(* Reserved. It parses, but has no valid operands (DEC-050/074). *)
+double_colon_expression = expression, '::', expression ;
+
+(* Assignment; also marks an initializer in a declaration, where
+   #name : type = value has the tree (#name : type) = value.
+*)
+assign_expression = expression, '=', expression ;
+
+(* Binds a variable. The left side declares a #name (DEC-052/096). *)
+variable_binding_expression = expression, ':=', expression ;
+
+(* Binds a type. The left side declares a #name (DEC-052/096). *)
+type_binding_expression = expression, '::=', expression ;
+
+(* Compound assignments *)
+
+(* Add and assign. *)
+add_assign_expression = expression, '+=', expression ;
+
+(* Subtract and assign. *)
+subtract_assign_expression = expression, '-=', expression ;
+
+(* Multiply and assign. *)
+multiply_assign_expression = expression, '*=', expression ;
+
+(* Divide and assign. *)
+divide_assign_expression = expression, '/=', expression ;
+
+(* Modulo and assign. *)
+remainder_assign_expression = expression, '%=', expression ;
+
+(* Bitwise AND and assign. *)
+and_assign_expression = expression, '&=', expression ;
+
+(* Bitwise OR and assign. *)
+or_assign_expression = expression, '|=', expression ;
+
+(* Bitwise exclusive OR and assign. *)
+xor_assign_expression = expression, '^=', expression ;
+
+(* Left shift and assign. *)
+left_shift_assign_expression = expression, '<<=', expression ;
+
+(* Right shift and assign. *)
+right_shift_assign_expression = expression, '>>=', expression ;
+
+(* Lists and sequences *)
+
+(* Prefix spread: the left operand is EMPTY and the right one is required
+   (DEC-095). Its legal contexts are open. Using it for rest parameters is
+   tentative.
+*)
+spread_expression = expression, '...', expression ;
+
+(* Builds a list. Its expressions may, but need not, be evaluated in parallel
+   (DEC-064).
+*)
+comma_expression = expression, ',', expression ;
+
+(* Sequence: the left expression is evaluated before the right. Newlines do not
+   insert it (DEC-051/064). The result value is open.
+*)
+semicolon_expression = expression, ';', expression ;

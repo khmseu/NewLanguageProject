@@ -3,16 +3,14 @@
 ## Maintenance and coverage
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
-- Expression grammar (KP-198, 2026-12-27): [Expression.ebnf](../docs/design-research/Expression.ebnf)
-  documents the normalized expression stream after implicit `APPLY`/`EMPTY`
-  insertion, with one production per binding level, operators written inline
-  (KP-200 supersedes the separate per-operator productions), and
-  associativity encoded by recursion or a non-associative optional suffix.
-  Separate productions cover parenthesized, bracketed, and braced expressions
-  (KP-199). Operand tokens and `EMPTY` are inline special sequences (KP-201).
-  Operand legality and insertion itself remain outside this grammar.
-  Indexed HTML and Mermaid references were generated. No language rule or
-  compiler behavior changed.
+- Expression grammar (KP-202, 2026-12-31):
+  [Expression.ebnf](../docs/design-research/Expression.ebnf) describes the shape
+  of the finished parse tree: one production per operator
+  (`expression, operator, expression`) and per operand or group kind, without
+  binding levels (supersedes KP-198's level productions). Comments record
+  decided meanings and mark open points; `Language-Design.md` stays
+  authoritative. The railroad generator now shows EBNF comments in HTML and
+  Markdown for all grammars. No language rule or compiler behavior changed.
 - Markdown lint repair (KP-192): corrected the reported links, table cells,
   inline operator markup, heading levels, and code-span spacing without
   changing language decisions. Trunk Markdown lint and Prettier passed on the
