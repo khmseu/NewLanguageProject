@@ -4637,3 +4637,66 @@ itself a baseline ECMA-262 production name.
 the productions were absent. After implementation, the Experimental reference
 reports no undefined references. All 16 railroad tests, `npm run typecheck`,
 and `git diff --check` pass.
+
+### KP-212 - Connect experimental TypeScript grammar
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user identified additional unreferenced productions in
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf); checked
+  the linked TypeScript draft's `typescript-syntax.emu` and
+  `modified-productions.emu`.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** `typescript_source_file` is the start production; the other
+unreferenced productions look like mistakes.
+
+**Belegt:** The working-tree grammar already contained user edits removing
+unused uppercase aliases; these edits were retained. Graph analysis found 18
+productions unreachable from the start, including disconnected descendants.
+Connected `infer`, import-type attributes, import aliases, export assignments,
+type assertions, `as`/`satisfies`, type arguments and import-call forms.
+Removed remaining redundant or incorrect disconnected alternatives instead
+of adding artificial references. Corrected the affected attribute and `const`
+syntax using the linked TypeScript draft.
+
+**Belegt / verification:** A graph-reachability regression test first failed
+on 18 unreachable productions and then passed. All 248 current productions are
+reachable; the regenerated Experimental indexes label only
+`typescript_source_file` as root. All 18 focused railroad tests,
+`npm run typecheck`, and `git diff --check` passed.
+
+**Offen:** Reachability and railroad tests do not establish TypeScript syntax
+conformance or completeness. The file explicitly remains an incomplete
+experimental approximation; KP-208's phrase “complete TypeScript input
+grammar” should not be read as a conformance claim.
+
+### KP-213 - Correct changes to experimental TypeScript syntax
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user's concern that the KP-212 changes moved parentheses, dropped
+  parts of productions, and might no longer describe TypeScript.
+- Status: corrected and partially verified; uncommitted.
+
+**Nutzerangabe:** The reachability changes should not inadvertently alter
+TypeScript syntax; the selected production was `const_type`.
+
+**Belegt / correction:** KP-212 introduced a lookahead restriction that
+excluded `<number>(1)`, even though the installed TypeScript 7.0.2 compiler
+accepts it. Removed that restriction, reintroduced typed arrow parameters
+through `parameter_list`, and added the required no-line-terminator condition
+before `as`/`satisfies`. This corrects and qualifies KP-212's implementation
+claim; reachability alone did not catch these mistakes.
+
+**Belegt / verification:** TypeScript 7.0.2 compiled
+[examples](../tests/fixtures/ts-grammar-probe.ts) containing `<number>(1)`,
+`as const`, an import type with `{ with: { ... } }`, and a typed arrow.
+Separate temporary probes produced TS1005 for `as const number` and TS1434
+for an `as` expression starting after a line break. Thus `const_type = 'const'`
+and the corrected import-attribute braces were retained rather than reverting
+them to the previous approximations. The grammar-shape tests failed before
+the corresponding corrections; after them, all 18 focused railroad tests,
+`npm run typecheck`, and `git diff --check` passed.
+
+**Offen:** These examples do not validate the full TypeScript grammar or all
+syntax changes in KP-212. The EBNF remains explicitly incomplete and should
+not be treated as TypeScript-conformant without broader independent checks.

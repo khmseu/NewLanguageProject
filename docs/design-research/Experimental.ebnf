@@ -1,9 +1,8 @@
 (* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
 (* EXPERIMENTAL TYPESCRIPT GRAMMAR
-   This draft records TypeScript-specific syntax for the TypeScript 7.1 /
-   ECMA-262 ES2027 grammar target. ECMAScript productions not changed by
-   TypeScript are represented by external production names. This is a grammar
-   inventory, not a static-semantic specification.
+   This incomplete draft describes selected TypeScript-specific syntax and
+   ECMAScript forms, using the TypeScript 7.1 / ECMA-262 ES2027 draft as a
+   reference. It is not a complete grammar or static-semantic specification.
 
    Source:
    https://github.com/easrng/typescript-grammar
@@ -173,9 +172,11 @@ type_query_expression
     | entity_name, '.', 'import', '(', string_literal, ')';
 
 type_operator
-    = 'keyof', postfix_type
-    | 'unique', postfix_type
-    | 'readonly', postfix_type;
+    = 'keyof', type_operator
+    | 'unique', type_operator
+    | 'readonly', type_operator
+    | infer_type
+    | postfix_type;
 
 postfix_type
     = primary_type
@@ -216,45 +217,34 @@ template_literal_middle
 template_literal_tail
     = '}', [ template_characters ], '`';
 
-TemplateHead
-    = template_literal_head;
-
-TemplateMiddle
-    = template_literal_middle;
-
-TemplateTail
-    = template_literal_tail;
-
 template_characters
     = { template_character };
-
-TemplateCharacters
-    = template_characters;
 
 template_character
     = ? any source character permitted in a template span ?;
 
 import_type
-    = 'import', '(', type, ')', [ '.', identifier ], [ type_arguments ];
+    = 'import', '(', type, [ ',', import_type_attributes ], ')',
+      { '.', identifier_name }, [ type_arguments ];
 
 import_type_attributes
-    = 'with', '{', [ import_type_attribute_entries ], '}';
+    = '{', 'with', ':', import_type_attribute_entries, [ ',' ], '}';
 
 import_type_attribute_entries
-    = import_type_attribute_list, [ ',' ];
+    = '{', [ import_type_attribute_list, [ ',' ] ], '}';
 
 import_type_attribute_list
     = import_type_attribute, { ',', import_type_attribute };
 
 import_type_attribute
-    = import_type_attribute_name, ':', string_literal;
+    = import_type_attribute_name, ':', assignment_expression;
 
 import_type_attribute_name
     = identifier
     | string_literal;
 
 const_type
-    = 'const', type;
+    = 'const';
 
 literal_type
     = numeric_literal
@@ -422,11 +412,11 @@ import_alias_declaration
     = 'import', binding_identifier, '=', entity_name, ';';
 
 entity_name
-    = identifier
-    | entity_name, '.', identifier;
+    = namespace_name
+    | namespace_name, '.', identifier_reference;
 
 export_assignment
-    = 'export', '=', expression, ';';
+    = 'export', '=', assignment_expression, ';';
 
 import_require_declaration
     = 'import', binding_identifier, '=', 'require', '(', string_literal, ')', ';';
@@ -445,17 +435,6 @@ ambient_global_declaration
     = 'declare', 'global', '{', namespace_body, '}';
 
 (* 7. Modified ECMAScript syntax *)
-(* These alternatives add TypeScript syntax to ECMAScript productions. *)
-ts_member_expression
-    = member_expression, [ ? no_line_terminator_here ? ], '!'
-    | member_expression, type_arguments, [ ? no_line_terminator_here ? ], template_literal;
-
-ts_relational_expression
-    = relational_expression, [ ? no_line_terminator_here ? ], 'as', type
-    | relational_expression, [ ? no_line_terminator_here ? ], 'satisfies', type
-    | relational_expression, [ ? no_line_terminator_here ? ], 'as', const_type
-    | relational_expression, [ ? no_line_terminator_here ? ], 'satisfies', const_type;
-
 ts_type_assertion
     = '<', type, '>', unary_expression;
 
@@ -464,24 +443,9 @@ ts_lexical_binding
     | binding_identifier, [ type_annotation ], [ initializer ]
     | binding_pattern, [ type_annotation ], initializer;
 
-ts_variable_declaration
-    = ts_lexical_binding;
-
 ts_catch_parameter
     = binding_identifier, [ type_annotation ]
     | binding_pattern, [ type_annotation ];
-
-ts_function_declaration
-    = 'function', [ type_parameters ], binding_identifier, '(', [ parameter_list ], ')', [ return_type_annotation ], function_body;
-
-ts_arrow_function
-    = [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '=>', concise_body;
-
-type_argument_call_follow
-    = '('
-    | no_substitution_template
-    | template_head
-    | ? a token that cannot start an expression or is a binary operator ?;
 
 (* 8. External grammar dependencies *)
 (* This section fills the ECMAScript references used above with the core
@@ -514,23 +478,14 @@ binding_identifier
     | 'await'
     | 'yield';
 
-BindingIdentifier
-    = binding_identifier;
-
 identifier_reference
     = identifier
     | 'await'
     | 'yield';
 
-IdentifierReference
-    = identifier_reference;
-
 binding_pattern
     = array_binding_pattern
     | object_binding_pattern;
-
-BindingPattern
-    = binding_pattern;
 
 array_binding_pattern
     = '[', [ binding_element_list, [ ',', elision ] ], [ binding_rest_element ], ']';
@@ -569,9 +524,6 @@ property_name
     | numeric_literal
     | computed_property_name;
 
-PropertyName
-    = property_name;
-
 computed_property_name
     = '[', assignment_expression, ']';
 
@@ -580,9 +532,6 @@ literal
     | null_literal
     | numeric_literal
     | string_literal;
-
-Literal
-    = literal;
 
 boolean_literal
     = 'true'
@@ -597,9 +546,6 @@ numeric_literal
     | octal_integer_literal
     | hexadecimal_integer_literal
     | bigint_literal;
-
-NumericLiteral
-    = numeric_literal;
 
 decimal_literal
     = ? decimal numeric literal with optional decimal fraction/exponent ?;
@@ -620,9 +566,6 @@ string_literal
     = '"', [ double_string_characters ], '"'
     | "'", [ single_string_characters ], "'";
 
-StringLiteral
-    = string_literal;
-
 double_string_characters
     = ? DoubleStringCharacters ?;
 
@@ -632,9 +575,6 @@ single_string_characters
 template_literal
     = no_substitution_template
     | substitution_template;
-
-TemplateLiteral
-    = template_literal;
 
 no_substitution_template
     = '`', [ template_characters ], '`';
@@ -655,23 +595,14 @@ template_tail
 expression
     = assignment_expression, { ',', assignment_expression };
 
-Expression
-    = expression;
-
 assignment_expression
     = conditional_expression
     | left_hand_side_expression, assignment_operator, assignment_expression
     | arrow_function
     | yield_expression;
 
-AssignmentExpression
-    = assignment_expression;
-
 initializer
     = '=', assignment_expression;
-
-Initializer
-    = initializer;
 
 conditional_expression
     = short_circuit_expression, [ '?', assignment_expression, ':', assignment_expression ];
@@ -709,7 +640,8 @@ relational_expression
     | '<='
     | '>='
     | 'instanceof'
-    | 'in' ), shift_expression };
+    | 'in' ), shift_expression
+    | ? no line terminator here ?, ( 'as' | 'satisfies' ), ( type | const_type ) };
 
 shift_expression
     = additive_expression, { ( '<<'
@@ -755,7 +687,8 @@ arrow_function
 
 arrow_parameters
     = binding_identifier
-    | '(', [ unique_formal_parameters ], ')';
+    | '(', [ unique_formal_parameters ], ')'
+    | '(', [ parameter_list ], ')';
 
 concise_body
     = assignment_expression
@@ -763,6 +696,7 @@ concise_body
 
 unary_expression
     = update_expression
+    | ts_type_assertion
     | 'delete', unary_expression
     | 'void', unary_expression
     | 'typeof', unary_expression
@@ -771,9 +705,6 @@ unary_expression
     | '~', unary_expression
     | '!', unary_expression
     | 'await', unary_expression;
-
-UnaryExpression
-    = unary_expression;
 
 update_expression
     = left_hand_side_expression, [ ? no_line_terminator_here ?, ( '++'
@@ -786,9 +717,6 @@ left_hand_side_expression
     | call_expression
     | optional_expression;
 
-LeftHandSideExpression
-    = left_hand_side_expression;
-
 new_expression
     = 'new', member_expression, [ arguments ];
 
@@ -798,11 +726,11 @@ member_expression
     | member_expression, '.', identifier_name
     | member_expression, '.', private_identifier
     | member_expression, template_literal
+    | member_expression, type_arguments,
+      ? TypeScript type-argument follow and lookahead restrictions ?
+    | member_expression, type_arguments, template_literal
     | 'new', member_expression, [ arguments ]
     | member_expression, [ ? no_line_terminator_here ? ], '!';
-
-MemberExpression
-    = member_expression;
 
 primary_expression
     = 'this'
@@ -816,9 +744,6 @@ primary_expression
     | regular_expression_literal
     | '(', expression, ')';
 
-PrimaryExpression
-    = primary_expression;
-
 call_expression
     = member_expression, arguments
     | call_expression, arguments
@@ -827,7 +752,9 @@ call_expression
     | call_expression, '.', private_identifier
     | call_expression, template_literal
     | 'super', arguments
-    | 'import', '(', assignment_expression, [ ',' ], ')';
+    | 'import', import_call_arguments
+    | 'import', '.', 'defer', import_call_arguments
+    | 'import', '.', 'source', import_call_arguments;
 
 optional_expression
     = '?.', arguments
@@ -860,10 +787,7 @@ property_definition
     | method_definition;
 
 arguments
-    = '(', [ argument_list, [ ',' ] ], ')';
-
-Arguments
-    = arguments;
+    = [ type_arguments ], '(', [ argument_list, [ ',' ] ], ')';
 
 argument_list
     = assignment_expression, { ',', ( assignment_expression
@@ -872,10 +796,8 @@ argument_list
 import_call_arguments
     = '(', assignment_expression, [ ',', assignment_expression ], [ ',' ], ')';
 
-ImportCallArguments
-    = import_call_arguments;
-
 (* 8.4 Functions and declarations *)
+(* Start production *)
 typescript_source_file
     = [ hashbang_comment ], { module_item }, ? end of input ?;
 
@@ -884,7 +806,10 @@ hashbang_comment
 
 module_item
     = import_declaration
+    | import_alias_declaration
+    | import_require_declaration
     | export_declaration
+    | export_assignment
     | statement_list_item;
 
 import_declaration
@@ -982,9 +907,6 @@ attribute_key
 formal_parameters
     = [ formal_parameter_list, [ ',' ] ];
 
-FormalParameters
-    = formal_parameters;
-
 formal_parameter_list
     = formal_parameter, { ',', formal_parameter };
 
@@ -996,9 +918,6 @@ unique_formal_parameters
 
 function_body
     = { statement_list_item };
-
-FunctionBody
-    = function_body;
 
 statement_list_item
     = statement
@@ -1031,8 +950,7 @@ variable_declaration_list
     = variable_declaration, { ',', variable_declaration };
 
 variable_declaration
-    = binding_identifier, [ type_annotation ], [ initializer ]
-    | binding_pattern, [ type_annotation ], initializer;
+    = ts_lexical_binding;
 
 expression_statement
     = expression, [ ';' ];
@@ -1102,16 +1020,15 @@ function_declaration
     = 'function', binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
     | 'function', [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
-FunctionDeclaration
-    = function_declaration;
-
 declaration
     = function_declaration
     | class_declaration
     | lexical_declaration
     | type_alias_declaration
     | interface_declaration
-    | enum_declaration;
+    | enum_declaration
+    | namespace_declaration
+    | ambient_declaration;
 
 lexical_declaration
     = ( 'let'
@@ -1119,17 +1036,11 @@ lexical_declaration
     | 'using'
     | 'await', 'using' ), binding_list, ';';
 
-LexicalDeclaration
-    = lexical_declaration;
-
 binding_list
     = ts_lexical_binding, { ',', ts_lexical_binding };
 
 class_declaration
     = [ decorator_list ], [ 'abstract' ], 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
-
-ClassDeclaration
-    = class_declaration;
 
 class_expression
     = 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
@@ -1150,9 +1061,6 @@ class_element
     | index_member_declaration
     | 'constructor', '(', [ parameter_list ], ')', '{', [ function_body ], '}'
     | ';' );
-
-ClassElement
-    = class_element;
 
 field_definition
     = property_name, [ type_annotation ], [ initializer ], [ ';' ];

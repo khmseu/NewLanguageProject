@@ -25,6 +25,90 @@ const sources = readdirSync(designResearchUrl)
   });
 
 describe("EBNF railroad references", () => {
+  it("reaches every experimental production from the TypeScript source file", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    ).replace(/\(\*[\s\S]*?\*\)/g, "");
+    const matches = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
+    const names = new Set(matches.map((match) => match[1]!));
+    const graph = new Map<string, string[]>();
+    for (const [index, match] of matches.entries()) {
+      const rhs = source.slice(
+        match.index + match[0].length,
+        matches[index + 1]?.index ?? source.length,
+      );
+      const tokens =
+        rhs.match(/'[^']*'|"[^"]*"|\?[^?]*\?|[A-Za-z_][A-Za-z0-9_]*/g) ?? [];
+      graph.set(match[1]!, tokens.filter((token) => names.has(token)));
+    }
+
+    const visited = new Set<string>();
+    const pending = ["typescript_source_file"];
+    while (pending.length > 0) {
+      const name = pending.pop()!;
+      if (visited.has(name)) continue;
+      visited.add(name);
+      pending.push(...(graph.get(name) ?? []));
+    }
+    expect([...names].filter((name) => !visited.has(name)).sort()).toEqual([]);
+
+    expect(graph.get("module_item")).toEqual(
+      expect.arrayContaining([
+        "import_alias_declaration",
+        "import_require_declaration",
+        "export_assignment",
+      ]),
+    );
+    expect(graph.get("type_operator")).toEqual(
+      expect.arrayContaining(["infer_type", "postfix_type"]),
+    );
+    expect(graph.get("import_type")).toContain("import_type_attributes");
+    expect(graph.get("unary_expression")).toContain("ts_type_assertion");
+    expect(graph.get("relational_expression")).toEqual(
+      expect.arrayContaining(["type", "const_type"]),
+    );
+  });
+
+  it("preserves the syntax of connected TypeScript constructs", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    ).replace(/\(\*[\s\S]*?\*\)/g, "");
+    const matches = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
+    const rules = new Map(
+      matches.map((match, index) => [
+        match[1]!,
+        source
+          .slice(
+            match.index + match[0].length,
+            matches[index + 1]?.index ?? source.length,
+          )
+          .trim()
+          .replace(/;\s*$/, "")
+          .replace(/\s+/g, " "),
+      ]),
+    );
+    expect(rules.get("const_type")).toBe("'const'");
+    expect(rules.get("export_assignment")).toBe(
+      "'export', '=', assignment_expression, ';'",
+    );
+    expect(rules.get("import_type_attributes")).toBe(
+      "'{', 'with', ':', import_type_attribute_entries, [ ',' ], '}'",
+    );
+    expect(rules.get("arguments")).toContain("[ type_arguments ]");
+    expect(rules.get("call_expression")).toContain(
+      "'import', '.', 'defer', import_call_arguments",
+    );
+    expect(rules.get("ts_type_assertion")).toBe(
+      "'<', type, '>', unary_expression",
+    );
+    expect(rules.get("arrow_parameters")).toMatch(/\bparameter_list\b/);
+    expect(rules.get("relational_expression")).toContain(
+      "? no line terminator here ?, ( 'as' | 'satisfies' )",
+    );
+  });
+
   it("labels every production with no incoming references as a root", () => {
     const source = readFileSync(
       new URL("../docs/design-research/Experimental.ebnf", import.meta.url),

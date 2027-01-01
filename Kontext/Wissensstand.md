@@ -20,11 +20,18 @@
   template literal types. `binary_expression_operator` is a local enum-constant
   helper rather than an ECMAScript production name. The TypeScript EBNF no
   longer lists those three names as undefined references.
-- Complete TypeScript input grammar (KP-208, 2027-01-01): [Experimental.ebnf](../docs/design-research/Experimental.ebnf)
-  now defines `typescript_source_file` as an optional hashbang, repeated
-  `module_item`, and end of input. `module_item` covers imports, exports, and
-  statement-list items, making it the complete-file entry production. The
-  generated railroad now contains 272 productions.
+- TypeScript source-file entry (KP-208/212, 2027-01-01):
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
+  `typescript_source_file` as its entry point. All 248 current productions
+  are reachable from it, and generated indexes mark it as the sole root.
+  Reachability is not proof of TypeScript grammar completeness or conformance:
+  the file remains an incomplete experimental approximation (KP-212/213).
+- TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
+  incorrect lookahead restriction on angle-bracket assertions and omitted the
+  existing typed-arrow alternative. Both are corrected, along with the missing
+  line-break restriction before `as`/`satisfies`. TypeScript 7.0.2 compiled
+  [representative examples](../tests/fixtures/ts-grammar-probe.ts); this is not
+  validation of the whole EBNF.
 - Railroad root labels (KP-207, 2027-01-01): [generate-grammar-railroad.mjs](../scripts/generate-grammar-railroad.mjs)
   now labels every production with no incoming references as a root, across
   all EBNF files in `docs/design-research/`. Multiple roots are supported; the
@@ -41,9 +48,9 @@
   expressions, functions, declarations, classes, statements, and imports.
   The generated [HTML railroad](../docs/design-research/Experimental-railroad.html)
   and [Mermaid reference](../docs/design-research/Experimental-railroad.md)
-  contain 270 productions after module syntax was added. This is a documentation
+  contained 270 productions at the KP-206 checkpoint. This is a documentation
   inventory, not an approved NewLanguage rule or compiler implementation
-  (KP-204/205/206).
+  (KP-204/205/206/212).
 - Expression grammar (KP-202, 2026-12-31):
   [Expression.ebnf](../docs/design-research/Expression.ebnf) describes the shape
   of the finished parse tree: one production per operator
