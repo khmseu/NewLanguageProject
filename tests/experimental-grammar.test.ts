@@ -246,6 +246,29 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("array_type", ["T", "[", "]"], stubs, [2])).toBe(true);
   });
 
+  it("requires definite-assignment markers on the binding's line", () => {
+    const stubs = {
+      binding_identifier: ["value"], binding_pattern: ["pattern"],
+      type_annotation: ["type"], initializer: ["init"],
+    };
+    expect(accepts("ts_lexical_binding", ["value", "!", "type"], stubs)).toBe(true);
+    expect(accepts("ts_lexical_binding", ["value", "!", "type"], stubs, [1])).toBe(false);
+    expect(accepts("ts_lexical_binding", ["value", "!", "type"], stubs, [2])).toBe(true);
+    expect(accepts("ts_lexical_binding", ["value", "type"], stubs)).toBe(true);
+  });
+
+  it("requires postfix non-null assertions on the expression's line", () => {
+    const stubs = {
+      primary_expression: ["value"], expression: ["index"], identifier_name: ["field"],
+      private_identifier: ["#field"], template_literal: ["template"],
+      type_arguments: ["types"], arguments: ["args"],
+    };
+    expect(accepts("member_expression", ["value", "!"], stubs)).toBe(true);
+    expect(accepts("member_expression", ["value", "!"], stubs, [1])).toBe(false);
+    expect(accepts("member_expression", ["value", "!", ".", "field"], stubs, [2])).toBe(true);
+    expect(accepts("member_expression", ["value", "!", "!"], stubs, [2])).toBe(false);
+  });
+
   it("derives this-based type predicates without treating this as a binding identifier", () => {
     const stubs = { identifier: ["this", "value"], type: ["T"] };
     expect(accepts("binding_identifier", ["this"], stubs)).toBe(false);

@@ -5416,3 +5416,34 @@ files were removed.
 Unicode, regular expressions, ASI and other contextual or static restrictions
 remain unresolved. The local TypeScript version is not a build of the
 inspected upstream parser revision.
+
+### KP-235 - Restrict line breaks before exclamation markers
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-234
+  findings, and another check and report.
+- Status: previous staged changes committed as `fa7cd81`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** The no-line-terminator predicates before
+definite-assignment `!` in `ts_lexical_binding` and postfix non-null `!` in
+`member_expression` are mandatory. Other line-break and statement-separation
+rules are unchanged.
+
+**Belegt / verification:** Two focused derivation tests first failed because
+the grammar accepted the prohibited line breaks, then passed after the
+correction; they also cover same-line markers and permitted subsequent line
+breaks. The grammar and railroad regression run passed 98 tests and
+`npm run typecheck` passed with TypeScript 7.0.2 fixtures. Diagrams were
+regenerated with 294 productions. The evaluator uses stubs and does not
+implement all contextual predicates.
+
+**Belegt / follow-up:** TypeScript 7.0.2 accepted a strict standalone probe
+containing `getValue()!.value` for a function returning an optional object.
+A temporary fixed-point derivation test, using stubs for unrelated productions,
+failed to derive the corresponding call, assertion and property access as a
+`left_hand_side_expression`: the grammar's postfix `!` alternatives do not
+cover a plain call expression. Temporary probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit; TSX
+scope and contextual, Unicode, regular-expression and ASI limitations remain.

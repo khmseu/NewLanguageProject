@@ -26,6 +26,10 @@ declare namespace AmbientConstProbe {
   const member: number;
 }
 const optionalValue = source?.value;
+const nonNullValue = source!
+  .value;
+let definiteBinding!:
+  number;
 type Value<T, K extends keyof T> = T[K];
 type ArrayTypeProbe = string[];
 type ThisLabelTupleProbe = [this?: string];

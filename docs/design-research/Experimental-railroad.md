@@ -4846,7 +4846,6 @@ node17["type_annotation"]
 node18["initializer"]
 startNode --> node1
 node1 --> junction0
-junction0 -->|skip| junction2
 junction0 --> node3
 node3 --> junction2
 junction2 --> node5
@@ -8537,7 +8536,6 @@ junction55 --> node57
 node57 --> endNode
 startNode --> node59
 node59 --> junction58
-junction58 -->|skip| junction60
 junction58 --> node61
 node61 --> junction60
 junction60 --> node62

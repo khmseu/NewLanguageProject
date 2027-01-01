@@ -110,10 +110,14 @@
   `super` and meta-property expressions, `this` predicates and parameters,
   and contextual keyword tuple labels. Tests model only selected predicate
   cases; they do not implement complete identifier or label rules.
-- Remaining TypeScript grammar gaps (KP-234, 2027-01-01): the optional
-  no-line-terminator conditions in `ts_lexical_binding` and postfix `!`
-  member expressions permit line breaks that TypeScript 7.0.2 rejected in
-  selected probes. TSX scope is open. Unicode sets, regular-expression
+- Exclamation-marker line breaks (KP-235, 2027-01-01): `ts_lexical_binding`
+  and postfix `!` member expressions now require no line terminator before
+  the marker. Focused derivations and TypeScript 7.0.2 fixtures cover selected
+  cases; newline-separated expressions may still form separate statements.
+- Remaining TypeScript grammar gaps (KP-235, 2027-01-01): TypeScript 7.0.2
+  accepts `getValue()!.value`, but the experimental left-hand-side expression
+  productions do not derive that call followed by a non-null assertion.
+  TSX scope is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

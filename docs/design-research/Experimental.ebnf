@@ -481,7 +481,7 @@ ts_type_assertion
     = '<', type, '>', unary_expression;
 
 ts_lexical_binding
-    = binding_identifier, [ ? no_line_terminator_here ? ], '!', [ type_annotation ], [ initializer ]
+    = binding_identifier, ? no_line_terminator_here ?, '!', [ type_annotation ], [ initializer ]
     | binding_identifier, [ type_annotation ], [ initializer ]
     | binding_pattern, [ type_annotation ], initializer;
 
@@ -887,7 +887,7 @@ member_expression
       ? TypeScript type-argument follow and lookahead restrictions ?
     | member_expression, type_arguments, template_literal
     | 'new', member_expression, [ arguments ]
-    | member_expression, [ ? no_line_terminator_here ? ], '!';
+    | member_expression, ? no_line_terminator_here ?, '!';
 
 primary_expression
     = 'this'
