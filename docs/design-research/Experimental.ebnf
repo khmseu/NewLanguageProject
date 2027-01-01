@@ -1,1359 +1,852 @@
-(* This file uses ISO/IEC 14977 : 1996(E) EBNF. *)
-(* EXPERIMENTAL TYPESCRIPT GRAMMAR
-   This incomplete draft describes selected TypeScript-specific syntax and
-   ECMAScript forms, using the TypeScript 7.1 / ECMA-262 ES2027 draft as a
-   reference. It is not a complete grammar or static-semantic specification.
+(* TypeScript parser grammar in ISO/IEC 14977:1996(E) EBNF.
 
-   Source:
-   https://github.com/easrng/typescript-grammar
-   https://github.com/easrng/typescript-grammar/blob/main/grammar/typescript-syntax.emu
+   This describes syntactically valid source forms represented by parser.go.
+   It intentionally excludes parser error-recovery productions and later
+   semantic restrictions (for example, modifier placement and assignability).
+   Lexical tokens are supplied by internal/scanner; lexical rules below name
+   those tokens and use ISO special sequences for Unicode and escape details.
+   Scanner lexical goals determine regular-expression, template, and JSX
+   tokenization; these context-sensitive token boundaries are not expanded here.
+   JSON parse mode and JSDoc comment/tag structure are not TypeScript source;
+   the JSDoc type annotation form used by this parser is included below.
+
+   ISO notation: juxtaposition is written with ",", alternatives with "|",
+   optionality with "[ ... ]", repetition with "{ ... }", and comments with
+   the ISO comment delimiters. Whitespace and comments between tokens are
+   ignored except where a no-line-terminator constraint is stated. A semicolon
+   may be explicit or supplied by ECMAScript automatic semicolon insertion (ASI).
 *)
-(* 1. Type parameters and arguments *)
-type_parameters
-    = '<', [ type_parameter_list, [ ',' ] ], '>';
-
-type_parameter_list
-    = type_parameter, { ',', type_parameter };
-
-type_parameter
-    = [ 'const' ], [ variance_annotation ], identifier, [ constraint ], [ default_type ];
-
-variance_annotation
-    = 'in'
-    | 'out'
-    | 'in', 'out';
-
-constraint
-    = 'extends', type;
-
-default_type
-    = '=', type;
-
-type_arguments
-    = '<', type_argument_list, [ ',' ], '>';
-
-type_argument_list
-    = type, { ',', type };
-
-(* 2. Type expressions *)
-type
-    = union_or_intersection_or_primary_type
-    | function_type
-    | constructor_type
-    | conditional_type;
-
-conditional_type
-    = union_or_intersection_or_primary_type, ? no_line_terminator_here ?, 'extends', non_conditional_type, '?', type, ':', type;
-
-non_conditional_type
-    = union_or_intersection_or_primary_type
-    | function_type
-    | constructor_type;
-
-union_or_intersection_or_primary_type
-    = union_type
-    | intersection_or_primary_type;
-
-intersection_or_primary_type
-    = intersection_type
-    | type_operator;
-
-primary_type
-    = parenthesized_type
-    | predefined_type
-    | type_reference
-    | object_type
-    | array_type
-    | tuple_type
-    | type_query
-    | this_type
-    | literal_type
-    | template_literal_type
-    | import_type
-    | mapped_type;
-
-parenthesized_type
-    = '(', type, ')';
-
-predefined_type
-    = 'any'
-    | 'number'
-    | 'boolean'
-    | 'string'
-    | 'symbol'
-    | 'void'
-    | 'unknown'
-    | 'never'
-    | 'object'
-    | 'bigint'
-    | 'undefined';
-
-type_reference
-    = type_name, [ ? no_line_terminator_here ?, type_arguments ];
-
-type_name
-    = identifier
-    | type_name, '.', identifier
-    | keyword_type_name, '.', identifier;
-
-keyword_type_name
-    = 'any'
-    | 'unknown'
-    | 'string'
-    | 'number'
-    | 'bigint'
-    | 'symbol'
-    | 'boolean'
-    | 'undefined'
-    | 'never'
-    | 'object';
-
-namespace_name
-    = identifier_reference
-    | namespace_name, '.', identifier_reference;
-
-object_type
-    = '{', [ type_body ], '}';
-
-type_body
-    = type_member_list, [ ';' ]
-    | type_member_list, [ ',' ];
-
-(* A line terminator separates members only where the preceding member can
-   end. A multiline comment containing a line terminator also counts. *)
-type_member_list
-    = type_member, { ( ';'
-    | ','
-    | ? line terminator between type members ? ), type_member };
-
-type_member
-    = property_signature
-    | call_signature
-    | construct_signature
-    | index_signature
-    | method_signature
-    | get_signature
-    | set_signature;
-
-array_type
-    = postfix_type, ? no_line_terminator_here ?, '[', ']';
-
-tuple_type
-    = '[', [ tuple_element_types, [ ',' ] ], ']';
-
-tuple_element_types
-    = tuple_element_type, { ',', tuple_element_type };
-
-tuple_element_type
-    = type
-    | type, '?'
-    | '...', type
-    | tuple_element_label, ':', type
-    | tuple_element_label, '?', ':', type
-    | '...', tuple_element_label, ':', type;
-
-(* Tuple labels use identifier-name lookahead rather than binding identifiers. *)
-tuple_element_label
-    = ? tuple element label is valid in the current context ?, identifier_name;
-
-union_type
-    = [ '|' ], union_or_intersection_or_primary_type, '|', intersection_or_primary_type
-    | '|', union_or_intersection_or_primary_type;
-
-intersection_type
-    = [ '&' ], intersection_or_primary_type, '&', type_operator
-    | '&', intersection_or_primary_type;
-
-function_type
-    = [ type_parameters ], '(', [ parameter_list ], ')', '=>', type;
-
-constructor_type
-    = 'abstract', 'new', [ type_parameters ], '(', [ parameter_list ], ')', '=>', type
-    | 'new', [ type_parameters ], '(', [ parameter_list ], ')', '=>', type;
-
-type_query
-    = 'typeof', type_query_expression;
-
-type_query_expression
-    = identifier_name
-    | 'import', '(', type, [ ',', import_type_attributes ], ')'
-    | type_query_expression, '.', identifier_name
-    | type_query_expression, '.', private_identifier
-    | type_query_expression, ? no_line_terminator_here ?, type_arguments;
-
-type_operator
-    = 'keyof', type_operator
-    | 'unique', type_operator
-    | 'readonly', type_operator
-    | infer_type
-    | postfix_type;
-
-postfix_type
-    = primary_type
-    | array_type
-    | indexed_access_type
-    | type_reference;
-
-indexed_access_type
-    = postfix_type, ? no_line_terminator_here ?, '[', type, ']';
-
-infer_type
-    = 'infer', binding_identifier, [ constraint ];
-
-mapped_type
-    = '{', mapped_type_clause, [ type_annotation ], [ ';' | ',' ], '}';
-
-mapped_type_clause
-    = [ readonly_modifier ], '[', binding_identifier, 'in', type, [ as_clause ], ']', [ question_modifier ];
-
-readonly_modifier
-    = 'readonly'
-    | '+', 'readonly'
-    | '-', 'readonly';
-
-question_modifier
-    = '?'
-    | '+', '?'
-    | '-', '?';
-
-as_clause
-    = 'as', type;
-
-template_literal_type
-    = no_substitution_template
-    | template_literal_head, type, { template_literal_middle, type }, template_literal_tail;
-
-template_literal_head
-    = '`', [ template_characters ], '${';
-
-template_literal_middle
-    = '}', [ template_characters ], '${';
-
-template_literal_tail
-    = '}', [ template_characters ], '`';
-
-template_characters
-    = { template_character };
-
-template_character
-    = ? template source character ?
-    | '$', ? next code point is not opening brace ?
-    | '\', template_escape_sequence
-    | '\', ? NotEscapeSequence in a tagged template ?
-    | line_continuation
-    | ? LineTerminatorSequence ?;
-
-(* A template source character excludes backtick, backslash, dollar and line
-   terminators. Tagged templates alone may contain a NotEscapeSequence; the
-   early errors in ECMA-262 distinguish them from untagged templates:
-   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-template-literal-lexical-components *)
-template_escape_sequence
-    = "'" | '"' | '\' | 'b' | 'f' | 'n' | 'r' | 't' | 'v'
-    | '0', ? next code point is not a decimal digit ?
-    | 'x', hexadecimal_digit, hexadecimal_digit
-    | unicode_escape_sequence
-    | ? non-escape character ?;
-
-import_type
-    = 'import', '(', type, [ ',', import_type_attributes ], ')',
-      { '.', identifier_name }, [ type_arguments ];
-
-import_type_attributes
-    = '{', 'with', ':', import_type_attribute_entries, [ ',' ], '}';
-
-import_type_attribute_entries
-    = '{', [ import_type_attribute_list, [ ',' ] ], '}';
-
-import_type_attribute_list
-    = import_type_attribute, { ',', import_type_attribute };
-
-import_type_attribute
-    = import_type_attribute_name, ':', assignment_expression;
-
-import_type_attribute_name
-    = identifier
-    | string_literal;
-
-const_type
-    = 'const';
-
-literal_type
-    = [ '-' ], numeric_literal
-    | string_literal
-    | boolean_literal
-    | 'null';
-
-this_type
-    = 'this';
-
-(* 3. Members and signatures *)
-property_signature
-    = [ 'readonly' ], property_name, [ '?' ], [ type_annotation ];
-
-get_signature
-    = 'get', property_name, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
-
-set_signature
-    = 'set', property_name, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
-
-call_signature
-    = [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
-
-construct_signature
-    = 'new', [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
-
-(* TypeScript restricts index key types to permitted primitive and template
-   types, including applicable aliases and unions; generic and literal key
-   types require contextual validation. *)
-index_signature
-    = [ 'readonly' ], '[', binding_identifier, ':', type, ']', [ type_annotation ];
-
-method_signature
-    = [ property_name ], [ '?' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
-
-type_annotation
-    = ':', type;
-
-return_type_annotation
-    = ':', return_type;
-
-type_predicate
-    = 'asserts', ( binding_identifier | 'this' )
-    | 'asserts', ( binding_identifier | 'this' ), 'is', type
-    | ( binding_identifier | 'this' ), 'is', type;
-
-return_type
-    = type
-    | type_predicate;
-
-(* 4. Parameters *)
-parameter_list
-    = required_parameter_list, [ ',', optional_parameter_list ], [ ',' ]
-    | optional_parameter_list, [ ',' ]
-    | rest_parameter
-    | required_parameter_list, [ ',', optional_parameter_list ], ',', rest_parameter
-    | optional_parameter_list, ',', rest_parameter;
-
-required_parameter_list
-    = required_parameter, { ',', required_parameter };
-
-(* A this parameter is restricted to the first parameter by TypeScript. *)
-required_parameter
-    = [ decorator_list ], [ parameter_modifier ], binding_identifier_or_pattern, [ '?' ], [ type_annotation ], [ initializer ]
-    | 'this', [ type_annotation ];
-
-binding_identifier_or_pattern
-    = binding_identifier
-    | binding_pattern;
-
-optional_parameter_list
-    = optional_parameter, { ',', optional_parameter };
-
-optional_parameter
-    = [ decorator_list ], [ parameter_modifier ], binding_identifier, '?', [ type_annotation ]
-    | [ decorator_list ], [ parameter_modifier ], binding_identifier, [ type_annotation ], initializer;
-
-rest_parameter
-    = [ decorator_list ], [ parameter_modifier ], '...', binding_identifier_or_pattern, [ type_annotation ];
-
-parameter_modifier
-    = ( 'public' | 'private' | 'protected' ), [ 'override' ], [ 'readonly' ]
-    | 'override', [ 'readonly' ]
-    | 'readonly';
-
-decorator_list
-    = decorator, { decorator };
-
-decorator
-    = '@', decorator_member_expression
-    | '@', decorator_call_expression
-    | '@', '(', expression, ')';
-
-decorator_member_expression
-    = identifier
-    | decorator_member_expression, '.', identifier
-    | decorator_member_expression, '[', expression, ']';
-
-decorator_call_expression
-    = decorator_member_expression, arguments;
-
-(* 5. Declarations *)
-type_alias_declaration
-    = 'type', binding_identifier, [ type_parameters ], '=', type, semicolon;
-
-interface_declaration
-    = 'interface', binding_identifier, [ type_parameters ], [ interface_extends_clause ], object_type;
-
-interface_extends_clause
-    = 'extends', heritage_clause;
-
-heritage_clause
-    = heritage_expression_list;
-
-heritage_expression_list
-    = heritage_expression, { ',', heritage_expression };
-
-heritage_expression
-    = type_reference;
-
-enum_declaration
-    = [ 'const' ], 'enum', binding_identifier, enum_body;
-
-enum_body
-    = '{', [ enum_member_list, [ ',' ] ], '}';
-
-enum_member_list
-    = enum_member, { ',', enum_member };
-
-enum_member
-    = property_name
-    | property_name, '=', enum_value;
-
-(* TypeScript additionally constrains enum initializer expressions by context. *)
-enum_value
-    = literal
-    | identifier
-    | assignment_expression
-    | enum_value, binary_expression_operator, enum_value;
-
-binary_expression_operator
-    = '|'
-    | '&'
-    | '^'
-    | '<<'
-    | '>>'
-    | '>>>'
-    | '+'
-    | '-'
-    | '*'
-    | '/'
-    | '%'
-    | '**';
-
-namespace_declaration
-    = 'namespace', identifier_path, '{', namespace_body, '}';
-
-identifier_path
-    = identifier, { '.', identifier };
-
-(* Ambient namespace bodies cannot contain executable statements. *)
-namespace_body
-    = { namespace_element };
-
-namespace_element
-    = declaration
-    | statement
-    | import_alias_declaration
-    | export_namespace_element;
-
-export_namespace_element
-    = 'export', ( declaration | variable_statement | import_alias_declaration );
-
-import_alias_declaration
-    = 'import', binding_identifier, '=', entity_name, semicolon;
-
-entity_name
-    = namespace_name
-    | namespace_name, '.', identifier_reference;
-
-export_assignment
-    = 'export', '=', assignment_expression, semicolon;
-
-import_require_declaration
-    = 'import', [ 'type' ], binding_identifier, '=', 'require', '(', string_literal, ')', semicolon;
-
-(* 6. Ambient declarations *)
-ambient_declaration
-    = 'declare', declaration
-    | 'declare', variable_statement
-    | ambient_module_declaration
-    | ambient_global_declaration;
-
-ambient_module_declaration
-    = 'declare', 'module', ( string_literal, ( '{', namespace_body, '}' | semicolon )
-    | identifier, '{', namespace_body, '}' );
-
-ambient_global_declaration
-    = 'declare', 'global', '{', namespace_body, '}';
-
-(* 7. Modified ECMAScript syntax *)
-ts_type_assertion
-    = '<', type, '>', unary_expression;
-
-ts_lexical_binding
-    = binding_identifier, ? no_line_terminator_here ?, '!', [ type_annotation ], [ initializer ]
-    | binding_identifier, [ type_annotation ], [ initializer ]
-    | binding_pattern, [ type_annotation ], initializer;
-
-ts_catch_parameter
-    = binding_identifier, [ type_annotation ]
-    | binding_pattern, [ type_annotation ];
-
-(* 8. External grammar dependencies *)
-(* This section fills the ECMAScript references used above with the core
-   ECMA-262 ES2027 grammar forms. It is a deliberately readable subset:
-   lexical character classes and static-semantic restrictions are represented
-   by dedicated terminal/pseudo-terminal productions rather than copied
-   Unicode character-set definitions.
-
-   Baseline: easrng/typescript-grammar/grammar/baseline.json
-   ECMA-262 commit: 828d35d00f8584c4a0fbcac7742b57c7b959c3f3
-*)
-(* 8.1 Lexical names and binding names *)
-identifier
-    = IdentifierName;
-
-identifier_name
-    = identifier_start, { identifier_part };
+SourceFile
+  = { Statement }, EndOfFile;
+
+Statement
+  = Declaration
+  | Block
+  | EmptyStatement
+  | VariableStatement
+  | ExpressionOrLabeledStatement
+  | IfStatement
+  | DoStatement
+  | WhileStatement
+  | ForStatement
+  | ContinueStatement
+  | BreakStatement
+  | ReturnStatement
+  | WithStatement
+  | SwitchStatement
+  | ThrowStatement
+  | TryStatement
+  | DebuggerStatement;
+
+Block
+  = "{", { Statement }, "}";
+
+EmptyStatement
+  = ";";
+
+IfStatement
+  = "if", "(", Expression, ")", Statement, [ "else", Statement ];
+
+DoStatement
+  = "do", Statement, "while", "(", Expression, ")", [ ";" ];
+
+WhileStatement
+  = "while", "(", Expression, ")", Statement;
+
+ForStatement
+  = "for", ( "await", NoLineTerminator, "(", [ ForInitializer ], "of", AssignmentExpression, ")", Statement
+  | "(", [ ForInitializer ], ( ";", [ Expression ], ";", [ Expression ]
+  | "in", Expression
+  | "of", AssignmentExpression ), ")", Statement );
+
+ForInitializer
+  = VariableDeclarationList
+  | Expression;
+
+ContinueStatement
+  = "continue", [ NoLineTerminator, Identifier ], StatementEnd;
+
+BreakStatement
+  = "break", [ NoLineTerminator, Identifier ], StatementEnd;
+
+ReturnStatement
+  = "return", [ NoLineTerminator, Expression ], StatementEnd;
+
+WithStatement
+  = "with", "(", Expression, ")", Statement;
+
+SwitchStatement
+  = "switch", "(", Expression, ")", "{", { CaseClause
+  | DefaultClause }, "}";
+
+CaseClause
+  = "case", Expression, ":", { Statement };
+
+DefaultClause
+  = "default", ":", { Statement };
+
+ThrowStatement
+  = "throw", NoLineTerminator, Expression, StatementEnd;
+
+TryStatement
+  = "try", Block, ( CatchClause, [ FinallyClause ]
+  | FinallyClause );
+
+CatchClause
+  = "catch", [ "(", VariableDeclaration, ")" ], Block;
+
+FinallyClause
+  = "finally", Block;
+
+DebuggerStatement
+  = "debugger", StatementEnd;
+
+ExpressionOrLabeledStatement
+  = Identifier, ":", Statement
+  | Expression, StatementEnd;
+
+StatementEnd
+  = ";"
+  | ? ECMAScript automatic semicolon insertion: before a line terminator, "}", or end of input, subject to the ECMAScript restricted productions ?;
+
+NoLineTerminator
+  = ? no line-terminator character occurs between adjacent terminals ?;
+
+Declaration
+  = [ DecoratorList ], [ ModifierList ], ( VariableStatement
+  | FunctionDeclaration
+  | ClassDeclaration
+  | InterfaceDeclaration
+  | TypeAliasDeclaration
+  | EnumDeclaration
+  | ModuleDeclaration
+  | ImportDeclaration
+  | ExportDeclaration );
+
+DecoratorList
+  = Decorator, { Decorator };
+
+Decorator
+  = "@", LeftHandSideExpression;
+
+ModifierList
+  = Modifier, { Modifier };
+
+Modifier
+  = "abstract"
+  | "accessor"
+  | "async"
+  | "declare"
+  | "default"
+  | "export"
+  | "override"
+  | "private"
+  | "protected"
+  | "public"
+  | "readonly"
+  | "static";
+
+VariableStatement
+  = VariableDeclarationList, StatementEnd;
+
+VariableDeclarationList
+  = ( "var"
+  | "let"
+  | "const"
+  | "using"
+  | "await", NoLineTerminator, "using" ), VariableDeclaration, { ",", VariableDeclaration };
+
+VariableDeclaration
+  = BindingName, [ "!" ], [ TypeAnnotation ], [ "=", AssignmentExpression ];
+
+BindingName
+  = BindingIdentifier
+  | BindingPattern;
+
+BindingIdentifier
+  = Identifier;
+
+BindingPattern
+  = ObjectBindingPattern
+  | ArrayBindingPattern;
+
+ObjectBindingPattern
+  = "{", [ BindingProperty, { ",", BindingProperty }, [ "," ] ], "}";
+
+BindingProperty
+  = [ "..." ], ( PropertyName, ":", BindingName
+  | BindingIdentifier ), [ "=", AssignmentExpression ];
+
+ArrayBindingPattern
+  = "[", { [ BindingElement ], "," }, [ BindingElement ], "]";
+
+BindingElement
+  = [ "..." ], BindingName, [ "=", AssignmentExpression ];
+
+FunctionDeclaration
+  = "function", [ "*" ], [ BindingIdentifier ], [ TypeParameters ], Parameters, [ ReturnType ], FunctionBodyOrSemicolon;
+
+FunctionExpression
+  = [ "async", NoLineTerminator ], "function", [ "*" ], [ BindingIdentifier ], [ TypeParameters ], Parameters, [ ReturnType ], FunctionBody;
+
+FunctionBodyOrSemicolon
+  = FunctionBody
+  | StatementEnd;
+
+FunctionBody
+  = Block;
+
+ClassDeclaration
+  = "class", [ BindingIdentifier ], [ TypeParameters ], [ ClassHeritage ], ClassBody;
+
+ClassExpression
+  = "class", [ BindingIdentifier ], [ TypeParameters ], [ ClassHeritage ], ClassBody;
+
+DecoratedClassExpression
+  = DecoratorList, [ ModifierList ], ClassExpression;
+
+ClassHeritage
+  = [ "extends", LeftHandSideExpression, [ TypeArguments ] ], [ "implements", TypeReference, { ",", TypeReference } ];
+
+ClassBody
+  = "{", { ClassElement }, "}";
+
+ClassElement
+  = ";"
+  | [ DecoratorList ], [ ModifierList ], ( ClassStaticBlock
+  | ConstructorDeclaration
+  | AccessorDeclaration
+  | IndexSignature
+  | MethodDeclaration
+  | PropertyDeclaration );
+
+ClassStaticBlock
+  = "static", Block;
+
+ConstructorDeclaration
+  = "constructor", [ TypeParameters ], Parameters, [ ReturnType ], FunctionBodyOrSemicolon;
+
+AccessorDeclaration
+  = ( "get", PropertyName, "(", ")", [ ReturnType ], FunctionBodyOrSemicolon
+  | "set", PropertyName, "(", [ Parameter ], ")", FunctionBodyOrSemicolon );
+
+MethodDeclaration
+  = [ "*" ], PropertyName, [ "?"
+  | "!" ], [ TypeParameters ], Parameters, [ ReturnType ], FunctionBodyOrSemicolon;
+
+PropertyDeclaration
+  = PropertyName, [ "?"
+  | "!" ], [ TypeAnnotation ], [ "=", AssignmentExpression ], StatementEnd;
+
+InterfaceDeclaration
+  = "interface", BindingIdentifier, [ TypeParameters ], [ "extends", TypeReference, { ",", TypeReference } ], ObjectType;
+
+TypeAliasDeclaration
+  = "type", BindingIdentifier, [ TypeParameters ], "=", Type, StatementEnd;
+
+EnumDeclaration
+  = [ "const" ], "enum", BindingIdentifier, "{", [ EnumMember, { ",", EnumMember }, [ "," ] ], "}";
+
+EnumMember
+  = PropertyName, [ "=", AssignmentExpression ];
+
+ModuleDeclaration
+  = ( "namespace"
+  | "module" ), ( StringLiteral
+  | EntityName ), ( ModuleBlock
+  | ";" )
+  | "global", ModuleBlock;
+
+ModuleBlock
+  = "{", { Statement }, "}";
+
+ImportDeclaration
+  = "import", ( ImportEqualsDeclaration
+  | [ ImportPhase ], ImportClause, "from", ModuleSpecifier, [ ImportAttributes ], StatementEnd
+  | ModuleSpecifier, [ ImportAttributes ], StatementEnd );
+
+ImportPhase
+  = "type"
+  | "defer"
+  | "source";
+
+ImportEqualsDeclaration
+  = [ "type" ], BindingIdentifier, "=", ( EntityName
+  | "require", "(", ModuleSpecifier, ")" ), StatementEnd;
+
+ImportClause
+  = Identifier, [ ",", ( NamespaceImport
+  | NamedImports ) ]
+  | NamespaceImport
+  | NamedImports;
+
+NamespaceImport
+  = "*", "as", Identifier;
+
+NamedImports
+  = "{", [ ImportSpecifier, { ",", ImportSpecifier }, [ "," ] ], "}";
+
+ImportSpecifier
+  = [ "type" ], ModuleExportName, [ "as", Identifier ];
+
+ExportDeclaration
+  = "export", ( "default", ( AssignmentExpression, StatementEnd
+  | FunctionDeclaration
+  | ClassDeclaration )
+  | "=", AssignmentExpression, StatementEnd
+  | "as", "namespace", Identifier, StatementEnd
+  | [ "type" ], ( "*", [ "as", ModuleExportName ], "from", ModuleSpecifier
+  | NamedExports, [ "from", ModuleSpecifier ] ), [ ImportAttributes ], StatementEnd
+  | [ DecoratorList ], [ ModifierList ], ( VariableStatement
+  | FunctionDeclaration
+  | ClassDeclaration
+  | InterfaceDeclaration
+  | TypeAliasDeclaration
+  | EnumDeclaration
+  | ModuleDeclaration ) );
+
+NamedExports
+  = "{", [ ExportSpecifier, { ",", ExportSpecifier }, [ "," ] ], "}";
+
+ExportSpecifier
+  = [ "type" ], ModuleExportName, [ "as", ModuleExportName ];
+
+ModuleExportName
+  = IdentifierName
+  | StringLiteral;
+
+ModuleSpecifier
+  = StringLiteral;
+
+ImportAttributes
+  = ( "with"
+  | "assert" ), ImportAttributesBody;
+
+ImportAttributesBody
+  = "{", [ ImportAttribute, { ",", ImportAttribute }, [ "," ] ], "}";
+
+ImportAttribute
+  = ( IdentifierName
+  | StringLiteral ), ":", AssignmentExpression;
+
+TypeParameters
+  = "<", TypeParameter, { ",", TypeParameter }, [ "," ], ">";
+
+TypeParameter
+  = [ "const" ], [ "in"
+  | "out"
+  | "in", "out" ], Identifier, [ Constraint ], [ "=", Type ];
+
+Constraint
+  = "extends", Type;
+
+TypeArguments
+  = "<", Type, { ",", Type }, [ "," ], ">";
+
+Parameters
+  = "(", [ Parameter, { ",", Parameter }, [ "," ] ], ")";
+
+Parameter
+  = [ DecoratorList ], [ ParameterModifierList ], [ "..." ], ( BindingIdentifier
+  | "this"
+  | BindingPattern ), [ "?" ], [ TypeAnnotation ], [ "=", AssignmentExpression ];
+
+ParameterModifierList
+  = ParameterModifier, { ParameterModifier };
+
+ParameterModifier
+  = "override"
+  | "private"
+  | "protected"
+  | "public"
+  | "readonly";
+
+TypeAnnotation
+  = ":", Type;
+
+ReturnType
+  = ":", TypeOrTypePredicate;
+
+TypeOrTypePredicate
+  = Type
+  | TypePredicate;
+
+TypePredicate
+  = [ "asserts" ], ( Identifier
+  | "this" ), [ "is", Type ];
+
+Type
+  = FunctionOrConstructorType
+  | ConditionalType
+  | MappedType;
+
+ConditionalType
+  = UnionType, [ "extends", Type, "?", Type, ":", Type ];
+
+UnionType
+  = IntersectionType, { "|", IntersectionType };
+
+IntersectionType
+  = TypeOperatorOrPostfixType, { "&", TypeOperatorOrPostfixType };
+
+TypeOperatorOrPostfixType
+  = ( "keyof"
+  | "unique"
+  | "readonly" ), TypeOperatorOrPostfixType
+  | "infer", TypeParameter
+  | PostfixType;
+
+PostfixType
+  = NonArrayType, { NoLineTerminator, PostfixTypeSuffix };
+
+PostfixTypeSuffix
+  = "[]"
+  | "[", Type, "]"
+  | "!"
+  | "?";
+
+NonArrayType
+  = KeywordType
+  | LiteralType
+  | TypeReference
+  | TypeQuery
+  | ImportType
+  | ObjectType
+  | TupleType
+  | ParenthesizedType
+  | TemplateLiteralType
+  | "this"
+  | TypePredicate;
+
+KeywordType
+  = "any"
+  | "unknown"
+  | "string"
+  | "number"
+  | "bigint"
+  | "symbol"
+  | "boolean"
+  | "undefined"
+  | "never"
+  | "object"
+  | "void";
+
+LiteralType
+  = StringLiteral
+  | NumericLiteral
+  | BigIntLiteral
+  | NoSubstitutionTemplate
+  | "true"
+  | "false"
+  | "null"
+  | "-", ( NumericLiteral
+  | BigIntLiteral );
+
+TypeReference
+  = EntityName, [ TypeArguments ];
+
+TypeQuery
+  = "typeof", EntityName, [ TypeArguments ];
+
+ImportType
+  = [ "typeof" ], "import", "(", Type, [ ",", "{", ( "with"
+  | "assert" ), ":", ImportAttributesBody, "}" ], ")", [ ".", EntityName ], [ TypeArguments ];
+
+ObjectType
+  = "{", { TypeMember }, "}";
+
+MappedType
+  = "{", [ ( "readonly"
+  | "+", "readonly"
+  | "-", "readonly" ) ], "[", Identifier, "in", Type, [ "as", Type ], "]", [ ( "?"
+  | "+", "?"
+  | "-", "?" ) ], [ TypeAnnotation ], [ ";"
+  | "," ], "}";
+
+TypeMember
+  = CallSignature
+  | ConstructSignature
+  | IndexSignature
+  | MethodSignature
+  | PropertySignature;
+
+CallSignature
+  = [ TypeParameters ], Parameters, [ ReturnType ], TypeMemberEnd;
+
+ConstructSignature
+  = [ "abstract" ], "new", [ TypeParameters ], Parameters, [ ReturnType ], TypeMemberEnd;
+
+IndexSignature
+  = [ ParameterModifierList ], "[", Parameter, "]", [ TypeAnnotation ], TypeMemberEnd;
+
+MethodSignature
+  = PropertyName, [ "?" ], [ TypeParameters ], Parameters, [ ReturnType ], TypeMemberEnd;
+
+PropertySignature
+  = PropertyName, [ "?" ], [ TypeAnnotation ], TypeMemberEnd;
+
+TypeMemberEnd
+  = ";"
+  | ","
+  | ? line terminator or closing brace ?;
+
+TupleType
+  = "[", [ TupleElement, { ",", TupleElement }, [ "," ] ], "]";
+
+TupleElement
+  = [ "..." ], [ Identifier, [ "?" ], ":" ], Type, [ "?" ];
+
+ParenthesizedType
+  = "(", Type, ")";
+
+FunctionOrConstructorType
+  = [ TypeParameters ], Parameters, "=>", TypeOrTypePredicate
+  | [ "abstract" ], "new", [ TypeParameters ], Parameters, "=>", TypeOrTypePredicate;
+
+TemplateLiteralType
+  = TemplateHead, { Type, TemplateMiddle }, Type, TemplateTail;
+
+(* Entry production for type annotations inside JSDoc comments, such as
+   the type in @param {string} name; parsed by parseJSDocTypeExpression. *)
+JSDocType
+  = [ "..." ], ( Type
+  | "*"
+  | "?", Type
+  | "!", Type ), [ "=" ];
+
+Expression
+  = AssignmentExpression, { ",", AssignmentExpression };
+
+AssignmentExpression
+  = ArrowFunction
+  | YieldExpression
+  | Assignment;
+
+Assignment
+  = ConditionalExpression, [ AssignmentOperator, AssignmentExpression ];
+
+ConditionalExpression
+  = BinaryExpression, [ "?", AssignmentExpression, ":", AssignmentExpression ];
+
+BinaryExpression
+  = ShortCircuitExpression;
+
+ShortCircuitExpression
+  = LogicalAndExpression, { ( "||"
+  | "??" ), LogicalAndExpression };
+
+LogicalAndExpression
+  = BitwiseOrExpression, { "&&", BitwiseOrExpression };
+
+BitwiseOrExpression
+  = BitwiseXorExpression, { "|", BitwiseXorExpression };
+
+BitwiseXorExpression
+  = BitwiseAndExpression, { "^", BitwiseAndExpression };
+
+BitwiseAndExpression
+  = EqualityExpression, { "&", EqualityExpression };
+
+EqualityExpression
+  = RelationalExpression, { ( "=="
+  | "!="
+  | "==="
+  | "!==" ), RelationalExpression };
+
+RelationalExpression
+  = ShiftExpression, { ( RelationalOperator, ShiftExpression
+  | TypeAssertionOperator, ( Type
+  | "const" ) ) };
+
+RelationalOperator
+  = "<"
+  | ">"
+  | "<="
+  | ">="
+  | "in"
+  | "instanceof";
+
+TypeAssertionOperator
+  = "as"
+  | "satisfies";
+
+ShiftExpression
+  = AdditiveExpression, { ( "<<"
+  | ">>"
+  | ">>>" ), AdditiveExpression };
+
+AdditiveExpression
+  = MultiplicativeExpression, { ( "+"
+  | "-" ), MultiplicativeExpression };
+
+MultiplicativeExpression
+  = UnaryExpression, { ( "*"
+  | "/"
+  | "%" ), UnaryExpression };
+
+AssignmentOperator
+  = "="
+  | "*="
+  | "/="
+  | "%="
+  | "+="
+  | "-="
+  | "<<="
+  | ">>="
+  | ">>>="
+  | "&="
+  | "^="
+  | "|="
+  | "**="
+  | "&&="
+  | "||="
+  | "??=";
+
+ExponentiationExpression
+  = UpdateExpression, [ "**", UnaryExpression ];
+
+UnaryExpression
+  = ExponentiationExpression
+  | ( "delete"
+  | "void"
+  | "typeof"
+  | "+"
+  | "-"
+  | "~"
+  | "!"
+  | "++"
+  | "--"
+  | "await" ), UnaryExpression;
+
+UpdateExpression
+  = [ "++"
+  | "--" ], LeftHandSideExpression
+  | LeftHandSideExpression, [ NoLineTerminator, ( "++"
+  | "--" ) ];
+
+YieldExpression
+  = "yield", [ NoLineTerminator, [ "*" ], AssignmentExpression ];
+
+ArrowFunction
+  = [ "async", NoLineTerminator ], [ TypeParameters ], ( BindingIdentifier
+  | Parameters ), [ ReturnType ], "=>", ConciseBody;
+
+ConciseBody
+  = FunctionBody
+  | AssignmentExpression;
+
+LeftHandSideExpression
+  = ( "new", MemberExpression, [ TypeArguments ], [ Arguments ]
+  | "super", ( Arguments
+  | PropertyAccess )
+  | "import", "(", AssignmentExpression, ")"
+  | MetaProperty
+  | "<", Type, ">", UnaryExpression
+  | PrimaryExpression ), { MemberSuffix
+  | CallSuffix
+  | TaggedTemplate };
+
+MemberExpression
+  = PrimaryExpression, { PropertyAccess
+  | ElementAccess
+  | NonNullSuffix }, [ TypeArguments ];
+
+MemberSuffix
+  = PropertyAccess
+  | ElementAccess
+  | NonNullSuffix
+  | TypeArguments;
+
+CallSuffix
+  = [ "?." ], [ TypeArguments ], Arguments
+  | OptionalPropertyOrElement;
+
+PropertyAccess
+  = ( "."
+  | "?." ), IdentifierName;
+
+ElementAccess
+  = [ "?." ], "[", Expression, "]";
+
+OptionalPropertyOrElement
+  = "?.", ( IdentifierName
+  | "[", Expression, "]" );
+
+NonNullSuffix
+  = "!";
+
+Arguments
+  = "(", [ Argument, { ",", Argument }, [ "," ] ], ")";
+
+Argument
+  = [ "..." ], AssignmentExpression;
+
+TaggedTemplate
+  = [ "?." ], [ TypeArguments ], TemplateLiteral;
+
+PrimaryExpression
+  = "this"
+  | "super"
+  | IdentifierReference
+  | Literal
+  | ArrayLiteral
+  | ObjectLiteral
+  | "(", Expression, ")"
+  | FunctionExpression
+  | ClassExpression
+  | DecoratedClassExpression
+  | "new", MemberExpression, [ Arguments ]
+  | "import", "(", AssignmentExpression, ")"
+  | MetaProperty
+  | JsxElement;
+
+ArrayLiteral
+  = "[", { [ ArrayElement ], "," }, [ ArrayElement ], "]";
+
+ArrayElement
+  = [ "..." ], AssignmentExpression;
+
+ObjectLiteral
+  = "{", [ ObjectLiteralElement, { ",", ObjectLiteralElement }, [ "," ] ], "}";
+
+ObjectLiteralElement
+  = PropertyAssignment
+  | ShorthandProperty
+  | ObjectMethod
+  | "...", AssignmentExpression;
+
+ObjectMethod
+  = [ "async", NoLineTerminator ], [ "*" ], PropertyName, [ TypeParameters ], Parameters, [ ReturnType ], FunctionBody
+  | ( "get", PropertyName, "(", ")", [ ReturnType ], FunctionBody
+  | "set", PropertyName, "(", Parameter, ")", FunctionBody );
+
+PropertyAssignment
+  = PropertyName, ":", AssignmentExpression;
+
+ShorthandProperty
+  = IdentifierReference, [ "?" ], [ "=", AssignmentExpression ];
+
+PropertyName
+  = IdentifierName
+  | StringLiteral
+  | NumericLiteral
+  | BigIntLiteral
+  | PrivateIdentifier
+  | "[", Expression, "]";
+
+TemplateLiteral
+  = NoSubstitutionTemplate
+  | TemplateHead, { Expression, TemplateMiddle }, Expression, TemplateTail;
+
+JsxElement
+  = JsxSelfClosingElement
+  | "<", JsxElementName, [ TypeArguments ], JsxAttributes, ">", { JsxChild }, "</", JsxElementName, ">"
+  | "<", ">", { JsxChild }, "</", ">";
+
+JsxSelfClosingElement
+  = "<", JsxElementName, [ TypeArguments ], JsxAttributes, "/", ">";
+
+JsxElementName
+  = JsxTagName, { ".", JsxIdentifier }
+  | JsxNamespacedName;
+
+JsxTagName
+  = JsxIdentifier
+  | "this";
+
+JsxNamespacedName
+  = JsxIdentifier, ":", JsxIdentifier;
+
+JsxAttributes
+  = { JsxAttribute
+  | JsxSpreadAttribute };
+
+JsxAttribute
+  = JsxAttributeName, [ "=", JsxAttributeValue ];
+
+JsxAttributeName
+  = JsxIdentifier
+  | JsxNamespacedName;
+
+JsxAttributeValue
+  = StringLiteral
+  | "{", [ Expression ], "}"
+  | JsxElement;
+
+JsxSpreadAttribute
+  = "{", "...", Expression, "}";
+
+JsxChild
+  = JsxText
+  | JsxElement
+  | "{", [ "..." ], [ Expression ], "}";
+
+EntityName
+  = IdentifierName, { ".", IdentifierName };
+
+MetaProperty
+  = ( "new"
+  | "import" ), ".", IdentifierName;
+
+IdentifierReference
+  = Identifier
+  | "await"
+  | "yield";
+
+Identifier
+  = ? Scanner Identifier token, including ECMAScript Unicode IdentifierStart/IdentifierPart and Unicode escapes ?;
 
 IdentifierName
-    = identifier_name;
+  = ? Identifier or reserved word permitted after "." or as a property/module-export name ?;
 
-identifier_start
-    = '$'
-    | '_'
-    | ? Unicode ID_Start ?
-    | '\', unicode_escape_sequence, ? escaped code point is valid IdentifierStart ?;
+PrivateIdentifier
+  = "#", IdentifierName;
 
-identifier_part
-    = identifier_part_character
-    | '\', unicode_escape_sequence, ? escaped code point is valid IdentifierPart ?;
+StringLiteral
+  = ? Scanner StringLiteral token: quoted string with ECMAScript escapes and no unescaped line terminator ?;
 
-identifier_part_character
-    = '$'
-    | '_'
-    | ? Unicode ID_Continue ?
-    | ? Unicode U+200C ?
-    | ? Unicode U+200D ?;
+NumericLiteral
+  = ? Scanner NumericLiteral token: decimal, binary, octal, or hexadecimal numeric form with separators and optional exponent ?;
 
-(* The predicate excludes reserved words after decoding identifier escapes and
-   applies the contextual await, yield and strict-mode binding restrictions. *)
-binding_identifier
-    = ? binding identifier is valid in the current context ?,
-      ( identifier | 'await' | 'yield' );
+BigIntLiteral
+  = ? Scanner BigIntLiteral token: integer NumericLiteral form followed by "n" ?;
 
-(* Reference restrictions apply after decoding escapes; await and yield depend
-   on the surrounding syntactic context. *)
-identifier_reference
-    = ? identifier reference is valid in the current context ?,
-      ( identifier | 'await' | 'yield' );
+Literal
+  = NullLiteral
+  | BooleanLiteral
+  | NumericLiteral
+  | BigIntLiteral
+  | StringLiteral
+  | RegularExpressionLiteral
+  | TemplateLiteral;
 
-binding_pattern
-    = array_binding_pattern
-    | object_binding_pattern;
+NullLiteral
+  = "null";
 
-array_binding_pattern
-    = '[', elision, [ binding_rest_element ], ']'
-    | '[', binding_element_list, [ ',', elision, [ binding_rest_element ] ], ']';
+BooleanLiteral
+  = "true"
+  | "false";
 
-object_binding_pattern
-    = '{', [ binding_rest_property ], '}'
-    | '{', binding_property_list, [ ',', [ binding_rest_property ] ], '}';
+NoSubstitutionTemplate
+  = ? Scanner template token containing no ${ ... } substitution ?;
 
-binding_element_list
-    = elision, binding_element, { ',', elision, binding_element };
+RegularExpressionLiteral
+  = ? Scanner RegularExpressionLiteral token: slash- delimited pattern and flags, with escapes and character-class rules as defined by ECMAScript ?;
 
-binding_element
-    = binding_pattern, [ initializer ]
-    | binding_identifier, [ initializer ];
+TemplateHead
+  = ? template token ending in ${ ?;
 
-binding_property_list
-    = binding_property, { ',', binding_property };
+TemplateMiddle
+  = ? template continuation token ending in ${ ?;
 
-binding_property
-    = property_name, ':', binding_element
-    | binding_identifier, [ initializer ];
+TemplateTail
+  = ? template continuation token ending in ` ?;
 
-binding_rest_element
-    = '...', binding_identifier
-    | '...', binding_pattern;
+JsxIdentifier
+  = ? JSX scanner identifier token; JSX name character rules ?;
 
-binding_rest_property
-    = '...', binding_identifier;
+JsxText
+  = ? raw JSX text token, including JSX whitespace ?;
 
-elision
-    = { ',' };
-
-(* 8.2 Property and literal names *)
-property_name
-    = identifier_name
-    | string_literal
-    | numeric_literal
-    | computed_property_name;
-
-computed_property_name
-    = '[', assignment_expression, ']';
-
-literal
-    = boolean_literal
-    | null_literal
-    | numeric_literal
-    | string_literal;
-
-boolean_literal
-    = 'true'
-    | 'false';
-
-null_literal
-    = 'null';
-
-numeric_literal
-    = decimal_literal
-    | binary_integer_literal
-    | octal_integer_literal
-    | hexadecimal_integer_literal
-    | bigint_literal;
-
-decimal_literal
-    = decimal_integer_literal, [ '.', [ decimal_digits ] ], [ exponent_part ]
-    | '.', decimal_digits, [ exponent_part ];
-
-decimal_integer_literal
-    = '0'
-    | non_zero_digit, { [ '_' ], decimal_digit };
-
-decimal_digits
-    = decimal_digit, { [ '_' ], decimal_digit };
-
-decimal_digit
-    = '0'
-    | non_zero_digit;
-
-non_zero_digit
-    = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
-
-exponent_part
-    = ( 'e' | 'E' ), [ '+' | '-' ], decimal_digits;
-
-binary_integer_literal
-    = ( '0b' | '0B' ), binary_digit, { [ '_' ], binary_digit };
-
-binary_digit
-    = '0' | '1';
-
-octal_integer_literal
-    = ( '0o' | '0O' ), octal_digit, { [ '_' ], octal_digit };
-
-octal_digit
-    = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
-
-hexadecimal_integer_literal
-    = ( '0x' | '0X' ), hexadecimal_digit, { [ '_' ], hexadecimal_digit };
-
-hexadecimal_digit
-    = decimal_digit
-    | 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
-    | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-
-bigint_literal
-    = ( decimal_integer_literal
-    | binary_integer_literal
-    | octal_integer_literal
-    | hexadecimal_integer_literal ), 'n';
-
-string_literal
-    = '"', [ double_string_characters ], '"'
-    | "'", [ single_string_characters ], "'";
-
-double_string_characters
-    = double_string_character, { double_string_character };
-
-single_string_characters
-    = single_string_character, { single_string_character };
-
-double_string_character
-    = ? source character except double quote, backslash, CR and LF ?
-    | '\', string_escape_sequence
-    | line_continuation;
-
-single_string_character
-    = ? source character except single quote, backslash, CR and LF ?
-    | '\', string_escape_sequence
-    | line_continuation;
-
-(* Legacy decimal escapes and Unicode code-point validity follow ECMA-262
-   lexical and early-error rules, including strict-mode restrictions:
-   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-literals-string-literals *)
-string_escape_sequence
-    = "'" | '"' | '\' | 'b' | 'f' | 'n' | 'r' | 't' | 'v'
-    | '0', ? next code point is not a decimal digit ?
-    | 'x', hexadecimal_digit, hexadecimal_digit
-    | unicode_escape_sequence
-    | ? non-escape character ?
-    | ? legacy decimal escape sequence ?;
-
-unicode_escape_sequence
-    = 'u', hexadecimal_digit, hexadecimal_digit, hexadecimal_digit, hexadecimal_digit
-    | 'u', '{', hexadecimal_digit, { hexadecimal_digit }, '}', ? code point value at most 10FFFF ?;
-
-line_continuation
-    = '\', ? LineTerminatorSequence ?;
-
-template_literal
-    = no_substitution_template
-    | substitution_template;
-
-no_substitution_template
-    = '`', [ template_characters ], '`';
-
-template_head
-    = '`', [ template_characters ], '${';
-
-substitution_template
-    = template_head, expression, { template_middle, expression }, template_tail;
-
-template_middle
-    = '}', [ template_characters ], '${';
-
-template_tail
-    = '}', [ template_characters ], '`';
-
-(* 8.3 Expressions *)
-expression
-    = assignment_expression, { ',', assignment_expression };
-
-assignment_expression
-    = conditional_expression
-    | left_hand_side_expression, assignment_operator, assignment_expression
-    | assignment_pattern, '=', assignment_expression
-    | arrow_function
-    | yield_expression;
-
-assignment_pattern
-    = object_assignment_pattern
-    | array_assignment_pattern;
-
-object_assignment_pattern
-    = '{', [ assignment_rest_property ], '}'
-    | '{', assignment_property_list, [ ',', [ assignment_rest_property ] ], '}';
-
-assignment_property_list
-    = assignment_property, { ',', assignment_property };
-
-assignment_property
-    = identifier_reference, [ initializer ]
-    | property_name, ':', assignment_element;
-
-assignment_rest_property
-    = '...', left_hand_side_expression;
-
-array_assignment_pattern
-    = '[', elision, [ assignment_rest_element ], ']'
-    | '[', assignment_element_list, [ ',', elision, [ assignment_rest_element ] ], ']';
-
-assignment_element_list
-    = elision, assignment_element, { ',', elision, assignment_element };
-
-assignment_element
-    = ( left_hand_side_expression | assignment_pattern ), [ initializer ];
-
-assignment_rest_element
-    = '...', ( left_hand_side_expression | assignment_pattern );
-
-initializer
-    = '=', assignment_expression;
-
-conditional_expression
-    = short_circuit_expression, [ '?', assignment_expression, ':', assignment_expression ];
-
-short_circuit_expression
-    = coalesce_expression;
-
-coalesce_expression
-    = logical_or_expression, { '??', logical_or_expression };
-
-logical_or_expression
-    = logical_and_expression, { '||', logical_and_expression };
-
-logical_and_expression
-    = bitwise_or_expression, { '&&', bitwise_or_expression };
-
-bitwise_or_expression
-    = bitwise_xor_expression, { '|', bitwise_xor_expression };
-
-bitwise_xor_expression
-    = bitwise_and_expression, { '^', bitwise_and_expression };
-
-bitwise_and_expression
-    = equality_expression, { '&', equality_expression };
-
-equality_expression
-    = relational_expression, { ( '=='
-    | '!='
-    | '==='
-    | '!==' ), relational_expression };
-
-relational_expression
-    = shift_expression, { ( '<'
-    | '>'
-    | '<='
-    | '>='
-    | 'instanceof'
-    | 'in' ), shift_expression
-    | ? no line terminator here ?, ( 'as' | 'satisfies' ), ( type | const_type ) };
-
-shift_expression
-    = additive_expression, { ( '<<'
-    | '>>'
-    | '>>>' ), additive_expression };
-
-additive_expression
-    = multiplicative_expression, { ( '+'
-    | '-' ), multiplicative_expression };
-
-multiplicative_expression
-    = exponentiation_expression, { ( '*'
-    | '/'
-    | '%' ), exponentiation_expression };
-
-exponentiation_expression
-    = unary_expression, [ '**', exponentiation_expression ];
-
-assignment_operator
-    = '='
-    | '*='
-    | '/='
-    | '%='
-    | '+='
-    | '-='
-    | '-='
-    | '<<='
-    | '>>='
-    | '>>>='
-    | '&='
-    | '^='
-    | '|='
-    | '**='
-    | '&&='
-    | '||='
-    | '??=';
-
-yield_expression
-    = 'yield', [ ? no_line_terminator_here ?, [ '*' ], assignment_expression ];
-
-arrow_function
-    = [ 'async', ? no_line_terminator_here ? ], binding_identifier,
-      ? no_line_terminator_here ?, '=>', concise_body
-    | [ 'async', ? no_line_terminator_here ? ], [ type_parameters ],
-      arrow_parameters, [ return_type_annotation ],
-      ? no_line_terminator_here ?, '=>', concise_body;
-
-arrow_parameters
-    = '(', [ unique_formal_parameters ], ')'
-    | '(', [ parameter_list ], ')';
-
-concise_body
-    = assignment_expression
-    | '{', [ function_body ], '}';
-
-unary_expression
-    = update_expression
-    | ts_type_assertion
-    | 'delete', unary_expression
-    | 'void', unary_expression
-    | 'typeof', unary_expression
-    | '+', unary_expression
-    | '-', unary_expression
-    | '~', unary_expression
-    | '!', unary_expression
-    | 'await', unary_expression;
-
-update_expression
-    = left_hand_side_expression, [ ? no_line_terminator_here ?, ( '++'
-    | '--' ) ]
-    | ( '++'
-    | '--' ), unary_expression;
-
-left_hand_side_expression
-    = new_expression
-    | call_expression
-    | optional_expression;
-
-new_expression
-    = member_expression
-    | 'new', new_expression;
-
-member_expression
-    = primary_expression
-    | 'super', '.', identifier_name
-    | 'super', '[', expression, ']'
-    | 'new', '.', 'target'
-    | 'import', '.', 'meta'
-    | member_expression, '[', expression, ']'
-    | member_expression, '.', identifier_name
-    | member_expression, '.', private_identifier
-    | member_expression, template_literal
-    | member_expression, type_arguments,
-      ? TypeScript type-argument follow and lookahead restrictions ?,
-      ? instantiation expression is not directly followed by a property access ?
-    | member_expression, type_arguments, template_literal
-    | 'new', member_expression, [ arguments ]
-    | member_expression, ? no_line_terminator_here ?, '!';
-
-primary_expression
-    = 'this'
-    | identifier_reference
-    | literal
-    | array_literal
-    | object_literal
-    | function_expression
-    | class_expression
-    | template_literal
-    | regular_expression_literal
-    | '(', expression, ')';
-
-call_expression
-    = member_expression, arguments
-    | call_expression, arguments
-    | call_expression, '[', expression, ']'
-    | call_expression, '.', identifier_name
-    | call_expression, '.', private_identifier
-    | call_expression, template_literal
-    | call_expression, type_arguments,
-      ? TypeScript type-argument follow and lookahead restrictions ?,
-      ? instantiation expression is not directly followed by a property access ?
-    | call_expression, ? no_line_terminator_here ?, '!'
-    | 'super', arguments
-    | 'import', import_call_arguments
-    | 'import', '.', 'defer', import_call_arguments
-    | 'import', '.', 'source', import_call_arguments;
-
-optional_expression
-    = member_expression, optional_chain
-    | call_expression, optional_chain
-    | optional_expression, optional_chain;
-
-optional_chain
-    = '?.', arguments
-    | '?.', identifier_name
-    | '?.', private_identifier
-    | '?.', '[', expression, ']'
-    | optional_chain, arguments
-    | optional_chain, '[', expression, ']'
-    | optional_chain, '.', identifier_name
-    | optional_chain, '.', private_identifier
-    | optional_chain, type_arguments,
-      ? TypeScript type-argument follow and lookahead restrictions ?,
-      ? instantiation expression is not directly followed by a property access ?
-    | optional_chain, ? no_line_terminator_here ?, '!';
-
-private_identifier
-    = '#', identifier_name;
-
-regular_expression_literal
-    = '/', regular_expression_first_character, { regular_expression_character }, '/', { identifier_part_character };
-
-(* These productions identify the literal's lexical boundaries. A non-terminator
-   is any source character except a line terminator. The first-character
-   class additionally excludes *, backslash, / and [; the character class
-   excludes backslash, / and [; the class-character class excludes ] and
-   backslash. Its body and flags must also satisfy the separate ECMA-262
-   regular-expression grammar:
-   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-literals-regular-expression-literals *)
-regular_expression_first_character
-    = ? regular expression first character ?
-    | regular_expression_backslash_sequence
-    | regular_expression_class;
-
-regular_expression_character
-    = ? regular expression character ?
-    | regular_expression_backslash_sequence
-    | regular_expression_class;
-
-regular_expression_backslash_sequence
-    = '\', ? regular expression non-terminator ?;
-
-regular_expression_class
-    = '[', { regular_expression_class_character }, ']';
-
-regular_expression_class_character
-    = ? regular expression class character ?
-    | regular_expression_backslash_sequence;
-
-array_literal
-    = '[', elision, ']'
-    | '[', element_list, [ ',', elision ], ']';
-
-element_list
-    = elision, ( assignment_expression | spread_element ),
-      { ',', elision, ( assignment_expression | spread_element ) };
-
-spread_element
-    = '...', assignment_expression;
-
-object_literal
-    = '{', [ property_definition_list, [ ',' ] ], '}';
-
-property_definition_list
-    = property_definition, { ',', property_definition };
-
-property_definition
-    = identifier_reference
-    | property_name, ':', assignment_expression
-    | '...', assignment_expression
-    | method_definition;
-
-arguments
-    = [ type_arguments ], '(', [ argument_list, [ ',' ] ], ')';
-
-argument_list
-    = ( assignment_expression | spread_element ),
-      { ',', ( assignment_expression | spread_element ) };
-
-import_call_arguments
-    = '(', assignment_expression, [ ',', assignment_expression ], [ ',' ], ')';
-
-(* 8.4 Functions and declarations *)
-(* Start production *)
-typescript_source_file
-    = [ hashbang_comment ], { module_item }, ? end of input ?;
-
-hashbang_comment
-    = '#!', ? hashbang comment text ?, ? line terminator ?;
-
-module_item
-    = import_declaration
-    | import_alias_declaration
-    | import_require_declaration
-    | export_declaration
-    | export_assignment
-    | statement_list_item;
-
-import_declaration
-    = 'import', import_clause, from_clause, [ with_clause ], semicolon
-    | 'import', module_specifier, [ with_clause ], semicolon
-    | 'import', 'defer', namespace_import, from_clause, [ with_clause ], semicolon
-    | 'import', 'type', import_clause, from_clause, [ with_clause ], semicolon
-    | 'import', 'source', imported_binding, from_clause, [ with_clause ], semicolon;
-
-import_clause
-    = imported_default_binding
-    | imported_default_binding, ',', namespace_import
-    | imported_default_binding, ',', named_imports
-    | namespace_import
-    | named_imports;
-
-imported_default_binding
-    = imported_binding;
-
-imported_binding
-    = binding_identifier;
-
-namespace_import
-    = '*', 'as', imported_binding;
-
-named_imports
-    = '{', [ imports_list, [ ',' ] ], '}';
-
-imports_list
-    = import_specifier, { ',', import_specifier };
-
-import_specifier
-    = imported_binding
-    | module_export_name, 'as', imported_binding
-    | 'type', imported_binding
-    | 'type', module_export_name, 'as', imported_binding;
-
-from_clause
-    = 'from', module_specifier;
-
-module_specifier
-    = string_literal;
-
-export_declaration
-    = 'export', export_from_clause, from_clause, [ with_clause ], semicolon
-    | 'export', named_exports, semicolon
-    | 'export', variable_statement
-    | 'export', declaration
-    | 'export', 'default', class_declaration
-    | 'export', 'default', function_declaration
-    | 'export', 'default', assignment_expression, semicolon
-    | 'export', 'default', interface_declaration
-    | 'export', 'type', export_from_clause, from_clause, [ with_clause ], semicolon
-    | 'export', 'type', named_exports, semicolon
-    | 'export', 'as', 'namespace', identifier, semicolon
-    | 'export', ambient_declaration
-    | 'export', namespace_declaration
-    | 'export', import_alias_declaration
-    | 'export', import_require_declaration;
-
-export_from_clause
-    = named_exports
-    | '*'
-    | '*', 'as', module_export_name;
-
-named_exports
-    = '{', [ exports_list, [ ',' ] ], '}';
-
-exports_list
-    = export_specifier, { ',', export_specifier };
-
-export_specifier
-    = module_export_name
-    | module_export_name, 'as', module_export_name
-    | 'type', module_export_name
-    | 'type', module_export_name, 'as', module_export_name;
-
-module_export_name
-    = identifier_name
-    | string_literal;
-
-with_clause
-    = 'with', '{', [ with_entries, [ ',' ] ], '}';
-
-with_entries
-    = with_entry, { ',', with_entry };
-
-with_entry
-    = attribute_key, ':', string_literal;
-
-attribute_key
-    = identifier_name
-    | string_literal;
-
-formal_parameters
-    = [ formal_parameter_list, [ ',' ] ];
-
-formal_parameter_list
-    = formal_parameter, { ',', formal_parameter };
-
-formal_parameter
-    = binding_element;
-
-unique_formal_parameters
-    = formal_parameters;
-
-function_body
-    = { statement_list_item };
-
-statement_list_item
-    = statement
-    | declaration;
-
-statement
-    = block
-    | variable_statement
-    | expression_statement
-    | if_statement
-    | iteration_statement
-    | continue_statement
-    | break_statement
-    | return_statement
-    | with_statement
-    | labelled_statement
-    | switch_statement
-    | throw_statement
-    | try_statement
-    | debugger_statement
-    | empty_statement;
-
-block
-    = '{', [ statement_list_item, { statement_list_item } ], '}';
-
-variable_statement
-    = 'var', variable_declaration_list, semicolon;
-
-variable_declaration_list
-    = variable_declaration, { ',', variable_declaration };
-
-variable_declaration
-    = ts_lexical_binding;
-
-expression_statement
-    = expression, semicolon;
-
-if_statement
-    = 'if', '(', expression, ')', statement, [ 'else', statement ];
-
-iteration_statement
-    = 'do', statement, 'while', '(', expression, ')', semicolon
-    | 'while', '(', expression, ')', statement
-    | 'for', '(', [ expression
-    | 'var', variable_declaration_list
-    | 'let', binding_list
-    | 'const', initialized_binding_list
-    | [ 'await' ], 'using', ? no_line_terminator_here ?, for_using_binding_list ],
-      ';', [ expression ], ';', [ expression ], ')', statement
-    | 'for', [ 'await' ], '(', ( for_in_or_of_binding
-    | [ 'await' ], 'using', ? no_line_terminator_here ?, binding_identifier ), 'of', assignment_expression, ')', statement
-    | 'for', '(', for_in_or_of_binding, 'in', expression, ')', statement;
-
-(* Also used by standalone resource declarations. *)
-for_using_binding_list
-    = for_using_binding, { ',', for_using_binding };
-
-for_using_binding
-    = binding_identifier, [ type_annotation ], initializer;
-
-for_in_or_of_binding
-    = left_hand_side_expression
-    | assignment_pattern
-    | ( 'let' | 'const' | 'var' ), binding_identifier_or_pattern, [ type_annotation ];
-
-continue_statement
-    = 'continue', [ ? no_line_terminator_here ?, identifier_name ], semicolon;
-
-break_statement
-    = 'break', [ ? no_line_terminator_here ?, identifier_name ], semicolon;
-
-return_statement
-    = 'return', [ ? no_line_terminator_here ?, expression ], semicolon;
-
-with_statement
-    = 'with', '(', expression, ')', statement;
-
-labelled_statement
-    = identifier_name, ':', statement;
-
-switch_statement
-    = 'switch', '(', expression, ')', '{', { case_clause }, [ default_clause ], { case_clause }, '}';
-
-case_clause
-    = 'case', expression, ':', [ statement_list_item, { statement_list_item } ];
-
-default_clause
-    = 'default', ':', [ statement_list_item, { statement_list_item } ];
-
-throw_statement
-    = 'throw', ? no_line_terminator_here ?, expression, semicolon;
-
-try_statement
-    = 'try', block, ( catch_clause, [ finally_clause ]
-    | finally_clause );
-
-catch_clause
-    = 'catch', [ '(', ts_catch_parameter, ')' ], block;
-
-finally_clause
-    = 'finally', block;
-
-debugger_statement
-    = 'debugger', semicolon;
-
-(* The second alternative denotes a zero-width inserted semicolon, only where
-   ECMA-262 automatic semicolon insertion applies. It is not arbitrary
-   omission, and cannot supply an empty statement or a for-header separator.
-   The standard includes the special do-while insertion case and restrictions
-   involving line terminators, end of input, and closing braces:
-   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-automatic-semicolon-insertion *)
-semicolon
-    = ';'
-    | ? automatic semicolon insertion ?;
-
-empty_statement
-    = ';';
-
-function_expression
-    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
-
-(* Bodyless signatures are subject to TypeScript's ambient and overload rules;
-   anonymous declarations are permitted only in appropriate default exports. *)
-function_declaration
-    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ binding_identifier ],
-      [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ],
-      ( '{', [ function_body ], '}' | semicolon );
-
-declaration
-    = function_declaration
-    | class_declaration
-    | lexical_declaration
-    | type_alias_declaration
-    | interface_declaration
-    | enum_declaration
-    | namespace_declaration
-    | ambient_declaration;
-
-(* Ambient context includes declare declarations, ambient namespaces and
-   declaration files. Additional ambient restrictions apply separately. *)
-lexical_declaration
-    = 'let', binding_list, semicolon
-    | 'const', initialized_binding_list, semicolon
-    | ? ambient declaration context ?, 'const', binding_list, semicolon
-    | [ 'await' ], 'using', ? no_line_terminator_here ?, for_using_binding_list, semicolon;
-
-initialized_binding_list
-    = initialized_binding, { ',', initialized_binding };
-
-initialized_binding
-    = binding_identifier_or_pattern, [ type_annotation ], initializer;
-
-binding_list
-    = ts_lexical_binding, { ',', ts_lexical_binding };
-
-class_declaration
-    = [ decorator_list ], [ 'abstract' ], 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
-
-class_expression
-    = [ decorator_list ], 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
-
-class_heritage
-    = [ 'extends', left_hand_side_expression ], [ 'implements', heritage_expression_list ];
-
-class_element_list
-    = class_element, { class_element };
-
-(* TypeScript restricts modifier order, combinations and permitted members. *)
-class_element
-    = 'static', block
-    | class_member_modifiers, ( field_definition
-    | auto_accessor_definition
-    | method_definition
-    | private_method_definition
-    | class_method_signature
-    | index_member_declaration
-    | 'constructor', '(', [ parameter_list ], ')', ( '{', [ function_body ], '}' | semicolon )
-    | ';' )
-    | decorator_list, class_member_modifiers, ( field_definition
-    | auto_accessor_definition
-    | method_definition
-    | private_method_definition );
-
-class_member_modifiers
-    = { 'public'
-    | 'private'
-    | 'protected'
-    | 'readonly'
-    | 'abstract'
-    | 'static'
-    | 'declare'
-    | 'override' };
-
-field_definition
-    = ( property_name | private_identifier ),
-      ( '!', type_annotation | [ '?' ], [ type_annotation ], [ initializer ] ),
-      semicolon;
-
-auto_accessor_definition
-    = 'accessor', ( property_name | private_identifier ),
-      ( '!', type_annotation | [ type_annotation ], [ initializer ] ),
-      semicolon;
-
-(* Bodyless signatures are subject to TypeScript's abstract, ambient and
-   overload rules. They are class members, not object-literal methods. *)
-class_method_signature
-    = ( property_name | private_identifier ), [ '?' ], [ type_parameters ],
-      '(', [ parameter_list ], ')', [ return_type_annotation ], semicolon
-    | 'get', ( property_name | private_identifier ), '(', ')', [ return_type_annotation ], semicolon
-    | 'set', ( property_name | private_identifier ), '(', parameter_list, ')', semicolon;
-
-method_definition
-    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, method_definition_tail
-    | 'get', property_name, getter_definition_tail
-    | 'set', property_name, setter_definition_tail;
-
-private_method_definition
-    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], private_identifier, method_definition_tail
-    | 'get', private_identifier, getter_definition_tail
-    | 'set', private_identifier, setter_definition_tail;
-
-method_definition_tail
-    = [ '?' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
-
-getter_definition_tail
-    = '(', ')', [ return_type_annotation ], '{', [ function_body ], '}';
-
-setter_definition_tail
-    = '(', parameter_list, ')', '{', [ function_body ], '}';
-
-index_member_declaration
-    = index_signature, semicolon;
+EndOfFile
+  = ? scanner end-of-file token ?;
