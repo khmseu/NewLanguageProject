@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (286)
+## Production index (287)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -74,6 +74,7 @@ No external references.
 - [`class_element_list`](#class_element_list)
 - [`class_expression`](#class_expression)
 - [`class_heritage`](#class_heritage)
+- [`class_method_signature`](#class_method_signature)
 - [`coalesce_expression`](#coalesce_expression)
 - [`computed_property_name`](#computed_property_name)
 - [`concise_body`](#concise_body)
@@ -12163,21 +12164,23 @@ node13(["override"])
 node14["field_definition"]
 node15["method_definition"]
 node16["private_method_definition"]
-node17["index_member_declaration"]
-junction18((+))
-node19(["constructor"])
-junction20((+))
-node21(["("])
-junction22((+))
-node23["parameter_list"]
-junction24((+))
-node25([")"])
-junction26((+))
-node27(["{"])
-junction28((+))
-node29["function_body"]
-node30(["}"])
-node31([";"])
+node17["class_method_signature"]
+node18["index_member_declaration"]
+junction19((+))
+node20(["constructor"])
+junction21((+))
+node22(["("])
+junction23((+))
+node24["parameter_list"]
+junction25((+))
+node26([")"])
+junction27((+))
+node28(["{"])
+junction29((+))
+node30["function_body"]
+node31(["}"])
+node32["semicolon"]
+node33([";"])
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -12210,24 +12213,28 @@ junction3 --> node16
 node16 --> endNode
 junction3 --> node17
 node17 --> endNode
-junction3 --> node19
-node19 --> junction18
-junction18 --> node21
-node21 --> junction20
-junction20 -->|skip| junction22
-junction20 --> node23
-node23 --> junction22
-junction22 --> node25
-node25 --> junction24
-junction24 --> node27
-node27 --> junction26
-junction26 -->|skip| junction28
-junction26 --> node29
-node29 --> junction28
-junction28 --> node30
-node30 --> endNode
-junction3 --> node31
+junction3 --> node18
+node18 --> endNode
+junction3 --> node20
+node20 --> junction19
+junction19 --> node22
+node22 --> junction21
+junction21 -->|skip| junction23
+junction21 --> node24
+node24 --> junction23
+junction23 --> node26
+node26 --> junction25
+junction25 --> node28
+node28 --> junction27
+junction27 -->|skip| junction29
+junction27 --> node30
+node30 --> junction29
+junction29 --> node31
 node31 --> endNode
+junction25 --> node32
+node32 --> endNode
+junction3 --> node33
+node33 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -12236,9 +12243,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node6,node7,node8,node9,node10,node11,node12,node13,node19,node21,node25,node27,node30,node31 terminal;
-class node2,node14,node15,node16,node17,node23,node29 production;
-class junction0,junction3,junction4,junction5,junction18,junction20,junction22,junction24,junction26,junction28 junction;
+class node1,node6,node7,node8,node9,node10,node11,node12,node13,node20,node22,node26,node28,node31,node33 terminal;
+class node2,node14,node15,node16,node17,node18,node24,node30,node32 production;
+class junction0,junction3,junction4,junction5,junction19,junction21,junction23,junction25,junction27,junction29 junction;
 ```
 
 ## field_definition
@@ -12261,7 +12268,7 @@ node8(["?"])
 junction9((+))
 node10["type_annotation"]
 node11["initializer"]
-node12([";"])
+node12["semicolon"]
 startNode --> node1
 node1 --> junction0
 startNode --> node2
@@ -12279,7 +12286,6 @@ node10 --> junction9
 junction9 -->|skip| junction3
 junction9 --> node11
 node11 --> junction3
-junction3 -->|skip| endNode
 junction3 --> node12
 node12 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
@@ -12290,9 +12296,126 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node5,node8,node12 terminal;
-class node1,node2,node6,node10,node11 production;
+class node5,node8 terminal;
+class node1,node2,node6,node10,node11,node12 production;
 class junction0,junction3,junction4,junction7,junction9 junction;
+```
+
+## class_method_signature
+
+[Source production](./Experimental.ebnf)
+
+```text
+Bodyless signatures are subject to TypeScript's abstract, ambient and
+overload rules. They are class members, not object-literal methods.
+```
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1["property_name"]
+node2["private_identifier"]
+junction3((+))
+node4(["?"])
+junction5((+))
+node6["type_parameters"]
+junction7((+))
+node8(["("])
+junction9((+))
+node10["parameter_list"]
+junction11((+))
+node12([")"])
+junction13((+))
+node14["return_type_annotation"]
+node15["semicolon"]
+junction16((+))
+node17(["get"])
+junction18((+))
+node19["property_name"]
+node20["private_identifier"]
+junction21((+))
+node22(["("])
+junction23((+))
+node24([")"])
+junction25((+))
+node26["return_type_annotation"]
+node27["semicolon"]
+junction28((+))
+node29(["set"])
+junction30((+))
+node31["property_name"]
+node32["private_identifier"]
+junction33((+))
+node34(["("])
+junction35((+))
+node36["parameter_list"]
+junction37((+))
+node38([")"])
+node39["semicolon"]
+startNode --> node1
+node1 --> junction0
+startNode --> node2
+node2 --> junction0
+junction0 -->|skip| junction3
+junction0 --> node4
+node4 --> junction3
+junction3 -->|skip| junction5
+junction3 --> node6
+node6 --> junction5
+junction5 --> node8
+node8 --> junction7
+junction7 -->|skip| junction9
+junction7 --> node10
+node10 --> junction9
+junction9 --> node12
+node12 --> junction11
+junction11 -->|skip| junction13
+junction11 --> node14
+node14 --> junction13
+junction13 --> node15
+node15 --> endNode
+startNode --> node17
+node17 --> junction16
+junction16 --> node19
+node19 --> junction18
+junction16 --> node20
+node20 --> junction18
+junction18 --> node22
+node22 --> junction21
+junction21 --> node24
+node24 --> junction23
+junction23 -->|skip| junction25
+junction23 --> node26
+node26 --> junction25
+junction25 --> node27
+node27 --> endNode
+startNode --> node29
+node29 --> junction28
+junction28 --> node31
+node31 --> junction30
+junction28 --> node32
+node32 --> junction30
+junction30 --> node34
+node34 --> junction33
+junction33 --> node36
+node36 --> junction35
+junction35 --> node38
+node38 --> junction37
+junction37 --> node39
+node39 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node4,node8,node12,node17,node22,node24,node29,node34,node38 terminal;
+class node1,node2,node6,node10,node14,node15,node19,node20,node26,node27,node31,node32,node36,node39 production;
+class junction0,junction3,junction5,junction7,junction9,junction11,junction13,junction16,junction18,junction21,junction23,junction25,junction28,junction30,junction33,junction35,junction37 junction;
 ```
 
 ## method_definition
@@ -12601,7 +12724,7 @@ junction12((+))
 node13(["]"])
 junction14((+))
 node15["type_annotation"]
-node16([";"])
+node16["semicolon"]
 startNode -->|skip| junction0
 startNode --> node1
 node1 --> junction0
@@ -12622,7 +12745,6 @@ node13 --> junction12
 junction12 -->|skip| junction14
 junction12 --> node15
 node15 --> junction14
-junction14 -->|skip| endNode
 junction14 --> node16
 node16 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
@@ -12633,7 +12755,7 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node3,node7,node9,node10,node11,node13,node16 terminal;
-class node5,node15 production;
+class node1,node3,node7,node9,node10,node11,node13 terminal;
+class node5,node15,node16 production;
 class junction0,junction2,junction4,junction6,junction8,junction12,junction14 junction;
 ```

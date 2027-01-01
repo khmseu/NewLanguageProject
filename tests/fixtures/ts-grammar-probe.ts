@@ -95,6 +95,28 @@ class FieldAndStaticBlockExample {
   static count = 0;
   static { this.count++; }
 }
+abstract class AbstractMemberExample {
+  abstract execute(value: string): string
+  abstract get item(): number
+  abstract set item(value: number)
+  convert(value: string): string;
+  convert(value: number): number;
+  convert(value: string | number): string | number { return value; }
+}
+class ConstructorOverloadExample {
+  constructor(value: string);
+  constructor(value: string) {}
+}
+class PrivateOverloadExample {
+  #work(value: string): string;
+  #work(value: number): number;
+  #work(value: string | number): string | number { return value; }
+}
+class SemicolonlessFieldExample {
+  [key: string]: number
+  first = 1
+  second = 2
+}
 const explicitTypeArgument = identity<number>(1);
 type EmptyTypeParameters<> = string;
 let assigned = 0;

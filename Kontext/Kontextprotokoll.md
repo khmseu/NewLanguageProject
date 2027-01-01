@@ -5061,3 +5061,38 @@ sequence. Temporary probes were removed.
 Unicode, regular-expression validation, ASI, modifier legality, contextual
 restrictions and other static restrictions still depend on external rules
 or special sequences.
+
+### KP-225 - Correct class signatures and member separators
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-224 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `4b8ff8b`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Class elements now describe bodyless method,
+constructor and accessor signatures, subject to TypeScript's ambient,
+abstract and overload restrictions. Object-literal methods still require
+bodies. Class fields and class index signatures use the existing explicit-or-
+inserted `semicolon` production rather than an arbitrarily optional semicolon.
+The experimental railroad references were regenerated with 287 productions.
+
+**Belegt / verification:** Focused derivation tests first failed for bodyless
+methods, inserted field separators and inserted index-signature separators,
+then passed. Tests also cover private overloads, abstract accessors, invalid
+same-line field adjacency and bodyless object methods. The final focused
+grammar and railroad run passed 58 tests; `npm run typecheck` passed with
+TypeScript 7.0.2 examples. The evaluator represents ASI symbolically and uses
+stubs; it does not validate the full parser or every ASI context.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled a decorated class method,
+a constructor parameter property with `public readonly`, and an executable
+increment statement inside a namespace. Inspection shows `class_element`
+has no decorator prefix, `parameter_modifier` allows only one modifier, and
+`namespace_element` has no ordinary statement alternative. Temporary probe
+files were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, modifier legality, contextual
+restrictions and other static restrictions still depend on external rules
+or special sequences.

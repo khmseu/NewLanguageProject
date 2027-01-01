@@ -1260,14 +1260,23 @@ class_element
     | 'override' }, ( field_definition
     | method_definition
     | private_method_definition
+    | class_method_signature
     | index_member_declaration
-    | 'constructor', '(', [ parameter_list ], ')', '{', [ function_body ], '}'
+    | 'constructor', '(', [ parameter_list ], ')', ( '{', [ function_body ], '}' | semicolon )
     | ';' );
 
 field_definition
     = ( property_name | private_identifier ),
       ( '!', type_annotation | [ '?' ], [ type_annotation ], [ initializer ] ),
-      [ ';' ];
+      semicolon;
+
+(* Bodyless signatures are subject to TypeScript's abstract, ambient and
+   overload rules. They are class members, not object-literal methods. *)
+class_method_signature
+    = ( property_name | private_identifier ), [ '?' ], [ type_parameters ],
+      '(', [ parameter_list ], ')', [ return_type_annotation ], semicolon
+    | 'get', ( property_name | private_identifier ), '(', ')', [ return_type_annotation ], semicolon
+    | 'set', ( property_name | private_identifier ), '(', parameter_list, ')', semicolon;
 
 method_definition
     = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, method_definition_tail
@@ -1291,4 +1300,4 @@ setter_definition_tail
 index_member_declaration
     = [ 'readonly' ], '[', binding_identifier, ':', ( 'string'
     | 'number'
-    | 'symbol' ), ']', [ type_annotation ], [ ';' ];
+    | 'symbol' ), ']', [ type_annotation ], semicolon;

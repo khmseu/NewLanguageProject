@@ -370,6 +370,46 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("class_element", ["async", "#secret", "(", ")", "{", "}"], stubs, [1])).toBe(false);
   });
 
+  it("derives bodyless class signatures without allowing bodyless object methods", () => {
+    const stubs = {
+      block: ["block"], property_name: ["name"], private_identifier: ["#secret"],
+      type_annotation: ["type"], initializer: ["init"], type_parameters: ["types"],
+      parameter_list: ["params"], return_type_annotation: ["result"], function_body: ["body"],
+      index_member_declaration: ["index"], identifier_reference: ["name"],
+      assignment_expression: ["value"],
+    };
+    expect(accepts("class_element", ["name", "(", "params", ")", "result", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["abstract", "name", "(", ")", "result", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("class_element", ["#secret", "(", "params", ")", "result", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["constructor", "(", "params", ")", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["constructor", "(", "params", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["abstract", "get", "name", "(", ")", "result", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["abstract", "set", "name", "(", "params", ")", ";"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["name", "(", ")", ";"], stubs)).toBe(false);
+    expect(accepts("class_element", ["name", "(", ")", "result"], stubs)).toBe(false);
+  });
+
+  it("requires explicit or inserted separators between class fields", () => {
+    const stubs = {
+      block: ["block"], property_name: ["first", "second"], private_identifier: ["#secret"],
+      type_annotation: ["type"], initializer: ["init"], type_parameters: ["types"],
+      parameter_list: ["params"], return_type_annotation: ["result"], function_body: ["body"],
+      index_member_declaration: ["index"],
+    };
+    expect(accepts("class_element_list", ["first", "type", ";", "second", "type", ";"], stubs)).toBe(true);
+    expect(accepts("class_element_list", ["first", "type", "<ASI>", "second", "type", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("class_element_list", ["first", "type", "second", "type"], stubs)).toBe(false);
+    expect(accepts("field_definition", ["first", "type", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["first", "type"], stubs)).toBe(false);
+  });
+
+  it("requires a separator after a class index signature", () => {
+    const stubs = { binding_identifier: ["key"], type_annotation: ["type"] };
+    expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type", ";"], stubs)).toBe(true);
+    expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type"], stubs)).toBe(false);
+  });
+
   it("derives optional and definite-assignment class fields", () => {
     const stubs = {
       property_name: ["name"], private_identifier: ["#secret"],
