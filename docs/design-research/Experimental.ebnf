@@ -911,10 +911,15 @@ regular_expression_class_character
     | regular_expression_backslash_sequence;
 
 array_literal
-    = '[', [ element_list, [ ',' ], [ elision ] ], ']';
+    = '[', elision, ']'
+    | '[', element_list, [ ',', elision ], ']';
 
 element_list
-    = assignment_expression, { ',', assignment_expression };
+    = elision, ( assignment_expression | spread_element ),
+      { ',', elision, ( assignment_expression | spread_element ) };
+
+spread_element
+    = '...', assignment_expression;
 
 object_literal
     = '{', [ property_definition_list, [ ',' ] ], '}';
@@ -931,8 +936,8 @@ arguments
     = [ type_arguments ], '(', [ argument_list, [ ',' ] ], ')';
 
 argument_list
-    = assignment_expression, { ',', ( assignment_expression
-    | '...', assignment_expression ) };
+    = ( assignment_expression | spread_element ),
+      { ',', ( assignment_expression | spread_element ) };
 
 import_call_arguments
     = '(', assignment_expression, [ ',', assignment_expression ], [ ',' ], ')';

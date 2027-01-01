@@ -4870,3 +4870,39 @@ argument list lacks a leading spread. Temporary probes were removed.
 **Offen:** This is not an exhaustive TypeScript conformance audit. Unicode,
 regular-expression validation, ASI and other contextual/static restrictions
 still depend on external rules or special sequences.
+
+### KP-219 - Correct array literals and spread arguments
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-218 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `3bd86a0`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Array literals now describe empty and elided
+arrays, holes before and between elements, and spread elements. Argument
+lists permit a spread in first or subsequent positions. The shared nullable
+`elision` production was retained to preserve the existing binding rules;
+those rules are not claimed to be complete. Experimental railroad references
+were regenerated with 272 productions.
+
+**Belegt / verification:** Focused derivation tests initially failed for
+hole-only arrays and leading spread arguments, then passed after the grammar
+change. Tests also cover trailing holes, mixed spreads, malformed arrays and
+calls, and existing array-binding derivations. The helper uses stubs and is
+not a full TypeScript parser. Representative TypeScript examples passed
+`npm run typecheck`; the final focused grammar and railroad run passed 38
+tests, and `git diff --check` passed.
+
+**Belegt / follow-up:** Inspection of the binding productions found that
+leading/internal array-binding holes and rest-only object bindings are not
+derivable, while a comma before an array or object rest binding can be omitted
+in the grammar. TypeScript 7.0.2 compiled `const [, second] = array`,
+`const [first, , third] = array`, `const [, ...rest] = array`, and
+`const {...copy} = object` with declared inputs; it rejected `[a ...tail]`
+and `{x ...remaining}` with TS1005 comma-expected diagnostics. The temporary
+probe files were removed.
+
+**Offen:** The follow-up is targeted, not exhaustive. Unicode,
+regular-expression validation, ASI and other contextual/static restrictions
+still depend on external rules or special sequences.

@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (271)
+## Production index (272)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -234,6 +234,7 @@ No external references.
 - [`short_circuit_expression`](#short_circuit_expression)
 - [`single_string_character`](#single_string_character)
 - [`single_string_characters`](#single_string_characters)
+- [`spread_element`](#spread_element)
 - [`statement`](#statement)
 - [`statement_list_item`](#statement_list_item)
 - [`string_escape_sequence`](#string_escape_sequence)
@@ -8523,25 +8524,34 @@ endNode([End])
 junction0((+))
 node1(["["])
 junction2((+))
-junction3((+))
-node4["element_list"]
+node3["elision"]
+node4(["]"])
 junction5((+))
-node6([","])
-node7["elision"]
-node8(["]"])
+node6(["["])
+junction7((+))
+node8["element_list"]
+junction9((+))
+junction10((+))
+node11([","])
+node12["elision"]
+node13(["]"])
 startNode --> node1
 node1 --> junction0
-junction0 -->|skip| junction2
-junction0 --> node4
-node4 --> junction3
-junction3 -->|skip| junction5
-junction3 --> node6
+junction0 --> node3
+node3 --> junction2
+junction2 --> node4
+node4 --> endNode
+startNode --> node6
 node6 --> junction5
-junction5 -->|skip| junction2
-junction5 --> node7
-node7 --> junction2
-junction2 --> node8
-node8 --> endNode
+junction5 --> node8
+node8 --> junction7
+junction7 -->|skip| junction9
+junction7 --> node11
+node11 --> junction10
+junction10 --> node12
+node12 --> junction9
+junction9 --> node13
+node13 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8550,9 +8560,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node6,node8 terminal;
-class node4,node7 production;
-class junction0,junction2,junction3,junction5 junction;
+class node1,node4,node6,node11,node13 terminal;
+class node3,node8,node12 production;
+class junction0,junction2,junction5,junction7,junction9,junction10 junction;
 ```
 
 ## element_list
@@ -8564,22 +8574,36 @@ flowchart LR
 startNode([Start])
 endNode([End])
 junction0((+))
-node1["assignment_expression"]
+node1["elision"]
 junction2((+))
-junction3((+))
-junction4((+))
-node5([","])
-node6["assignment_expression"]
+node3["assignment_expression"]
+node4["spread_element"]
+junction5((+))
+junction6((+))
+junction7((+))
+node8([","])
+junction9((+))
+node10["elision"]
+node11["assignment_expression"]
+node12["spread_element"]
 startNode --> node1
 node1 --> junction0
-junction0 -->|zero| endNode
-junction0 --> junction2
-junction2 --> node5
-node5 --> junction4
-junction4 --> node6
-node6 --> junction3
-junction3 -->|repeat| junction2
-junction3 --> endNode
+junction0 --> node3
+node3 --> junction2
+junction0 --> node4
+node4 --> junction2
+junction2 -->|zero| endNode
+junction2 --> junction5
+junction5 --> node8
+node8 --> junction7
+junction7 --> node10
+node10 --> junction9
+junction9 --> node11
+node11 --> junction6
+junction9 --> node12
+node12 --> junction6
+junction6 -->|repeat| junction5
+junction6 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8588,9 +8612,37 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node5 terminal;
-class node1,node6 production;
-class junction0,junction2,junction3,junction4 junction;
+class node8 terminal;
+class node1,node3,node4,node10,node11,node12 production;
+class junction0,junction2,junction5,junction6,junction7,junction9 junction;
+```
+
+## spread_element
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1(["..."])
+node2["assignment_expression"]
+startNode --> node1
+node1 --> junction0
+junction0 --> node2
+node2 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node1 terminal;
+class node2 production;
+class junction0 junction;
 ```
 
 ## object_literal
@@ -8765,28 +8817,27 @@ startNode([Start])
 endNode([End])
 junction0((+))
 node1["assignment_expression"]
-junction2((+))
+node2["spread_element"]
 junction3((+))
 junction4((+))
-node5([","])
-node6["assignment_expression"]
-junction7((+))
-node8(["..."])
-node9["assignment_expression"]
+junction5((+))
+node6([","])
+node7["assignment_expression"]
+node8["spread_element"]
 startNode --> node1
 node1 --> junction0
+startNode --> node2
+node2 --> junction0
 junction0 -->|zero| endNode
-junction0 --> junction2
-junction2 --> node5
-node5 --> junction4
-junction4 --> node6
-node6 --> junction3
-junction4 --> node8
-node8 --> junction7
-junction7 --> node9
-node9 --> junction3
-junction3 -->|repeat| junction2
-junction3 --> endNode
+junction0 --> junction3
+junction3 --> node6
+node6 --> junction5
+junction5 --> node7
+node7 --> junction4
+junction5 --> node8
+node8 --> junction4
+junction4 -->|repeat| junction3
+junction4 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8795,9 +8846,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node5,node8 terminal;
-class node1,node6,node9 production;
-class junction0,junction2,junction3,junction4,junction7 junction;
+class node6 terminal;
+class node1,node2,node7,node8 production;
+class junction0,junction3,junction4,junction5 junction;
 ```
 
 ## import_call_arguments

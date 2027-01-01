@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. All 271 current productions
-  are reachable from it, and generated indexes mark it as the sole root.
+  `typescript_source_file` as its entry point. The generated index has 272
+  productions and marks it as the sole root (KP-219).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -36,13 +36,19 @@
   import-based type queries, async arrows, negative numeric and bigint
   literal types, bodyless function signatures, and newline-separated type
   members (KP-216/217/218).
-- Remaining TypeScript grammar gaps (KP-218, 2027-01-01): a follow-up check
-  found that array elisions between elements, leading array spreads, and
-  leading spread call arguments are not described by the relevant rules,
-  although representative examples compile with TypeScript 7.0.2. Unicode
-  sets, regular-expression validation, semicolon insertion and other
-  contextual or static restrictions still rely on external rules or special
-  sequences. Completeness has not been established.
+- TypeScript array and argument correction (KP-219, 2027-01-01): array
+  literal elisions and spread elements, including leading spreads in call
+  arguments, now have focused derivation tests and TypeScript 7.0.2 examples.
+  The railroad references were regenerated. This addresses KP-218's
+  identified gaps but is not a full grammar conformance check.
+- Remaining TypeScript grammar gaps (KP-219, 2027-01-01): array binding
+  patterns omit leading and internal holes, object binding patterns omit
+  rest-only forms, and both binding rules can allow a missing comma before
+  a rest element. TypeScript 7.0.2 accepted representative valid forms and
+  rejected representative missing-comma forms. Unicode sets, regular-expression
+  validation, semicolon insertion and other contextual or static restrictions
+  still rely on external rules or special sequences. Completeness has not
+  been established.
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

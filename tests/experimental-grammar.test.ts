@@ -207,6 +207,38 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("new_expression", ["new", "value"], stubs)).toBe(true);
   });
 
+  it("derives arrays with elisions and spread elements", () => {
+    const stubs = { assignment_expression: ["a", "b", "values"] };
+    expect(accepts("array_literal", ["[", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", ",", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", ",", "a", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", "a", ",", ",", "b", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", "a", ",", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", ",", "a", ",", ",", "...", "values", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", "...", "values", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", "...", "values", ",", ",", "a", "]"], stubs)).toBe(true);
+    expect(accepts("array_literal", ["[", "a", "b", "]"], stubs)).toBe(false);
+    expect(accepts("array_literal", ["[", "...", ",", "]"], stubs)).toBe(false);
+  });
+
+  it("preserves existing array binding derivations", () => {
+    const stubs = { binding_identifier: ["item", "rest"] };
+    expect(accepts("array_binding_pattern", ["[", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "item", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "...", "rest", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "item", ",", "...", "rest", "]"], stubs)).toBe(true);
+  });
+
+  it("derives spread arguments without allowing omitted arguments", () => {
+    const stubs = { assignment_expression: ["a", "b", "values"], type_arguments: ["types"] };
+    expect(accepts("arguments", ["(", "...", "values", ")"], stubs)).toBe(true);
+    expect(accepts("arguments", ["(", "a", ",", "...", "values", ",", "b", ",", ")"], stubs)).toBe(true);
+    expect(accepts("arguments", ["(", ")"], stubs)).toBe(true);
+    expect(accepts("arguments", ["(", "a", ",", ",", "b", ")"], stubs)).toBe(false);
+    expect(accepts("arguments", ["(", "...", ")"], stubs)).toBe(false);
+  });
+
   it("derives optional chains with bases and continued accesses", () => {
     const stubs = {
       member_expression: ["base"], call_expression: ["call"],
