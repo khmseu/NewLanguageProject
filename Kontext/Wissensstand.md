@@ -23,7 +23,7 @@
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
   `typescript_source_file` as its entry point. The generated index has 289
-  productions and marks it as the sole root (KP-228).
+  productions and marks it as the sole root (KP-229).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -80,10 +80,16 @@
   the KP-227 gaps are addressed with focused derivation tests and TypeScript
   7.0.2 fixtures. Auto-accessors prohibit the optional marker in the grammar;
   other modifier and initializer restrictions remain contextual.
-- Remaining TypeScript grammar gaps (KP-228, 2027-01-01): interface and class
-  index signatures only describe `string`, `number`, or `symbol` keys, omitting
-  valid union and template-literal key types. Representative examples type-check
-  with TypeScript 7.0.2. Unicode sets, regular-expression
+- Index-signature correction (KP-229, 2027-01-01): interface and class index
+  signatures share a key-type production and describe union, template-literal
+  and aliased key types. TypeScript's restrictions on permitted key types remain
+  contextual. Focused derivations and TypeScript 7.0.2 fixtures cover selected
+  valid and malformed cases.
+- Remaining TypeScript grammar gaps (KP-229, 2027-01-01): loop headers omit
+  `using` and `await using` declarations, including resource-management
+  `for ... of` and classic `for` forms accepted by TypeScript 7.0.2.
+  `try_statement` also incorrectly permits multiple catch clauses; TypeScript
+  7.0.2 rejected that form. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

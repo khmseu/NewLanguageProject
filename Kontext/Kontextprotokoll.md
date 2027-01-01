@@ -5204,3 +5204,37 @@ removed.
 Unicode, regular-expression validation, ASI, ambient-context and modifier
 legality, and other contextual or static restrictions still depend on
 external rules or special sequences.
+
+### KP-229 - Correct index-signature key types
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-228 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `87f8e0a`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Interface and class index signatures share the
+same signature production, which accepts type syntax rather than only three
+fixed keywords. Class signatures still require an explicit or inserted
+semicolon. TypeScript's permitted-key-type restrictions remain contextual;
+the experimental grammar does not itself enforce them.
+
+**Belegt / verification:** Focused derivation tests for both interface and
+class signatures first failed for union keys and then passed after the change.
+Additional cases cover template-literal and aliased keys, malformed type syntax,
+class separators and the actual template-literal production. Representative
+TypeScript 7.0.2 fixtures type-check. The grammar and railroad regression run
+passed 73 tests, `npm run typecheck` passed, and the diagrams were regenerated
+with 289 productions, one root and no undefined or external references. The
+derivation evaluator uses stubs and is not a full parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled `for (using resource of
+resources)`, a classic `for` initializer using `using`, and `for await (await
+using resource of resources)`; the loop-header grammar omits these declaration
+forms. TypeScript rejected a second consecutive `catch` with TS1005, while
+`try_statement` admits repeated catch clauses. The temporary probe was removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.

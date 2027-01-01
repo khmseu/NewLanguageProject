@@ -298,10 +298,11 @@ call_signature
 construct_signature
     = 'new', [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
 
+(* TypeScript restricts index key types to permitted primitive and template
+   types, including applicable aliases and unions; generic and literal key
+   types require contextual validation. *)
 index_signature
-    = [ 'readonly' ], '[', binding_identifier, ':', ( 'string'
-    | 'number'
-    | 'symbol' ), ']', [ type_annotation ];
+    = [ 'readonly' ], '[', binding_identifier, ':', type, ']', [ type_annotation ];
 
 method_signature
     = [ property_name ], [ '?' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ];
@@ -1316,6 +1317,4 @@ setter_definition_tail
     = '(', parameter_list, ')', '{', [ function_body ], '}';
 
 index_member_declaration
-    = [ 'readonly' ], '[', binding_identifier, ':', ( 'string'
-    | 'number'
-    | 'symbol' ), ']', [ type_annotation ], semicolon;
+    = index_signature, semicolon;

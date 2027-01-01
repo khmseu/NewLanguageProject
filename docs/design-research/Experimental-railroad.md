@@ -2991,6 +2991,12 @@ class junction0,junction2,junction4,junction6,junction8 junction;
 
 [Source production](./Experimental.ebnf)
 
+```text
+TypeScript restricts index key types to permitted primitive and template
+types, including applicable aliases and unions; generic and literal key
+types require contextual validation.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -3004,12 +3010,10 @@ node5["binding_identifier"]
 junction6((+))
 node7([":"])
 junction8((+))
-node9(["string"])
-node10(["number"])
-node11(["symbol"])
-junction12((+))
-node13(["]"])
-node14["type_annotation"]
+node9["type"]
+junction10((+))
+node11(["]"])
+node12["type_annotation"]
 startNode -->|skip| junction0
 startNode --> node1
 node1 --> junction0
@@ -3021,15 +3025,11 @@ junction4 --> node7
 node7 --> junction6
 junction6 --> node9
 node9 --> junction8
-junction6 --> node10
-node10 --> junction8
-junction6 --> node11
-node11 --> junction8
-junction8 --> node13
-node13 --> junction12
-junction12 -->|skip| endNode
-junction12 --> node14
-node14 --> endNode
+junction8 --> node11
+node11 --> junction10
+junction10 -->|skip| endNode
+junction10 --> node12
+node12 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -3038,9 +3038,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node3,node7,node9,node10,node11,node13 terminal;
-class node5,node14 production;
-class junction0,junction2,junction4,junction6,junction8,junction12 junction;
+class node1,node3,node7,node11 terminal;
+class node5,node9,node12 production;
+class junction0,junction2,junction4,junction6,junction8,junction10 junction;
 ```
 
 ## method_signature
@@ -12871,44 +12871,12 @@ flowchart LR
 startNode([Start])
 endNode([End])
 junction0((+))
-node1(["readonly"])
-junction2((+))
-node3(["["])
-junction4((+))
-node5["binding_identifier"]
-junction6((+))
-node7([":"])
-junction8((+))
-node9(["string"])
-node10(["number"])
-node11(["symbol"])
-junction12((+))
-node13(["]"])
-junction14((+))
-node15["type_annotation"]
-node16["semicolon"]
-startNode -->|skip| junction0
+node1["index_signature"]
+node2["semicolon"]
 startNode --> node1
 node1 --> junction0
-junction0 --> node3
-node3 --> junction2
-junction2 --> node5
-node5 --> junction4
-junction4 --> node7
-node7 --> junction6
-junction6 --> node9
-node9 --> junction8
-junction6 --> node10
-node10 --> junction8
-junction6 --> node11
-node11 --> junction8
-junction8 --> node13
-node13 --> junction12
-junction12 -->|skip| junction14
-junction12 --> node15
-node15 --> junction14
-junction14 --> node16
-node16 --> endNode
+junction0 --> node2
+node2 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -12917,7 +12885,6 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node3,node7,node9,node10,node11,node13 terminal;
-class node5,node15,node16 production;
-class junction0,junction2,junction4,junction6,junction8,junction12,junction14 junction;
+class node1,node2 production;
+class junction0 junction;
 ```

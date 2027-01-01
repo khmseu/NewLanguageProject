@@ -65,6 +65,14 @@ interface CommentSeparatedMembers {
   first: string /* comment
   */ second: number
 }
+type IndexKeyProbe = string | symbol;
+interface IndexSignatureProbe {
+  [key: `data-${string}`]: string;
+  [key: IndexKeyProbe]: string;
+}
+class ClassIndexSignatureProbe {
+  [key: string | symbol]: string;
+}
 const values = [1, 2];
 const sparse: (number | undefined)[] = [1,,2];
 const onlyHoles: (number | undefined)[] = [,,];

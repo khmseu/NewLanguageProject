@@ -553,10 +553,46 @@ describe("experimental TypeScript grammar derivations", () => {
   });
 
   it("requires a separator after a class index signature", () => {
-    const stubs = { binding_identifier: ["key"], type_annotation: ["type"] };
+    const stubs = { binding_identifier: ["key"], type: ["string"], type_annotation: ["type"] };
     expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type", ";"], stubs)).toBe(true);
     expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type", "<ASI>"], stubs)).toBe(true);
     expect(accepts("index_member_declaration", ["[", "key", ":", "string", "]", "type"], stubs)).toBe(false);
+  });
+
+  it.each(["index_signature", "index_member_declaration"])(
+    "derives union, template, and aliased key types in %s",
+    (production) => {
+      const stubs = {
+        binding_identifier: ["key"], type_annotation: ["annotation"],
+        primary_type: ["string", "symbol", "pattern"], type_reference: ["KeyAlias"],
+        array_type: ["array"], indexed_access_type: ["indexed"], infer_type: ["infer"],
+        function_type: ["function"], constructor_type: ["constructor"], conditional_type: ["conditional"],
+      };
+      const end = production === "index_member_declaration" ? [";"] : [];
+      expect(accepts(production, ["readonly", "[", "key", ":", "string", "|", "symbol", "]", "annotation", ...end], stubs)).toBe(true);
+      expect(accepts(production, ["[", "key", ":", "pattern", "]", "annotation", ...end], stubs)).toBe(true);
+      expect(accepts(production, ["[", "key", ":", "KeyAlias", "]", "annotation", ...end], stubs)).toBe(true);
+      expect(accepts(production, ["[", "key", ":", "string", "|", "]", "annotation", ...end], stubs)).toBe(false);
+      expect(accepts(production, ["[", "key", ":", "]", "annotation", ...end], stubs)).toBe(false);
+      if (production === "index_member_declaration") {
+        expect(accepts(production, ["[", "key", ":", "pattern", "]", "annotation"], stubs)).toBe(false);
+      }
+    },
+  );
+
+  it("connects index signatures to template-literal type syntax", () => {
+    const stubs = {
+      binding_identifier: ["key"], type_annotation: ["annotation"], type_reference: ["KeyAlias"],
+      parenthesized_type: ["parenthesized"], object_type: ["object"], array_type: ["array"],
+      tuple_type: ["tuple"], type_query: ["query"], this_type: ["this"], literal_type: ["literal"],
+      import_type: ["import"], mapped_type: ["mapped"], indexed_access_type: ["indexed"],
+      infer_type: ["infer"], function_type: ["function"], constructor_type: ["constructor"],
+      conditional_type: ["conditional"], template_characters: ["text"], no_substitution_template: ["simple"],
+    };
+    const signature = ["[", "key", ":", "`", "text", "${", "string", "}", "`", "]", "annotation"];
+    expect(accepts("index_signature", signature, stubs)).toBe(true);
+    expect(accepts("index_member_declaration", [...signature, ";"], stubs)).toBe(true);
+    expect(accepts("index_signature", ["[", "key", ":", "`", "text", "${", "}", "`", "]"], stubs)).toBe(false);
   });
 
   it("derives optional and definite-assignment class fields", () => {
