@@ -4769,3 +4769,39 @@ exhaustive audit. A complete lexical grammar, contextual/static restrictions,
 and broader independent positive and negative conformance checks remain
 unverified. In particular, reference reachability and symbolic ASI tests do
 not prove complete source-file parsing or ASI behavior.
+
+### KP-216 - Correct async functions and import type queries
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested fixes for the gaps reported after KP-215, followed
+  by another check and report. The linked TypeScript draft and ECMA-262 async
+  function syntax were consulted.
+- Status: implemented and locally verified; uncommitted. The experimental
+  grammar remains separate from the NewLanguage specification.
+
+**Belegt / implementation:** Function declarations and expressions now
+include async and async-generator forms with no line terminator between
+`async` and `function`. Type-query expressions now describe `typeof import(...)`,
+optional import attributes, qualified names, private names and type arguments.
+The former `entity_name.import(...)` alternative was replaced rather than
+retained as valid TypeScript syntax. Experimental railroad references were
+regenerated.
+
+**Belegt / verification:** Focused derivation tests initially failed for both
+missing forms, then passed. They cover named and anonymous async functions,
+async generators, imports with attributes and qualifiers, and negative cases
+including a line break after `async`. The helper models line breaks and stubs
+in isolation; it is not a complete parser. TypeScript 7.0.2 type-checks
+representative examples including import attributes. The final focused run
+passed 31 tests and `npm run typecheck` passed.
+
+**Belegt / follow-up:** Inspection found that `arrow_function` lacks async
+arrows and `literal_type` lacks negative numeric and bigint literals. A
+temporary TypeScript 7.0.2 probe compiled `async (value: number) => value`,
+`type NegativeNumber = -1`, and `type NegativeBigInt = -1n` without
+diagnostics; the probe was removed.
+
+**Offen:** These examples are not an exhaustive audit. Unicode character sets,
+regular-expression validation, automatic semicolon insertion and other
+context-sensitive or static restrictions remain represented through external
+rules or special sequences, not a fully executable standalone grammar.

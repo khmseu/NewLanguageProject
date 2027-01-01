@@ -19,3 +19,12 @@ const $numeric_ = [0B1_0n, 1.5e-2, 0n, 0xA_B];
 const escapedStrings = ["a\n", '\x41', "\u0041"];
 const escapedTemplate = `a\n\${notASubstitution}`;
 const regularExpressions = [/a/, /\//, /[a/b]/];
+async function fetchValue() { return 1; }
+async function* asyncGenerator() { yield 1; }
+const asyncFunctionExpression = async function () { return 1; };
+const asyncGeneratorExpression = async function* () { yield 1; };
+type NodeFsNamespace = typeof import("node:fs");
+type ReadFile = typeof import("node:fs").readFile;
+type NodeFsWithAttributes = typeof import("node:fs", { with: { "resolution-mode": "import" } });
+function identity<T>(value: T) { return value; }
+type StringIdentity = typeof identity<string>;

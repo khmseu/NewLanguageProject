@@ -73,6 +73,7 @@ function accepts(
   start: string,
   input: string[],
   stubs: Record<string, string[]>,
+  lineBreakBefore: readonly number[] = [],
 ): boolean {
   const parsed = new Map<string, GrammarNode>();
   const pending = [start];
@@ -97,7 +98,9 @@ function accepts(
       return new Set(input[offset] === node.value ? [offset + 1] : []);
     }
     if (node.kind === "special") {
-      if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) return new Set([offset]);
+      if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
+        return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
+      }
       if (node.value === "automatic semicolon insertion") {
         return new Set(input[offset] === "<ASI>" ? [offset + 1] : []);
       }
@@ -242,6 +245,32 @@ describe("experimental TypeScript grammar derivations", () => {
     };
     expect(accepts("function_declaration", ["function", "*", "name", "(", "params", ")", "{", "}"], declaration)).toBe(true);
     expect(accepts("function_expression", ["function", "*", "(", ")", "{", "}"], declaration)).toBe(true);
+  });
+
+  it("derives async functions and generators without a line break after async", () => {
+    const stubs = {
+      binding_identifier: ["name"], type_parameters: ["types"], parameter_list: ["params"],
+      return_type_annotation: ["returnType"], function_body: ["body"],
+    };
+    const named = ["async", "function", "name", "(", "params", ")", "{", "}"];
+    expect(accepts("function_declaration", named, stubs)).toBe(true);
+    expect(accepts("function_declaration", ["async", "function", "*", "name", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("function_expression", ["async", "function", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("function_expression", ["async", "function", "*", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("function_declaration", named, stubs, [1])).toBe(false);
+  });
+
+  it("derives import-based and qualified type queries", () => {
+    const stubs = {
+      identifier_name: ["value", "member"], private_identifier: ["#member"],
+      type: ["module"], type_arguments: ["args"], import_type_attributes: ["attributes"],
+    };
+    expect(accepts("type_query", ["typeof", "import", "(", "module", ")"], stubs)).toBe(true);
+    expect(accepts("type_query", ["typeof", "import", "(", "module", ",", "attributes", ")", ".", "member"], stubs)).toBe(true);
+    expect(accepts("type_query", ["typeof", "value", ".", "member", "args"], stubs)).toBe(true);
+    expect(accepts("type_query", ["typeof", "import", "(", "module"], stubs)).toBe(false);
+    expect(accepts("type_query", ["typeof", "value", ".", "import", "(", "module", ")"], stubs)).toBe(false);
+    expect(accepts("type_query", ["typeof", "value", "args"], stubs, [2])).toBe(false);
   });
 
   it("uses explicit or inserted semicolons without allowing arbitrary omissions", () => {

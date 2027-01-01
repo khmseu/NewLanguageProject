@@ -168,8 +168,11 @@ type_query
     = 'typeof', type_query_expression;
 
 type_query_expression
-    = entity_name
-    | entity_name, '.', 'import', '(', string_literal, ')';
+    = identifier_name
+    | 'import', '(', type, [ ',', import_type_attributes ], ')'
+    | type_query_expression, '.', identifier_name
+    | type_query_expression, '.', private_identifier
+    | type_query_expression, ? no_line_terminator_here ?, type_arguments;
 
 type_operator
     = 'keyof', type_operator
@@ -1156,11 +1159,11 @@ empty_statement
     = ';';
 
 function_expression
-    = 'function', [ '*' ], [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
 function_declaration
-    = 'function', [ '*' ], binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
-    | 'function', [ '*' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
+    | [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
 declaration
     = function_declaration
