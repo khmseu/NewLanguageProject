@@ -9,11 +9,14 @@ Generated from [Expression.ebnf](./Expression.ebnf), alongside the [HTML railroa
 - Green nodes reference productions defined in this EBNF file.
 - Blue-violet nodes reference productions defined in another EBNF file.
 - Dashed amber nodes are undefined references.
+- `root` in the index marks a production not referenced by another production.
 - Optional paths show a `skip` bypass; repetition loops show `zero` and
   `repeat` edges to represent zero or more occurrences.
 - `Start` and `End` mark each production's entry and exit.
 
 No undefined references.
+
+No external references.
 
 ```text
 This file uses ISO/IEC 14977 : 1996(E) EBNF.

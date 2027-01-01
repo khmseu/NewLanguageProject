@@ -9,11 +9,14 @@ Incomplete next-language grammar from [Grammar.ebnf](./Grammar.ebnf), alongside 
 - Green nodes reference productions defined in this EBNF file.
 - Blue-violet nodes reference productions defined in another EBNF file.
 - Dashed amber nodes are undefined references.
+- `root` in the index marks a production not referenced by another production.
 - Optional paths show a `skip` bypass; repetition loops show `zero` and
   `repeat` edges to represent zero or more occurrences.
 - `Start` and `End` mark each production's entry and exit.
 
 No undefined references.
+
+No external references.
 
 
 
@@ -38,12 +41,12 @@ No undefined references.
 - [`enum_type`](#enum_type)
 - [`expression`](#expression)
 - [`expression_statement`](#expression_statement)
-- [`field_collection`](#field_collection)
+- [`field_collection`](#field_collection) (root)
 - [`field_declaration`](#field_declaration)
 - [`field_or_member_binding`](#field_or_member_binding)
 - [`finally_block`](#finally_block)
 - [`fixed_index_array_type`](#fixed_index_array_type)
-- [`flat_type`](#flat_type)
+- [`flat_type`](#flat_type) (root)
 - [`floating_point_type`](#floating_point_type)
 - [`for_initializer`](#for_initializer)
 - [`for_statement`](#for_statement)
@@ -62,8 +65,8 @@ No undefined references.
 - [`method_declaration`](#method_declaration)
 - [`method_signature`](#method_signature)
 - [`mixin_type`](#mixin_type)
-- [`module_declaration`](#module_declaration)
-- [`name_or_member_type`](#name_or_member_type)
+- [`module_declaration`](#module_declaration) (root)
+- [`name_or_member_type`](#name_or_member_type) (root)
 - [`named_field`](#named_field)
 - [`nested_type_declaration`](#nested_type_declaration)
 - [`package_header`](#package_header)
@@ -72,7 +75,7 @@ No undefined references.
 - [`primitive_flat_type`](#primitive_flat_type)
 - [`qualified_name`](#qualified_name)
 - [`reference_type`](#reference_type)
-- [`reference_type_expression`](#reference_type_expression)
+- [`reference_type_expression`](#reference_type_expression) (root)
 - [`rest_parameter`](#rest_parameter)
 - [`return_list`](#return_list)
 - [`return_statement`](#return_statement)
@@ -84,9 +87,9 @@ No undefined references.
 - [`superclass_clause`](#superclass_clause)
 - [`template_arguments`](#template_arguments)
 - [`template_parameters`](#template_parameters)
-- [`tentative_import_declaration`](#tentative_import_declaration)
-- [`tentative_package_header`](#tentative_package_header)
-- [`tentative_package_interface`](#tentative_package_interface)
+- [`tentative_import_declaration`](#tentative_import_declaration) (root)
+- [`tentative_package_header`](#tentative_package_header) (root)
+- [`tentative_package_interface`](#tentative_package_interface) (root)
 - [`throw_statement`](#throw_statement)
 - [`try_statement`](#try_statement)
 - [`type_declaration`](#type_declaration)

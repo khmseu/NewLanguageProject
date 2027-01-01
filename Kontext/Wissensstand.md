@@ -3,6 +3,47 @@
 ## Maintenance and coverage
 
 - Project/workspace: `/bigdata/KAI/projects/NewLanguageProject`
+- Undefined railroad productions (KP-209, 2027-01-01):
+  [generate-grammar-railroad.mjs](../scripts/generate-grammar-railroad.mjs)
+  now renders unresolved EBNF references distinctly in HTML and Mermaid:
+  dashed amber rectangles in HTML and dashed amber nodes in Mermaid.
+  External cross-file productions have separate blue-violet styling, and both
+  HTML legends and Mermaid legends explain the categories.
+- External railroad references (KP-210, 2027-01-01): generated HTML and Mermaid
+  references now list external cross-file productions at the start, sorted by
+  production name and linked to the source EBNF railroad section. Mermaid
+  reports `No external references.` when none are used.
+- ECMAScript helper productions (KP-211, 2027-01-01):
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf) now defines
+  `initializer` as the ECMA-262 `=` AssignmentExpression form and the template
+  character/head/middle/tail productions used by template literals and
+  template literal types. `binary_expression_operator` is a local enum-constant
+  helper rather than an ECMAScript production name. The TypeScript EBNF no
+  longer lists those three names as undefined references.
+- Complete TypeScript input grammar (KP-208, 2027-01-01): [Experimental.ebnf](../docs/design-research/Experimental.ebnf)
+  now defines `typescript_source_file` as an optional hashbang, repeated
+  `module_item`, and end of input. `module_item` covers imports, exports, and
+  statement-list items, making it the complete-file entry production. The
+  generated railroad now contains 272 productions.
+- Railroad root labels (KP-207, 2027-01-01): [generate-grammar-railroad.mjs](../scripts/generate-grammar-railroad.mjs)
+  now labels every production with no incoming references as a root, across
+  all EBNF files in `docs/design-research/`. Multiple roots are supported; the
+  first production is no longer assumed to be the root. The HTML and Mermaid
+  indexes include matching root labels, with a focused graph-based regression
+  test.
+- Experimental TypeScript grammar (KP-204, 2026-12-31):
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf) records
+  TypeScript 7.1 / ECMA-262 ES2027 grammar additions and modified syntax in
+  ISO/IEC 14977-style EBNF. It includes type parameters, type expressions,
+  signatures, declarations, ambient syntax, decorators, and TypeScript-modified
+  expression rules. The ECMAScript ES2027 core section now fills names used by
+  the TypeScript grammar, including bindings, properties, literals,
+  expressions, functions, declarations, classes, statements, and imports.
+  The generated [HTML railroad](../docs/design-research/Experimental-railroad.html)
+  and [Mermaid reference](../docs/design-research/Experimental-railroad.md)
+  contain 270 productions after module syntax was added. This is a documentation
+  inventory, not an approved NewLanguage rule or compiler implementation
+  (KP-204/205/206).
 - Expression grammar (KP-202, 2026-12-31):
   [Expression.ebnf](../docs/design-research/Expression.ebnf) describes the shape
   of the finished parse tree: one production per operator

@@ -9,11 +9,14 @@ Generated from [Lexer.ebnf](./Lexer.ebnf), alongside the [HTML railroad referenc
 - Green nodes reference productions defined in this EBNF file.
 - Blue-violet nodes reference productions defined in another EBNF file.
 - Dashed amber nodes are undefined references.
+- `root` in the index marks a production not referenced by another production.
 - Optional paths show a `skip` bypass; repetition loops show `zero` and
   `repeat` edges to represent zero or more occurrences.
 - `Start` and `End` mark each production's entry and exit.
 
 Undefined references: `utf8_replacement_unit`, `valid_unicode_scalar`.
+
+No external references.
 
 ```text
 This file uses ISO/IEC 14977 : 1996(E) EBNF.
@@ -50,7 +53,7 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.
 - [`decimal_float`](#decimal_float)
 - [`decimal_integer`](#decimal_integer)
 - [`decimal_point_significand`](#decimal_point_significand)
-- [`decimal_significand`](#decimal_significand)
+- [`decimal_significand`](#decimal_significand) (root)
 - [`delimiter_token`](#delimiter_token)
 - [`exponent_field`](#exponent_field)
 - [`FF`](#FF)
@@ -59,7 +62,7 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.
 - [`hexadecimal_digit`](#hexadecimal_digit)
 - [`hexadecimal_float`](#hexadecimal_float)
 - [`hexadecimal_significand`](#hexadecimal_significand)
-- [`identifier_metadata`](#identifier_metadata)
+- [`identifier_metadata`](#identifier_metadata) (root)
 - [`identifier_or_number_candidate`](#identifier_or_number_candidate)
 - [`identifier_token`](#identifier_token)
 - [`initial_utf8_bom`](#initial_utf8_bom)
@@ -100,16 +103,16 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.
 - [`raw_tag`](#raw_tag)
 - [`replacement_character`](#replacement_character)
 - [`simple_escape`](#simple_escape)
-- [`source_unit`](#source_unit)
+- [`source_unit`](#source_unit) (root)
 - [`string_token`](#string_token)
 - [`suffix`](#suffix)
 - [`touching_operand_token`](#touching_operand_token)
 - [`translated_identifier`](#translated_identifier)
-- [`translated_source`](#translated_source)
+- [`translated_source`](#translated_source) (root)
 - [`translated_unicode_escape`](#translated_unicode_escape)
 - [`translated_unit`](#translated_unit)
 - [`unicode_character_name_or_alias`](#unicode_character_name_or_alias)
-- [`unicode_scalar`](#unicode_scalar)
+- [`unicode_scalar`](#unicode_scalar) (root)
 - [`unicode_white_space`](#unicode_white_space)
 - [`unsupported_region`](#unsupported_region)
 - [`unsupported_scalar`](#unsupported_scalar)

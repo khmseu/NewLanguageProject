@@ -25,6 +25,54 @@ const sources = readdirSync(designResearchUrl)
   });
 
 describe("EBNF railroad references", () => {
+  it("labels every production with no incoming references as a root", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    );
+    const matches = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
+    const names = new Set(matches.map((match) => match[1]!));
+    const incoming = new Set();
+
+    for (let index = 0; index < matches.length; index += 1) {
+      const match = matches[index]!;
+      const start = match.index + match[0].length;
+      const end =
+        matches[index + 1]?.index ?? source.length;
+      let rhs = source.slice(start, end).replace(/\(\*[\s\S]*?\*\)/g, "");
+      let quoted = "";
+      let cleaned = "";
+      for (let position = 0; position < rhs.length; position += 1) {
+        const character = rhs[position];
+        if (quoted) {
+          if (character === quoted) quoted = "";
+          continue;
+        }
+        if (character === "'" || character === '"' || character === "?") {
+          quoted = character;
+        } else {
+          cleaned += character;
+        }
+      }
+      rhs = cleaned;
+      for (const reference of rhs.matchAll(/\b[A-Za-z_][A-Za-z0-9_]*\b/g)) {
+        if (names.has(reference[0])) incoming.add(reference[0]);
+      }
+    }
+
+    const roots = [...names].filter((name) => !incoming.has(name)).sort();
+    expect(roots.length).toBeGreaterThan(0);
+
+    const markdown = readFileSync(
+      new URL("../docs/design-research/Experimental-railroad.md", import.meta.url),
+      "utf8",
+    );
+    const labeledRoots = [...markdown.matchAll(/^- \[`([^`]+)`\]\([^)]*\) \(root\)$/gm)]
+      .map((match) => match[1])
+      .sort();
+    expect(labeledRoots).toEqual(roots);
+  });
+
   it.each(sources)("$name includes every source production", ({
     name,
     htmlUrl,
@@ -119,6 +167,29 @@ describe("EBNF railroad references", () => {
     }
   });
 
+  it("renders undefined productions with a distinct missing style", () => {
+    const markdown = readFileSync(
+      new URL(
+        "../docs/design-research/Lexer-railroad.md",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const html = readFileSync(
+      new URL(
+        "../docs/design-research/Lexer-railroad.html",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    expect(markdown).toContain("classDef missing");
+    expect(markdown).toContain("valid_unicode_scalar");
+    expect(html).toContain("missing-key");
+    expect(html).toMatch(
+      /<g class="non-terminal missing"[\s\S]*?valid_unicode_scalar/,
+    );
+  });
+
   it("renders numeric EBNF repetitions as fixed-length paths", () => {
     const lexerMarkdown = readFileSync(
       new URL("../docs/design-research/Lexer-railroad.md", import.meta.url),
@@ -145,6 +216,8 @@ describe("EBNF railroad references", () => {
       'href="./Lexer-railroad.html#identifier_token"',
     );
     expect(parserMarkdown).toContain("classDef external");
+    expect(parserMarkdown).toContain("External references:");
+    expect(parserHtml).toContain("external-list");
   });
 
   it("includes DEC-104 attribute precedence in the parser reference", () => {
@@ -159,5 +232,38 @@ describe("EBNF railroad references", () => {
     expect(parserSource).toContain("attribute_level\n  = '@' ;");
     expect(parserSource).not.toContain("@ has no precedence entry");
     expect(parserMarkdown).toContain("## attribute_level");
+  });
+
+  it("defines TypeScript import and export from clauses", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain("from_clause");
+    expect(source).toContain("'from', module_specifier");
+    expect(source).toMatch(/^import_declaration\s*=/m);
+    expect(source).toMatch(/^export_declaration\s*=/m);
+  });
+
+  it("defines a complete TypeScript source-file production", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    );
+    expect(source).toMatch(/^typescript_source_file\s*=/m);
+    expect(source).toContain("{ module_item }");
+  });
+
+  it("defines previously unresolved ECMAScript grammar helpers", () => {
+    const source = readFileSync(
+      new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+      "utf8",
+    );
+    expect(source).toMatch(/^initializer\s*=/m);
+    expect(source).toMatch(/^template_characters\s*=/m);
+    expect(source).toMatch(/^template_literal_head\s*=/m);
+    expect(source).toMatch(/^template_literal_middle\s*=/m);
+    expect(source).toMatch(/^template_literal_tail\s*=/m);
+    expect(source).toMatch(/^binary_expression_operator\s*=/m);
   });
 });

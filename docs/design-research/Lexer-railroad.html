@@ -16,8 +16,10 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #e48312; outline-off
 .key { display: inline-block; width: 20px; height: 15px; margin-right: 7px; vertical-align: middle; border: 2px solid; }
 .terminal-key { border-radius: 9px; background: #d7edff; border-color: #145a8d; }
 .production-key { background: #e4f2dc; border-color: #3a6e2b; }
+.external-key { background: #eef0ff; border-color: #5264a8; }
 .missing-key { background: #fff0d3; border: 2px dashed #9b4600; }
 .missing-list { padding: 12px 16px; border-left: 4px solid #9b4600; background: #fff6e6; line-height: 1.8; }
+.external-list { padding: 12px 16px; border-left: 4px solid #5264a8; background: #f0f2ff; line-height: 1.8; }
 details { margin: 20px 0; }
 summary { cursor: pointer; font-weight: 650; }
 nav ul { columns: 3 240px; list-style: none; padding: 0; }
@@ -36,6 +38,7 @@ svg.railroad-diagram rect { stroke-width: 2; }
 svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
+svg.railroad-diagram g.non-terminal.external rect { fill: #eef0ff; stroke: #5264a8; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
 svg.railroad-diagram a:hover text { text-decoration: underline; }
 </style>
@@ -46,8 +49,11 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <div class="legend" aria-label="Diagram legend">
 <span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
 <span><span class="key production-key"></span>Defined production</span>
+<span><span class="key external-key"></span>External production</span>
+<span><span class="key missing-key"></span>Undefined production</span>
 </div>
 <p class="missing-list"><strong>Undefined references:</strong> <code>utf8_replacement_unit</code>, <code>valid_unicode_scalar</code></p>
+
 <p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">Complete syntax of the implemented core lexer.
 Unicode property names, the NFC/NFKC normalizer, and malformed UTF-8
 maximal-subpart recovery are defined by the implementation contracts below.
@@ -75,7 +81,7 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.</p
 <li><a href="#decimal_float">decimal_float</a></li>
 <li><a href="#decimal_integer">decimal_integer</a></li>
 <li><a href="#decimal_point_significand">decimal_point_significand</a></li>
-<li><a href="#decimal_significand">decimal_significand</a></li>
+<li><a href="#decimal_significand">decimal_significand</a> <span class="root-label">root</span></li>
 <li><a href="#delimiter_token">delimiter_token</a></li>
 <li><a href="#exponent_field">exponent_field</a></li>
 <li><a href="#FF">FF</a></li>
@@ -84,7 +90,7 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.</p
 <li><a href="#hexadecimal_digit">hexadecimal_digit</a></li>
 <li><a href="#hexadecimal_float">hexadecimal_float</a></li>
 <li><a href="#hexadecimal_significand">hexadecimal_significand</a></li>
-<li><a href="#identifier_metadata">identifier_metadata</a></li>
+<li><a href="#identifier_metadata">identifier_metadata</a> <span class="root-label">root</span></li>
 <li><a href="#identifier_or_number_candidate">identifier_or_number_candidate</a></li>
 <li><a href="#identifier_token">identifier_token</a></li>
 <li><a href="#initial_utf8_bom">initial_utf8_bom</a></li>
@@ -125,16 +131,16 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.</p
 <li><a href="#raw_tag">raw_tag</a></li>
 <li><a href="#replacement_character">replacement_character</a></li>
 <li><a href="#simple_escape">simple_escape</a></li>
-<li><a href="#source_unit">source_unit</a></li>
+<li><a href="#source_unit">source_unit</a> <span class="root-label">root</span></li>
 <li><a href="#string_token">string_token</a></li>
 <li><a href="#suffix">suffix</a></li>
 <li><a href="#touching_operand_token">touching_operand_token</a></li>
 <li><a href="#translated_identifier">translated_identifier</a></li>
-<li><a href="#translated_source">translated_source</a></li>
+<li><a href="#translated_source">translated_source</a> <span class="root-label">root</span></li>
 <li><a href="#translated_unicode_escape">translated_unicode_escape</a></li>
 <li><a href="#translated_unit">translated_unit</a></li>
 <li><a href="#unicode_character_name_or_alias">unicode_character_name_or_alias</a></li>
-<li><a href="#unicode_scalar">unicode_scalar</a></li>
+<li><a href="#unicode_scalar">unicode_scalar</a> <span class="root-label">root</span></li>
 <li><a href="#unicode_white_space">unicode_white_space</a></li>
 <li><a href="#unsupported_region">unsupported_region</a></li>
 <li><a href="#unsupported_scalar">unsupported_scalar</a></li>
@@ -279,19 +285,21 @@ A terminal in braces is a scalar/pseudo-terminal, not a new literal spelling.</p
 <path d="M40 31h0" />
 <path d="M278.5 31h0" />
 <path d="M40 31h20" />
-<g class="non-terminal">
+<g class="non-terminal missing">
 <path d="M60 31h4.25" />
 <path d="M254.25 31h4.25" />
 <rect height="22" width="190" x="64.25" y="20" />
 <text x="159.25" y="35">valid_unicode_scalar</text>
+<title>Undefined production</title>
 </g>
 <path d="M258.5 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal missing">
 <path d="M60 61h0" />
 <path d="M258.5 61h0" />
 <rect height="22" width="198.5" x="60" y="50" />
 <text x="159.25" y="65">utf8_replacement_unit</text>
+<title>Undefined production</title>
 </g>
 <path d="M258.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
 </g>

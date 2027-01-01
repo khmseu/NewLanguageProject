@@ -9,11 +9,14 @@ Generated from [Parser.ebnf](./Parser.ebnf), alongside the [HTML railroad refere
 - Green nodes reference productions defined in this EBNF file.
 - Blue-violet nodes reference productions defined in another EBNF file.
 - Dashed amber nodes are undefined references.
+- `root` in the index marks a production not referenced by another production.
 - Optional paths show a `skip` bypass; repetition loops show `zero` and
   `repeat` edges to represent zero or more occurrences.
 - `Start` and `End` mark each production's entry and exit.
 
 No undefined references.
+
+External references: [`block_comment`](./Lexer-railroad.md#block_comment) (Lexer.ebnf), [`bom_trivia`](./Lexer-railroad.md#bom_trivia) (Lexer.ebnf), [`character_token`](./Lexer-railroad.md#character_token) (Lexer.ebnf), [`identifier_token`](./Lexer-railroad.md#identifier_token) (Lexer.ebnf), [`invalid_number_token`](./Lexer-railroad.md#invalid_number_token) (Lexer.ebnf), [`lexical_error_token`](./Lexer-railroad.md#lexical_error_token) (Lexer.ebnf), [`line_comment`](./Lexer-railroad.md#line_comment) (Lexer.ebnf), [`malformed_literal_token`](./Lexer-railroad.md#malformed_literal_token) (Lexer.ebnf), [`number_token`](./Lexer-railroad.md#number_token) (Lexer.ebnf), [`operator_token`](./Lexer-railroad.md#operator_token) (Lexer.ebnf), [`raw_string_token`](./Lexer-railroad.md#raw_string_token) (Lexer.ebnf), [`string_token`](./Lexer-railroad.md#string_token) (Lexer.ebnf), [`touching_operand_token`](./Lexer-railroad.md#touching_operand_token) (Lexer.ebnf), [`unsupported_region`](./Lexer-railroad.md#unsupported_region) (Lexer.ebnf), [`whitespace_trivia`](./Lexer-railroad.md#whitespace_trivia) (Lexer.ebnf).
 
 ```text
 This file uses ISO/IEC 14977 : 1996(E) EBNF.
@@ -41,10 +44,10 @@ declarations, function constructs, AST meanings, or semantic legality.
 - [`conditional_level`](#conditional_level)
 - [`contextual_operand_error`](#contextual_operand_error)
 - [`contextual_operator_error`](#contextual_operator_error)
-- [`delimiter_scope`](#delimiter_scope)
+- [`delimiter_scope`](#delimiter_scope) (root)
 - [`eof_recovered_group`](#eof_recovered_group)
 - [`equality_level`](#equality_level)
-- [`error_operator_binding`](#error_operator_binding)
+- [`error_operator_binding`](#error_operator_binding) (root)
 - [`error_part`](#error_part)
 - [`explicit_operator`](#explicit_operator)
 - [`exponent_level`](#exponent_level)
@@ -65,32 +68,32 @@ declarations, function constructs, AST meanings, or semantic legality.
 - [`logical_and_level`](#logical_and_level)
 - [`logical_or_level`](#logical_or_level)
 - [`member_level`](#member_level)
-- [`minimal_alternating_sequence`](#minimal_alternating_sequence)
+- [`minimal_alternating_sequence`](#minimal_alternating_sequence) (root)
 - [`missing_closing_delimiter_diagnostic`](#missing_closing_delimiter_diagnostic)
 - [`multiplicative_level`](#multiplicative_level)
 - [`name_binding_level`](#name_binding_level)
-- [`non_associative_chain`](#non_associative_chain)
+- [`non_associative_chain`](#non_associative_chain) (root)
 - [`non_associative_chain_diagnostic`](#non_associative_chain_diagnostic)
 - [`non_associative_operator`](#non_associative_operator)
 - [`operand`](#operand)
 - [`operand_error`](#operand_error)
 - [`operand_stack`](#operand_stack)
 - [`operator`](#operator)
-- [`operator_binding`](#operator_binding)
+- [`operator_binding`](#operator_binding) (root)
 - [`operator_error`](#operator_error)
-- [`parse_diagnostic`](#parse_diagnostic)
-- [`parse_status`](#parse_status)
+- [`parse_diagnostic`](#parse_diagnostic) (root)
+- [`parse_status`](#parse_status) (root)
 - [`parsed_group`](#parsed_group)
 - [`parsed_sequence`](#parsed_sequence)
-- [`parsed_source`](#parsed_source) (root)
+- [`parsed_source`](#parsed_source)
 - [`postfix_prefix_level`](#postfix_prefix_level)
 - [`precedence_diagnostic`](#precedence_diagnostic)
 - [`precedence_expression`](#precedence_expression)
-- [`recovered_error_run`](#recovered_error_run)
+- [`recovered_error_run`](#recovered_error_run) (root)
 - [`relational_level`](#relational_level)
 - [`sequence_level`](#sequence_level)
 - [`shift_level`](#shift_level)
-- [`shunting_yard_parse`](#shunting_yard_parse)
+- [`shunting_yard_parse`](#shunting_yard_parse) (root)
 - [`source_operand`](#source_operand)
 - [`source_operator`](#source_operator)
 - [`source_or_inserted_operator`](#source_or_inserted_operator)
@@ -109,6 +112,16 @@ declarations, function constructs, AST meanings, or semantic legality.
 - [`unsupported_error_run`](#unsupported_error_run)
 - [`unterminated_block_comment_diagnostic`](#unterminated_block_comment_diagnostic)
 - [`unterminated_literal_diagnostic`](#unterminated_literal_diagnostic)
+
+```text
+This file uses ISO/IEC 14977 : 1996(E) EBNF.
+```
+
+```text
+Complete syntax and construction rules of the implemented generic parser.
+The parser consumes the core lexer stream and does not recognize keywords,
+declarations, function constructs, AST meanings, or semantic legality.
+```
 
 ## parsed_source
 
@@ -820,19 +833,6 @@ class startNode,endNode endpoint;
 class node0,node1,node2 production;
 ```
 
-```text
-Group matching is innermost-first:
-- '(' expects ')' ; '[' expects ']' ; '{' expects '}'.
-- A matching closer closes the innermost open frame.
-- A closer that mismatches or has no opener is preserved as an error.
-- Each outstanding opener at EOF inserts its expected zero-width closer.
-- Every group acts as one operand outside its interior sequence.
-```
-
-```text
-Error collapse and alternation recovery
-```
-
 ## recovered_error_run
 
 [Source production](./Parser.ebnf)
@@ -903,14 +903,6 @@ classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0,node2 production;
 class node1 external;
-```
-
-```text
-Consecutive error parts separated only by trivia collapse across the trivia.
-Trivia before or after a run remains at scope level.
-A run containing a lexically designated operand error is forced to operand.
-Other runs choose operand or operator by minimizing inserted APPLY/EMPTY
-against fixed neighboring entries; tie prefers operand.
 ```
 
 ## minimal_alternating_sequence
@@ -1139,17 +1131,6 @@ classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node1,node3,node4 production;
 class junction0,junction2 junction;
-```
-
-```text
-Each scope is reduced independently. Delimiter groups are parsed after
-their interior scope and become one operand in the containing scope.
-The structural CST is retained even if no expression tree is produced.
-```
-
-```text
-Operator binding, tightest to loosest:
-smaller implementation priority values bind more tightly.
 ```
 
 ## operator_binding
@@ -1843,21 +1824,6 @@ class startNode,endNode endpoint;
 class node0 terminal;
 ```
 
-```text
-Level associativity:
-- '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
-  and level-21 chains: non-associative.
-- '.', '@', and all multiplicative, additive, shift, bitwise, relational,
-  equality, logical, comma, and sequence levels: left.
-- '**', '?', ':', '::', assignment operators: right.
-- APPLY: left.
-Operators at one level share associativity.
-```
-
-```text
-Operator precedence reduction
-```
-
 ## shunting_yard_parse
 
 [Source production](./Parser.ebnf)
@@ -1945,19 +1911,6 @@ class startNode,endNode endpoint;
 class node0,node1,node2 production;
 ```
 
-```text
-Reduction rule:
-with pending top operator P and incoming operator I:
-reduce P before I when P.priority < I.priority;
-reduce P before I at equal priority unless I is right-associative;
-otherwise leave P pending.
-
-Right-associative operators remain stacked at equal priority.
-Equal-priority left-associative and non-associative operators reduce
-immediately under the above rule. Ungrouped chains of equal non-associative
-operators produce a non-associative-operator-chain diagnostic.
-```
-
 ## non_associative_chain
 
 [Source production](./Parser.ebnf)
@@ -2032,12 +1985,6 @@ class startNode,endNode endpoint;
 class node0,node1,node2,node3,node4,node5 production;
 ```
 
-```text
-Error operator binding:
-operator-classified collapsed errors bind tighter than every source operator
-and are left-associative for binary CST reduction.
-```
-
 ## error_operator_binding
 
 [Source production](./Parser.ebnf)
@@ -2058,15 +2005,6 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node0 production;
-```
-
-```text
-Known-operator diagnostics:
-@ has the DEC-104 attribute-application precedence; attribute-function
-validation and execution remain outside this generic parser.
-:: has a parser binding entry but is reserved and has no valid operands;
-semantic validity is outside this parser.
-Every malformed structural alternation produces invalid-operator-sequence.
 ```
 
 ## parse_diagnostic

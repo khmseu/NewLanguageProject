@@ -4453,3 +4453,187 @@ four grammars. The two new tests failed first; afterwards all 625 tests,
 type-check, and `git diff --check` passed. No language or compiler behavior
 changed. A CSS change to diagram rectangles that was already uncommitted in the
 generator was left in place.
+
+### KP-203 - Parse tree of a for statement
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user's request for a Mermaid graph of a parsed `for_statement`.
+- Status: open observation.
+
+**Belegt:** The generic parser reads
+`for (#i := 0; i < n; i++) { s += i; }` as `APPLY(APPLY(for, (...)), {...})`.
+Parsing `for (;;) {}` followed by `x` on a new line gives
+`APPLY(APPLY(APPLY(for, (...)), {}), x)`.
+
+**Offen:** `Grammar.ebnf` marks the `;` after `for_statement` optional, but the
+generic tree only separates a following statement when the `;` is present
+(DEC-048/051). No rule was changed.
+
+### KP-204 - Experimental TypeScript EBNF
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user request in this conversation; maintained TypeScript 7.1 /
+  ECMA-262 ES2027 draft grammar at
+  `https://github.com/easrng/typescript-grammar`.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Add the EBNF for TypeScript to
+[Experimental.ebnf](../docs/design-research/Experimental.ebnf).
+
+**Belegt:** The file now contains ISO/IEC 14977-style productions for
+TypeScript-specific type parameters and arguments, type expressions and
+signatures, declarations, ambient syntax, decorators, and selected modified
+ECMAScript expressions. It explicitly identifies unchanged ECMAScript
+productions as external dependencies. The railroad generator produced 110
+productions and matching HTML/Mermaid references.
+
+**Belegt / verification:** `npm run railroad:all`,
+`npm test -- --run tests/grammar-railroad-markdown.test.ts`,
+`npm run typecheck`, and `git diff --check` passed.
+
+### KP-205 - Fill ECMAScript references in Experimental EBNF
+
+- Event/documentation date: 2026-12-31 (+01:00).
+- Source: user's follow-up request in this conversation; ECMA-262 ES2027
+  baseline metadata in the easrng TypeScript grammar repository.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Fill the ECMAScript grammar references in
+[Experimental.ebnf](../docs/design-research/Experimental.ebnf).
+
+**Belegt:** Added a readable ECMA-262 core section covering identifiers and
+bindings, properties and literals, expression precedence, functions,
+declarations, classes, statements, and import/call forms used by the
+TypeScript section. Removed the external-reference inventory comment and
+regenerated 249 railroad productions.
+
+**Belegt / verification:** Duplicate-production check found no duplicate
+names. The railroad generator, 11 focused railroad tests, `npm run typecheck`,
+and `git diff --check` passed.
+
+### KP-206 - Restore TypeScript module from clauses
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user identified that `from` was absent from
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf).
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** The TypeScript grammar must contain `from` for both imports
+and exports.
+
+**Belegt:** Added `module_item`, `import_declaration`, `export_declaration`,
+`from_clause`, named imports and exports, namespace imports, import/export
+attributes, type-only forms, and TypeScript import/export variants. The
+`from_clause` now uses `'from', module_specifier` and is referenced by both
+import and export declarations. Regenerated railroad references contain 270
+productions.
+
+**Belegt / verification:** A focused test was added first and failed without
+the module productions; it passed after the grammar was corrected. All 12
+railroad tests, `npm run typecheck`, and `git diff --check` passed.
+
+### KP-207 - Graph-based railroad root labels
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user identified that railroad indexes incorrectly applied `root`
+  only to the first production.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Mark productions that are not used by any other production
+as roots, rather than treating the first production as the root.
+
+**Belegt:** The generator now collects incoming references from every EBNF
+syntax tree, including cross-file references, and builds a root set containing
+all productions with indegree zero. HTML and Mermaid indexes use that set.
+The fallback retains a root label if a cyclic or fully consumed graph has no
+indegree-zero production. Regenerated all EBNF railroad references and added a
+graph-based regression test.
+
+**Belegt / verification:** The regression test failed with only
+`type_parameters` labeled before the fix. After implementation, all 13 focused
+railroad tests and `npm run typecheck` passed.
+
+### KP-208 - Complete TypeScript source-file production
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user identified that
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf) lacked a
+  production for a complete input file.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Add a production representing the complete TypeScript input
+file.
+
+**Belegt:** Added `typescript_source_file`, `hashbang_comment`, and
+`module_item` reuse for the complete-file body. `typescript_source_file`
+allows an optional hashbang, zero or more module items, and end of input.
+The generated railroad now contains 272 productions. Corrected the adjacent
+malformed `literalfr` name to `literal`.
+
+**Belegt / verification:** A source-file test was added first and failed
+because `typescript_source_file` was absent; after implementation all 14
+railroad tests, `npm run typecheck`, and `git diff --check` passed.
+
+### KP-209 - Distinct undefined-production railroad style
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested undefined productions in a different railroad color.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Mark undefined productions in a color separate from defined
+and external productions.
+
+**Belegt:** HTML railroad references now assign unresolved non-terminals the
+`missing` CSS class, with a dashed amber fill and border. External cross-file
+references receive a separate blue-violet `external` class. The HTML legend
+and Mermaid legend both describe terminal, local, external, and missing
+reference styles.
+
+**Belegt / verification:** A focused test was added first and failed because
+the HTML output lacked the missing legend and `missing` class. After
+implementation, all 15 railroad tests, `npm run typecheck`, and
+`git diff --check` passed.
+
+### KP-210 - External-reference railroad inventory
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested that external references be listed at the start
+  alongside undefined references.
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** List external references at the top of railroad references,
+as undefined references are already listed.
+
+**Belegt:** HTML and Mermaid railroad outputs now collect and list referenced
+production names together with their defining EBNF source. Lists are
+sorted and linked to the corresponding HTML or Mermaid production section.
+The Parser reference lists 15 Lexer productions, including `identifier_token`;
+documents without external references report
+`No external references.` in Mermaid output.
+
+**Belegt / verification:** A focused parser cross-file assertion was expanded
+first and failed because no external inventory existed. After implementation,
+all 15 railroad tests, `npm run typecheck`, and `git diff --check` passed.
+
+### KP-211 - Resolve TypeScript grammar helper references
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user identified `binary_expression_operator`, `initializer`, and
+  `string_literal_fragment` as unresolved in
+  [Experimental.ebnf](../docs/design-research/Experimental.ebnf).
+- Status: implemented and verified; uncommitted.
+
+**Nutzerangabe:** Determine whether the names belong to ECMAScript and add
+their productions if available.
+
+**Belegt:** Added `initializer` as `= AssignmentExpression`, confirmed from
+the ECMA-262 ES2027 baseline. Added template character, template
+head/middle/tail productions and replaced `string_literal_fragment` usages
+with those baseline forms. Added `binary_expression_operator` as a local
+enumeration of ECMAScript binary operator spellings; it is a helper name not
+itself a baseline ECMA-262 production name.
+
+**Belegt / verification:** A focused test was added first and failed because
+the productions were absent. After implementation, the Experimental reference
+reports no undefined references. All 16 railroad tests, `npm run typecheck`,
+and `git diff --check` pass.

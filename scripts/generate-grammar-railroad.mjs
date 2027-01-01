@@ -442,9 +442,13 @@ function toRailroadComponent(expression) {
           href: expression.defined
             ? `#${expression.name}`
             : `./${expression.sourceFile}-railroad.html#${expression.name}`,
+          cls: expression.sourceFile ? "external" : undefined,
         });
       }
-      return rr.NonTerminal(expression.name);
+      return rr.NonTerminal(expression.name, {
+        cls: "missing",
+        title: "Undefined production",
+      });
     }
   }
 }
@@ -582,6 +586,57 @@ function toMermaidFlowchart(expression) {
 }
 
 /**
+ * Collect names of locally or externally resolved productions referenced by
+ * an EBNF syntax tree.
+ * @param {EbnfNode} expression Parsed EBNF expression.
+ * @param {Set<string>} references Accumulator for referenced names.
+ * @returns {void}
+ */
+function collectReferences(expression, references) {
+  if (expression.kind === "reference") {
+    if (expression.defined || expression.sourceFile) {
+      references.add(expression.name);
+    }
+    return;
+  }
+  if (expression.items) {
+    for (const item of expression.items) {
+      collectReferences(item, references);
+    }
+  }
+  if (expression.child) {
+    collectReferences(expression.child, references);
+  }
+}
+
+/**
+ * Collect cross-file production references and their defining EBNF source.
+ * @param {EbnfNode} expression Parsed EBNF expression.
+ * @returns {{name: string, sourceFile: string}[]} External references.
+ */
+function collectReferenceDetails(expression) {
+  const references = [];
+  if (expression.kind === "reference") {
+    if (expression.sourceFile) {
+      references.push({
+        name: expression.name,
+        sourceFile: expression.sourceFile,
+      });
+    }
+    return references;
+  }
+  if (expression.items) {
+    for (const item of expression.items) {
+      references.push(...collectReferenceDetails(item));
+    }
+  }
+  if (expression.child) {
+    references.push(...collectReferenceDetails(expression.child));
+  }
+  return references;
+}
+
+/**
  * Generate HTML and Mermaid railroad references for each design-research EBNF.
  * @returns {Promise<void>}
  * @throws {SyntaxError} If a source contains unsupported or malformed EBNF.
@@ -621,6 +676,15 @@ async function main() {
       .map(([name, [sourceName]]) => [name, sourceName]),
   );
 
+  const incomingReferences = new Set();
+  for (const { sourceName, productions } of documents) {
+    const names = new Set(productions.keys());
+    for (const { rhs } of productions.values()) {
+      const parsed = parseExpression(rhs, names, externalSources);
+      collectReferences(parsed.expression, incomingReferences);
+    }
+  }
+
   for (const { sourceName, productions, trailing } of documents) {
     const outputUrl = new URL(
       `${sourceName}-railroad.html`,
@@ -631,21 +695,31 @@ async function main() {
       designResearchUrl,
     );
     const names = new Set(productions.keys());
-    const rootName = productions.keys().next().value;
+    const rootNames = new Set(
+      [...productions.keys()].filter((name) => !incomingReferences.has(name)),
+    );
+    if (rootNames.size === 0) {
+      rootNames.add(productions.keys().next().value);
+    }
+    const firstProductionName = productions.keys().next().value;
     const allUnresolved = new Set();
+    const allExternal = new Map();
     const sections = [];
     const markdownSections = [];
 
     // Notes above the first production introduce the whole file.
-    const fileNotes = productions.get(rootName).notes;
+    const fileNotes = productions.get(firstProductionName).notes;
 
     for (const [name, { rhs, comments, notes }] of productions) {
-      if (name !== rootName && notes.length > 0) {
+      if (!rootNames.has(name) && notes.length > 0) {
         sections.push(`<div class="note">${toHtmlComments(notes)}</div>`);
         markdownSections.push(...toMarkdownComments(notes));
       }
       const parsed = parseExpression(rhs, names, externalSources);
       for (const reference of parsed.unresolved) allUnresolved.add(reference);
+      for (const reference of collectReferenceDetails(parsed.expression)) {
+        allExternal.set(reference.name, reference.sourceFile);
+      }
       const diagram = rr.Diagram(toRailroadComponent(parsed.expression));
       const svg = diagram.toString({
         ESCAPE_HTML: true,
@@ -675,7 +749,7 @@ async function main() {
       .map(
         (name) =>
           `<li><a href="#${name}">${name}</a>${
-            name === rootName
+            rootNames.has(name)
               ? ' <span class="root-label">root</span>'
               : ""
           }</li>`,
@@ -691,18 +765,39 @@ async function main() {
         : `<p class="missing-list"><strong>Undefined references:</strong> ${unresolved
             .map((name) => `<code>${name}</code>`)
             .join(", ")}</p>`;
+    const external = [...allExternal.entries()].sort(([left], [right]) =>
+      left.localeCompare(right),
+    );
+    const externalList =
+      external.length === 0
+        ? ""
+        : `<p class="external-list"><strong>External references:</strong> ${external
+            .map(
+              ([name, sourceFile]) =>
+                `<code><a href="./${sourceFile}-railroad.html#${name}">${name}</a> (${sourceFile}.ebnf)</code>`,
+            )
+            .join(", ")}</p>`;
 
     const markdownIndex = [...productions.keys()]
       .sort((left, right) => left.localeCompare(right))
       .map(
         (name) =>
-          `- [\`${name}\`](#${name})${name === rootName ? " (root)" : ""}`,
+          `- [\`${name}\`](#${name})${rootNames.has(name) ? " (root)" : ""}`,
       )
       .join("\n");
     const markdownUnresolved =
       unresolved.length === 0
         ? "No undefined references."
         : `Undefined references: ${unresolved.map((name) => `\`${name}\``).join(", ")}.`;
+    const markdownExternal =
+      external.length === 0
+        ? "No external references."
+        : `External references: ${external
+            .map(
+              ([name, sourceFile]) =>
+                `[\`${name}\`](./${sourceFile}-railroad.md#${name}) (${sourceFile}.ebnf)`,
+            )
+            .join(", ")}.`;
     const markdownDescription =
       sourceName === "Grammar"
         ? `Incomplete next-language grammar from [Grammar.ebnf](./Grammar.ebnf), alongside the [HTML railroad reference](./Grammar-railroad.html). These diagrams preserve the source's approved/tentative status: unresolved expressions, semantic requirements, and external lexer/parser references remain explicitly incomplete.`
@@ -719,11 +814,14 @@ ${markdownDescription}
 - Green nodes reference productions defined in this EBNF file.
 - Blue-violet nodes reference productions defined in another EBNF file.
 - Dashed amber nodes are undefined references.
+- \`root\` in the index marks a production not referenced by another production.
 - Optional paths show a \`skip\` bypass; repetition loops show \`zero\` and
   \`repeat\` edges to represent zero or more occurrences.
 - \`Start\` and \`End\` mark each production's entry and exit.
 
 ${markdownUnresolved}
+
+${markdownExternal}
 
 ${toMarkdownComments(fileNotes).join("\n\n")}
 
@@ -756,8 +854,10 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #e48312; outline-off
 .key { display: inline-block; width: 20px; height: 15px; margin-right: 7px; vertical-align: middle; border: 2px solid; }
 .terminal-key { border-radius: 9px; background: #d7edff; border-color: #145a8d; }
 .production-key { background: #e4f2dc; border-color: #3a6e2b; }
+.external-key { background: #eef0ff; border-color: #5264a8; }
 .missing-key { background: #fff0d3; border: 2px dashed #9b4600; }
 .missing-list { padding: 12px 16px; border-left: 4px solid #9b4600; background: #fff6e6; line-height: 1.8; }
+.external-list { padding: 12px 16px; border-left: 4px solid #5264a8; background: #f0f2ff; line-height: 1.8; }
 details { margin: 20px 0; }
 summary { cursor: pointer; font-weight: 650; }
 nav ul { columns: 3 240px; list-style: none; padding: 0; }
@@ -776,6 +876,7 @@ svg.railroad-diagram rect { stroke-width: 2; }
 svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
+svg.railroad-diagram g.non-terminal.external rect { fill: #eef0ff; stroke: #5264a8; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
 svg.railroad-diagram a:hover text { text-decoration: underline; }
 </style>
@@ -786,8 +887,11 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <div class="legend" aria-label="Diagram legend">
 <span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
 <span><span class="key production-key"></span>Defined production</span>
+<span><span class="key external-key"></span>External production</span>
+<span><span class="key missing-key"></span>Undefined production</span>
 </div>
 ${unresolvedList}
+${externalList}
 ${toHtmlComments(fileNotes)}
 <details open><summary>Production index (${productions.size})</summary><nav aria-label="Production index"><ul>
 ${index}

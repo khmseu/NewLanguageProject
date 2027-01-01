@@ -16,8 +16,10 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #e48312; outline-off
 .key { display: inline-block; width: 20px; height: 15px; margin-right: 7px; vertical-align: middle; border: 2px solid; }
 .terminal-key { border-radius: 9px; background: #d7edff; border-color: #145a8d; }
 .production-key { background: #e4f2dc; border-color: #3a6e2b; }
+.external-key { background: #eef0ff; border-color: #5264a8; }
 .missing-key { background: #fff0d3; border: 2px dashed #9b4600; }
 .missing-list { padding: 12px 16px; border-left: 4px solid #9b4600; background: #fff6e6; line-height: 1.8; }
+.external-list { padding: 12px 16px; border-left: 4px solid #5264a8; background: #f0f2ff; line-height: 1.8; }
 details { margin: 20px 0; }
 summary { cursor: pointer; font-weight: 650; }
 nav ul { columns: 3 240px; list-style: none; padding: 0; }
@@ -36,6 +38,7 @@ svg.railroad-diagram rect { stroke-width: 2; }
 svg.railroad-diagram g.group rect { fill: lightgray; stroke: darkgray; }
 svg.railroad-diagram g.terminal rect { fill: #d7edff; stroke: #145a8d; }
 svg.railroad-diagram g.non-terminal rect { fill: #e4f2dc; stroke: #3a6e2b; }
+svg.railroad-diagram g.non-terminal.external rect { fill: #eef0ff; stroke: #5264a8; }
 svg.railroad-diagram g.non-terminal.missing rect { fill: #fff0d3; stroke: #9b4600; stroke-dasharray: 5 3; }
 svg.railroad-diagram a:hover text { text-decoration: underline; }
 </style>
@@ -46,8 +49,11 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <div class="legend" aria-label="Diagram legend">
 <span><span class="key terminal-key"></span>Terminal or pseudo-terminal</span>
 <span><span class="key production-key"></span>Defined production</span>
+<span><span class="key external-key"></span>External production</span>
+<span><span class="key missing-key"></span>Undefined production</span>
 </div>
 
+<p class="external-list"><strong>External references:</strong> <code><a href="./Lexer-railroad.html#block_comment">block_comment</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#bom_trivia">bom_trivia</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#character_token">character_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#identifier_token">identifier_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#invalid_number_token">invalid_number_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#lexical_error_token">lexical_error_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#line_comment">line_comment</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#malformed_literal_token">malformed_literal_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#number_token">number_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#operator_token">operator_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#raw_string_token">raw_string_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#string_token">string_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#touching_operand_token">touching_operand_token</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#unsupported_region">unsupported_region</a> (Lexer.ebnf)</code>, <code><a href="./Lexer-railroad.html#whitespace_trivia">whitespace_trivia</a> (Lexer.ebnf)</code></p>
 <p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">Complete syntax and construction rules of the implemented generic parser.
 The parser consumes the core lexer stream and does not recognize keywords,
 declarations, function constructs, AST meanings, or semantic legality.</p>
@@ -66,10 +72,10 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <li><a href="#conditional_level">conditional_level</a></li>
 <li><a href="#contextual_operand_error">contextual_operand_error</a></li>
 <li><a href="#contextual_operator_error">contextual_operator_error</a></li>
-<li><a href="#delimiter_scope">delimiter_scope</a></li>
+<li><a href="#delimiter_scope">delimiter_scope</a> <span class="root-label">root</span></li>
 <li><a href="#eof_recovered_group">eof_recovered_group</a></li>
 <li><a href="#equality_level">equality_level</a></li>
-<li><a href="#error_operator_binding">error_operator_binding</a></li>
+<li><a href="#error_operator_binding">error_operator_binding</a> <span class="root-label">root</span></li>
 <li><a href="#error_part">error_part</a></li>
 <li><a href="#explicit_operator">explicit_operator</a></li>
 <li><a href="#exponent_level">exponent_level</a></li>
@@ -90,32 +96,32 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <li><a href="#logical_and_level">logical_and_level</a></li>
 <li><a href="#logical_or_level">logical_or_level</a></li>
 <li><a href="#member_level">member_level</a></li>
-<li><a href="#minimal_alternating_sequence">minimal_alternating_sequence</a></li>
+<li><a href="#minimal_alternating_sequence">minimal_alternating_sequence</a> <span class="root-label">root</span></li>
 <li><a href="#missing_closing_delimiter_diagnostic">missing_closing_delimiter_diagnostic</a></li>
 <li><a href="#multiplicative_level">multiplicative_level</a></li>
 <li><a href="#name_binding_level">name_binding_level</a></li>
-<li><a href="#non_associative_chain">non_associative_chain</a></li>
+<li><a href="#non_associative_chain">non_associative_chain</a> <span class="root-label">root</span></li>
 <li><a href="#non_associative_chain_diagnostic">non_associative_chain_diagnostic</a></li>
 <li><a href="#non_associative_operator">non_associative_operator</a></li>
 <li><a href="#operand">operand</a></li>
 <li><a href="#operand_error">operand_error</a></li>
 <li><a href="#operand_stack">operand_stack</a></li>
 <li><a href="#operator">operator</a></li>
-<li><a href="#operator_binding">operator_binding</a></li>
+<li><a href="#operator_binding">operator_binding</a> <span class="root-label">root</span></li>
 <li><a href="#operator_error">operator_error</a></li>
-<li><a href="#parse_diagnostic">parse_diagnostic</a></li>
-<li><a href="#parse_status">parse_status</a></li>
+<li><a href="#parse_diagnostic">parse_diagnostic</a> <span class="root-label">root</span></li>
+<li><a href="#parse_status">parse_status</a> <span class="root-label">root</span></li>
 <li><a href="#parsed_group">parsed_group</a></li>
 <li><a href="#parsed_sequence">parsed_sequence</a></li>
-<li><a href="#parsed_source">parsed_source</a> <span class="root-label">root</span></li>
+<li><a href="#parsed_source">parsed_source</a></li>
 <li><a href="#postfix_prefix_level">postfix_prefix_level</a></li>
 <li><a href="#precedence_diagnostic">precedence_diagnostic</a></li>
 <li><a href="#precedence_expression">precedence_expression</a></li>
-<li><a href="#recovered_error_run">recovered_error_run</a></li>
+<li><a href="#recovered_error_run">recovered_error_run</a> <span class="root-label">root</span></li>
 <li><a href="#relational_level">relational_level</a></li>
 <li><a href="#sequence_level">sequence_level</a></li>
 <li><a href="#shift_level">shift_level</a></li>
-<li><a href="#shunting_yard_parse">shunting_yard_parse</a></li>
+<li><a href="#shunting_yard_parse">shunting_yard_parse</a> <span class="root-label">root</span></li>
 <li><a href="#source_operand">source_operand</a></li>
 <li><a href="#source_operator">source_operator</a></li>
 <li><a href="#source_or_inserted_operator">source_or_inserted_operator</a></li>
@@ -135,6 +141,9 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <li><a href="#unterminated_block_comment_diagnostic">unterminated_block_comment_diagnostic</a></li>
 <li><a href="#unterminated_literal_diagnostic">unterminated_literal_diagnostic</a></li>
 </ul></nav></details>
+<div class="note"><p class="comment">This file uses ISO/IEC 14977 : 1996(E) EBNF.</p><p class="comment">Complete syntax and construction rules of the implemented generic parser.
+The parser consumes the core lexer stream and does not recognize keywords,
+declarations, function constructs, AST meanings, or semantic legality.</p></div>
 <section id="parsed_source"><h2>parsed_source</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parsed_source railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 247.5 62" width="247.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -457,7 +466,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <path d="M40 31h0" />
 <path d="M244.5 31h0" />
 <path d="M40 31h20" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 31h29.75" />
 <path d="M194.75 31h29.75" />
 <rect height="22" width="105" x="89.75" y="20" />
@@ -466,7 +475,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M224.5 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 61h0" />
 <path d="M224.5 61h0" />
 <rect height="22" width="164.5" x="60" y="50" />
@@ -475,7 +484,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M224.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 91h21.25" />
 <path d="M203.25 91h21.25" />
 <rect height="22" width="122" x="81.25" y="80" />
@@ -484,7 +493,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M224.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 121h17" />
 <path d="M207.5 121h17" />
 <rect height="22" width="130.5" x="77" y="110" />
@@ -506,7 +515,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <path d="M40 31h0" />
 <path d="M236 31h0" />
 <path d="M40 31h20" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 31h0" />
 <path d="M216 31h0" />
 <rect height="22" width="156" x="60" y="20" />
@@ -515,7 +524,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M216 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 61h17" />
 <path d="M199 61h17" />
 <rect height="22" width="122" x="77" y="50" />
@@ -524,7 +533,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M216 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 91h4.25" />
 <path d="M211.75 91h4.25" />
 <rect height="22" width="147.5" x="64.25" y="80" />
@@ -533,7 +542,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M216 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 121h17" />
 <path d="M199 121h17" />
 <rect height="22" width="122" x="77" y="110" />
@@ -542,7 +551,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M216 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v100a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 151h0" />
 <path d="M216 151h0" />
 <rect height="22" width="156" x="60" y="140" />
@@ -579,7 +588,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
 </g>
 <path d="M40 31h10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M50 31h0" />
 <path d="M189 31h0" />
 <rect height="22" width="139" x="50" y="20" />
@@ -692,7 +701,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <path d="M40 31h0" />
 <path d="M295.5 31h0" />
 <path d="M40 31h20" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 31h12.75" />
 <path d="M262.75 31h12.75" />
 <rect height="22" width="190" x="72.75" y="20" />
@@ -701,7 +710,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M275.5 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 61h0" />
 <path d="M275.5 61h0" />
 <rect height="22" width="215.5" x="60" y="50" />
@@ -710,7 +719,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M275.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
 <path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 91h4.25" />
 <path d="M271.25 91h4.25" />
 <rect height="22" width="207" x="64.25" y="80" />
@@ -818,7 +827,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 <path d="M70 40h0" />
 <path d="M325.5 40h0" />
 <path d="M70 40h20" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M90 40h21.25" />
 <path d="M284.25 40h21.25" />
 <rect height="22" width="173" x="111.25" y="29" />
@@ -827,7 +836,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M305.5 40h20" />
 <path d="M70 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M90 70h17" />
 <path d="M288.5 70h17" />
 <rect height="22" width="181.5" x="107" y="59" />
@@ -1152,12 +1161,6 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Group matching is innermost-first:
-- '(' expects ')' ; '[' expects ']' ; '{' expects '}'.
-- A matching closer closes the innermost open frame.
-- A closer that mismatches or has no opener is preserved as an error.
-- Each outstanding opener at EOF inserts its expected zero-width closer.
-- Every group acts as one operand outside its interior sequence.</p><p class="comment">Error collapse and alternation recovery</p></div>
 <section id="recovered_error_run"><h2>recovered_error_run</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="recovered_error_run railroad diagram"><svg class="railroad-diagram" height="96" viewBox="0 0 521 96" width="521">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1262,7 +1265,7 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 <path d="M275.5 31h20" />
 <path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="non-terminal">
+<g class="non-terminal external">
 <path d="M60 61h21.25" />
 <path d="M254.25 61h21.25" />
 <rect height="22" width="173" x="81.25" y="50" />
@@ -1284,11 +1287,6 @@ declarations, function constructs, AST meanings, or semantic legality.</p>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Consecutive error parts separated only by trivia collapse across the trivia.
-Trivia before or after a run remains at scope level.
-A run containing a lexically designated operand error is forced to operand.
-Other runs choose operand or operator by minimizing inserted APPLY/EMPTY
-against fixed neighboring entries; tie prefers operand.</p></div>
 <section id="minimal_alternating_sequence"><h2>minimal_alternating_sequence</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="minimal_alternating_sequence railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 819.5 80" width="819.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -1613,10 +1611,6 @@ against fixed neighboring entries; tie prefers operand.</p></div>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Each scope is reduced independently. Delimiter groups are parsed after
-their interior scope and become one operand in the containing scope.
-The structural CST is retained even if no expression tree is produced.</p><p class="comment">Operator binding, tightest to loosest:
-smaller implementation priority values bind more tightly.</p></div>
 <section id="operator_binding"><h2>operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="operator_binding railroad diagram"><svg class="railroad-diagram" height="752" viewBox="0 0 310 752" width="310">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2479,14 +2473,6 @@ smaller implementation priority values bind more tightly.</p></div>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Level associativity:
-- '#' and all postfix/prefix, arrow, conditional left-arrow, ::, ...,
-  and level-21 chains: non-associative.
-- '.', '@', and all multiplicative, additive, shift, bitwise, relational,
-  equality, logical, comma, and sequence levels: left.
-- '**', '?', ':', '::', assignment operators: right.
-- APPLY: left.
-Operators at one level share associativity.</p><p class="comment">Operator precedence reduction</p></div>
 <section id="shunting_yard_parse"><h2>shunting_yard_parse</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="shunting_yard_parse railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 700.5 80" width="700.5">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2610,16 +2596,6 @@ Operators at one level share associativity.</p><p class="comment">Operator prece
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Reduction rule:
-with pending top operator P and incoming operator I:
-reduce P before I when P.priority &lt; I.priority;
-reduce P before I at equal priority unless I is right-associative;
-otherwise leave P pending.
-
-Right-associative operators remain stacked at equal priority.
-Equal-priority left-associative and non-associative operators reduce
-immediately under the above rule. Ungrouped chains of equal non-associative
-operators produce a non-associative-operator-chain diagnostic.</p></div>
 <section id="non_associative_chain"><h2>non_associative_chain</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="non_associative_chain railroad diagram"><svg class="railroad-diagram" height="80" viewBox="0 0 862 80" width="862">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2748,9 +2724,6 @@ operators produce a non-associative-operator-chain diagnostic.</p></div>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Error operator binding:
-operator-classified collapsed errors bind tighter than every source operator
-and are left-associative for binary CST reduction.</p></div>
 <section id="error_operator_binding"><h2>error_operator_binding</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="error_operator_binding railroad diagram"><svg class="railroad-diagram" height="62" viewBox="0 0 239 62" width="239">
 <g transform="translate(.5 .5)">
 <g class="start">
@@ -2769,12 +2742,6 @@ and are left-associative for binary CST reduction.</p></div>
 </g>
 </svg>
 </div></section>
-<div class="note"><p class="comment">Known-operator diagnostics:
-@ has the DEC-104 attribute-application precedence; attribute-function
-validation and execution remain outside this generic parser.
-:: has a parser binding entry but is reserved and has no valid operands;
-semantic validity is outside this parser.
-Every malformed structural alternation produces invalid-operator-sequence.</p></div>
 <section id="parse_diagnostic"><h2>parse_diagnostic</h2><p class="source">Parser.ebnf</p><div class="diagram" role="img" aria-label="parse_diagnostic railroad diagram"><svg class="railroad-diagram" height="122" viewBox="0 0 318.5 122" width="318.5">
 <g transform="translate(.5 .5)">
 <g class="start">
