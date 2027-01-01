@@ -109,6 +109,16 @@ function accepts(
       if (node.value === "tuple element label is valid in the current context") {
         return new Set(input[offset] === "if" ? [] : [offset]);
       }
+      if (node.value === "TypeScript type-argument follow and lookahead restrictions") {
+        const token = input[offset];
+        return new Set(["<", ">", "+", "-"].includes(token ?? "")
+          || (["!", "["].includes(token ?? "") && !lineBreakBefore.includes(offset)) ? [] : [offset]);
+      }
+      if (node.value === "instantiation expression is not directly followed by a property access") {
+        const token = input[offset];
+        return new Set(token === "." || (token === "?." && !["args", "["].includes(input[offset + 1] ?? ""))
+          ? [] : [offset]);
+      }
       if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
         return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
       }
@@ -212,6 +222,18 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("derives instantiation after optional calls and property access", () => {
+    const stubs = {
+      primary_expression: ["callee"], arguments: ["args"], expression: ["index"],
+      identifier_name: ["field"], private_identifier: ["#field"], template_literal: ["template"],
+      type_arguments: ["typeargs"], import_call_arguments: ["importargs"],
+    };
+    expect(accepts("left_hand_side_expression", ["callee", "?.", "args", "typeargs"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "?.", "field", "typeargs"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "?.", "args", "typeargs", ".", "field"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "?.", "args", "typeargs", "?.", "args"], stubs)).toBe(true);
+  });
+
   it("rejects reserved expression references but permits keyword property names", () => {
     const stubs = {
       identifier: ["if", "for", "value"], identifier_name: ["if"],
@@ -281,6 +303,24 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("left_hand_side_expression", ["callee", "args", "!", "?.", "field"], stubs)).toBe(true);
     expect(accepts("left_hand_side_expression", ["callee", "args", "!"], stubs, [2])).toBe(false);
     expect(accepts("left_hand_side_expression", ["callee", "args", "!", ".", "field"], stubs, [3])).toBe(true);
+  });
+
+  it("derives instantiation expressions after calls and their continuations", () => {
+    const stubs = {
+      primary_expression: ["callee"], arguments: ["args"], expression: ["index"],
+      identifier_name: ["field"], private_identifier: ["#field"], template_literal: ["template"],
+      type_arguments: ["typeargs"], import_call_arguments: ["importargs"],
+    };
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", ".", "field"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "typeargs", ".", "field"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "?.", "field"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "?.", "args"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "?.", "args"], stubs, [2])).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "[", "index", "]"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "[", "index", "]"], stubs, [3])).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "!", ".", "field"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "typeargs", "?."], stubs)).toBe(false);
   });
 
   it("derives this-based type predicates without treating this as a binding identifier", () => {

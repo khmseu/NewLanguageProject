@@ -884,7 +884,8 @@ member_expression
     | member_expression, '.', private_identifier
     | member_expression, template_literal
     | member_expression, type_arguments,
-      ? TypeScript type-argument follow and lookahead restrictions ?
+      ? TypeScript type-argument follow and lookahead restrictions ?,
+      ? instantiation expression is not directly followed by a property access ?
     | member_expression, type_arguments, template_literal
     | 'new', member_expression, [ arguments ]
     | member_expression, ? no_line_terminator_here ?, '!';
@@ -908,6 +909,9 @@ call_expression
     | call_expression, '.', identifier_name
     | call_expression, '.', private_identifier
     | call_expression, template_literal
+    | call_expression, type_arguments,
+      ? TypeScript type-argument follow and lookahead restrictions ?,
+      ? instantiation expression is not directly followed by a property access ?
     | call_expression, ? no_line_terminator_here ?, '!'
     | 'super', arguments
     | 'import', import_call_arguments
@@ -929,6 +933,9 @@ optional_chain
     | optional_chain, '.', identifier_name
     | optional_chain, '.', private_identifier
     | optional_chain, template_literal
+    | optional_chain, type_arguments,
+      ? TypeScript type-argument follow and lookahead restrictions ?,
+      ? instantiation expression is not directly followed by a property access ?
     | optional_chain, ? no_line_terminator_here ?, '!';
 
 private_identifier

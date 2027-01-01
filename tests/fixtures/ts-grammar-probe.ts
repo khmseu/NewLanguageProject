@@ -32,6 +32,19 @@ declare function getOptionalObjectProbe(): { value: string } | undefined;
 declare function getOptionalFunctionProbe(): (() => number) | undefined;
 const assertedCallPropertyProbe = getOptionalObjectProbe()!.value;
 const assertedCallResultProbe = getOptionalFunctionProbe()!();
+declare function genericFactoryProbe(): <T>(value: T) => T;
+const specializedCallResultProbe = genericFactoryProbe()<string>;
+const specializedCallLineBreakProbe = genericFactoryProbe()
+  <string>;
+const specializedOptionalCallProbe = genericFactoryProbe()<string>?.("value");
+const specializedIndexProbe = genericFactoryProbe()<string>
+  ["name"];
+const specializedParenthesizedPropertyProbe = (genericFactoryProbe()<string>).name;
+declare const optionalGenericFactoryProbe: (() => <T>(value: T) => T) | undefined;
+declare const optionalGenericHolderProbe: { identity: <T>(value: T) => T } | undefined;
+const optionalSpecializedProbe = optionalGenericFactoryProbe?.()<string>;
+const optionalSpecializedMemberProbe = optionalGenericHolderProbe?.identity<string>;
+const optionalSpecializedResultProbe = optionalSpecializedProbe?.("value");
 let definiteBinding!:
   number;
 type Value<T, K extends keyof T> = T[K];

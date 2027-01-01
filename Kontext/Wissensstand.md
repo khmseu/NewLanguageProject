@@ -118,11 +118,14 @@
   now allow postfix `!` without a preceding line terminator, including selected
   property, call and optional-chain continuations. Focused derivations and
   TypeScript 7.0.2 fixtures cover selected cases.
-- Remaining TypeScript grammar gaps (KP-236, 2027-01-01): TypeScript 7.0.2
-  accepts the instantiation expression `getGeneric()<string>` when the call
-  returns a generic function, but the experimental left-hand-side expression
-  productions do not derive type arguments alone after a call. TSX scope is
-  open. Unicode sets, regular-expression
+- Instantiation expressions (KP-237, 2027-01-01): call expressions and
+  optional chains now describe type arguments without a subsequent call.
+  An external predicate also records TypeScript's restriction on direct
+  property access after instantiation. Derivation tests model selected
+  lookahead cases, not the complete TypeScript disambiguation rules.
+- Remaining TypeScript grammar gaps (KP-237, 2027-01-01): TypeScript 7.0.2
+  reports TS1358 for a tagged template inside an optional chain, while
+  `optional_chain` derives that form. TSX scope is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

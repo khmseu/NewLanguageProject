@@ -8447,22 +8447,24 @@ junction43((+))
 node44["member_expression"]
 junction45((+))
 node46["type_arguments"]
-node47["TypeScript type-argument follow and lookahead restrictions"]
-junction48((+))
-node49["member_expression"]
+junction47((+))
+node48["TypeScript type-argument follow and lookahead restrictions"]
+node49["instantiation expression is not directly followed by a property access"]
 junction50((+))
-node51["type_arguments"]
-node52["template_literal"]
-junction53((+))
-node54(["new"])
+node51["member_expression"]
+junction52((+))
+node53["type_arguments"]
+node54["template_literal"]
 junction55((+))
-node56["member_expression"]
-node57["arguments"]
-junction58((+))
-node59["member_expression"]
+node56(["new"])
+junction57((+))
+node58["member_expression"]
+node59["arguments"]
 junction60((+))
-node61["no_line_terminator_here"]
-node62(["!"])
+node61["member_expression"]
+junction62((+))
+node63["no_line_terminator_here"]
+node64(["!"])
 startNode --> node0
 node0 --> endNode
 startNode --> node2
@@ -8519,27 +8521,29 @@ startNode --> node44
 node44 --> junction43
 junction43 --> node46
 node46 --> junction45
-junction45 --> node47
-node47 --> endNode
-startNode --> node49
-node49 --> junction48
-junction48 --> node51
+junction45 --> node48
+node48 --> junction47
+junction47 --> node49
+node49 --> endNode
+startNode --> node51
 node51 --> junction50
-junction50 --> node52
-node52 --> endNode
-startNode --> node54
-node54 --> junction53
-junction53 --> node56
+junction50 --> node53
+node53 --> junction52
+junction52 --> node54
+node54 --> endNode
+startNode --> node56
 node56 --> junction55
-junction55 -->|skip| endNode
-junction55 --> node57
-node57 --> endNode
-startNode --> node59
-node59 --> junction58
-junction58 --> node61
+junction55 --> node58
+node58 --> junction57
+junction57 -->|skip| endNode
+junction57 --> node59
+node59 --> endNode
+startNode --> node61
 node61 --> junction60
-junction60 --> node62
-node62 --> endNode
+junction60 --> node63
+node63 --> junction62
+junction62 --> node64
+node64 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8548,10 +8552,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node2,node4,node7,node9,node12,node14,node16,node17,node19,node21,node22,node26,node29,node33,node38,node54,node62 terminal;
-class node47,node61 pseudo;
-class node0,node5,node11,node24,node28,node31,node34,node36,node39,node41,node42,node44,node46,node49,node51,node52,node56,node57,node59 production;
-class junction1,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction25,junction27,junction30,junction32,junction35,junction37,junction40,junction43,junction45,junction48,junction50,junction53,junction55,junction58,junction60 junction;
+class node2,node4,node7,node9,node12,node14,node16,node17,node19,node21,node22,node26,node29,node33,node38,node56,node64 terminal;
+class node48,node49,node63 pseudo;
+class node0,node5,node11,node24,node28,node31,node34,node36,node39,node41,node42,node44,node46,node51,node53,node54,node58,node59,node61 production;
+class junction1,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction25,junction27,junction30,junction32,junction35,junction37,junction40,junction43,junction45,junction47,junction50,junction52,junction55,junction57,junction60,junction62 junction;
 ```
 
 ## primary_expression
@@ -8650,28 +8654,35 @@ node25["template_literal"]
 junction26((+))
 node27["call_expression"]
 junction28((+))
-node29["no_line_terminator_here"]
-node30(["!"])
-junction31((+))
-node32(["super"])
-node33["arguments"]
-junction34((+))
-node35(["import"])
-node36["import_call_arguments"]
-junction37((+))
-node38(["import"])
-junction39((+))
-node40(["."])
+node29["type_arguments"]
+junction30((+))
+node31["TypeScript type-argument follow and lookahead restrictions"]
+node32["instantiation expression is not directly followed by a property access"]
+junction33((+))
+node34["call_expression"]
+junction35((+))
+node36["no_line_terminator_here"]
+node37(["!"])
+junction38((+))
+node39(["super"])
+node40["arguments"]
 junction41((+))
-node42(["defer"])
+node42(["import"])
 node43["import_call_arguments"]
 junction44((+))
 node45(["import"])
 junction46((+))
 node47(["."])
 junction48((+))
-node49(["source"])
+node49(["defer"])
 node50["import_call_arguments"]
+junction51((+))
+node52(["import"])
+junction53((+))
+node54(["."])
+junction55((+))
+node56(["source"])
+node57["import_call_arguments"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -8708,21 +8719,21 @@ startNode --> node27
 node27 --> junction26
 junction26 --> node29
 node29 --> junction28
-junction28 --> node30
-node30 --> endNode
-startNode --> node32
-node32 --> junction31
-junction31 --> node33
-node33 --> endNode
-startNode --> node35
-node35 --> junction34
-junction34 --> node36
-node36 --> endNode
-startNode --> node38
-node38 --> junction37
-junction37 --> node40
-node40 --> junction39
-junction39 --> node42
+junction28 --> node31
+node31 --> junction30
+junction30 --> node32
+node32 --> endNode
+startNode --> node34
+node34 --> junction33
+junction33 --> node36
+node36 --> junction35
+junction35 --> node37
+node37 --> endNode
+startNode --> node39
+node39 --> junction38
+junction38 --> node40
+node40 --> endNode
+startNode --> node42
 node42 --> junction41
 junction41 --> node43
 node43 --> endNode
@@ -8734,6 +8745,14 @@ junction46 --> node49
 node49 --> junction48
 junction48 --> node50
 node50 --> endNode
+startNode --> node52
+node52 --> junction51
+junction51 --> node54
+node54 --> junction53
+junction53 --> node56
+node56 --> junction55
+junction55 --> node57
+node57 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8742,10 +8761,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node9,node12,node16,node21,node30,node32,node35,node38,node40,node42,node45,node47,node49 terminal;
-class node29 pseudo;
-class node1,node2,node4,node5,node7,node11,node14,node17,node19,node22,node24,node25,node27,node33,node36,node43,node50 production;
-class junction0,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction26,junction28,junction31,junction34,junction37,junction39,junction41,junction44,junction46,junction48 junction;
+class node9,node12,node16,node21,node37,node39,node42,node45,node47,node49,node52,node54,node56 terminal;
+class node31,node32,node36 pseudo;
+class node1,node2,node4,node5,node7,node11,node14,node17,node19,node22,node24,node25,node27,node29,node34,node40,node43,node50,node57 production;
+class junction0,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction26,junction28,junction30,junction33,junction35,junction38,junction41,junction44,junction46,junction48,junction51,junction53,junction55 junction;
 ```
 
 ## optional_expression
@@ -8839,8 +8858,15 @@ node38["template_literal"]
 junction39((+))
 node40["optional_chain"]
 junction41((+))
-node42["no_line_terminator_here"]
-node43(["!"])
+node42["type_arguments"]
+junction43((+))
+node44["TypeScript type-argument follow and lookahead restrictions"]
+node45["instantiation expression is not directly followed by a property access"]
+junction46((+))
+node47["optional_chain"]
+junction48((+))
+node49["no_line_terminator_here"]
+node50(["!"])
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -8893,8 +8919,16 @@ startNode --> node40
 node40 --> junction39
 junction39 --> node42
 node42 --> junction41
-junction41 --> node43
-node43 --> endNode
+junction41 --> node44
+node44 --> junction43
+junction43 --> node45
+node45 --> endNode
+startNode --> node47
+node47 --> junction46
+junction46 --> node49
+node49 --> junction48
+junction48 --> node50
+node50 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8903,10 +8937,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node4,node7,node10,node12,node15,node22,node25,node29,node34,node43 terminal;
-class node42 pseudo;
-class node2,node5,node8,node14,node17,node18,node20,node24,node27,node30,node32,node35,node37,node38,node40 production;
-class junction0,junction3,junction6,junction9,junction11,junction13,junction16,junction19,junction21,junction23,junction26,junction28,junction31,junction33,junction36,junction39,junction41 junction;
+class node1,node4,node7,node10,node12,node15,node22,node25,node29,node34,node50 terminal;
+class node44,node45,node49 pseudo;
+class node2,node5,node8,node14,node17,node18,node20,node24,node27,node30,node32,node35,node37,node38,node40,node42,node47 production;
+class junction0,junction3,junction6,junction9,junction11,junction13,junction16,junction19,junction21,junction23,junction26,junction28,junction31,junction33,junction36,junction39,junction41,junction43,junction46,junction48 junction;
 ```
 
 ## private_identifier

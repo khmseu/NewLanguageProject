@@ -5478,3 +5478,38 @@ were removed.
 
 **Offen:** This targeted check is not an exhaustive conformance audit; TSX
 scope and contextual, Unicode, regular-expression and ASI limitations remain.
+
+### KP-237 - Describe instantiation expressions after calls and optional chains
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-236
+  finding, and another check and report.
+- Status: previous staged changes committed as `23985a0`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Call expressions and optional chains now allow
+type arguments as instantiation expressions subject to an external
+TypeScript lookahead predicate. A separate contextual predicate prohibits
+direct property access after instantiation in the member, call and optional
+chain alternatives; parenthesized property access and selected optional
+calls remain represented.
+
+**Belegt / verification:** Focused derivations first failed for the missing
+call and optional-chain forms, then passed. TypeScript 7.0.2 probes exposed
+TS1477 for direct and optional property access after instantiation and
+confirmed selected parenthesized, optional-call and newline forms. A first
+same-line indexed-access fixture instead produced TS2365 and TS2693; the
+fixture and symbolic lookahead model were corrected. The native parser's
+`canFollowTypeArgumentsInExpression` was inspected at revision
+`89f33179f4362995cc4a9d523e49493f52127b31`, but the tests model only selected
+cases, not its complete lookahead or other contextual rules. The final grammar
+and railroad run passed 101 tests; `npm run typecheck` passed with TypeScript
+7.0.2 fixtures. Diagrams were regenerated with 294 productions.
+
+**Belegt / follow-up:** TypeScript 7.0.2 reported TS1358 for
+``maybeTag?.tag`hello` `` (and TS2349 for the optional callable type); a
+temporary fixed-point derivation test with stubs showed the grammar accepts
+that tagged template through `optional_chain`. Temporary probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit; TSX
+scope and contextual, Unicode, regular-expression and ASI limitations remain.
