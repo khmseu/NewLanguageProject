@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 273
-  productions and marks it as the sole root (KP-222).
+  `typescript_source_file` as its entry point. The generated index has 286
+  productions and marks it as the sole root (KP-223).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -54,13 +54,19 @@
   require identifier references rather than bare string, numeric or computed
   names. Derivation tests and TypeScript 7.0.2 examples cover selected cases,
   not complete contextual validation.
-- Remaining TypeScript grammar gaps (KP-222, 2027-01-01): class members omit
-  static modifiers, combined modifiers and private `#` names; destructuring
-  assignments omit shorthand defaults such as `({ value = 1 } = object)`.
-  Representative examples type-check with TypeScript 7.0.2. Unicode sets,
-  regular-expression validation, semicolon insertion and other contextual or
-  static restrictions still rely on external rules or special sequences.
-  Completeness has not been established.
+- Class and assignment-pattern corrections (KP-223, 2027-01-01): static and
+  combined class modifiers, private fields and methods, and nested
+  destructuring-assignment defaults are described. Modifier order and
+  compatibility remain restrictions outside the grammar. Object literals
+  do not gain private names or shorthand assignment defaults.
+- Remaining TypeScript grammar gaps (KP-223, 2027-01-01): class fields omit
+  definite-assignment `!` and optional `?`, class static blocks are absent,
+  and empty type-argument lists are allowed even though TypeScript 7.0.2
+  rejects `identity<>(1)`. TypeScript accepts representative field and
+  static-block examples. Unicode sets, regular-expression validation,
+  semicolon insertion and other contextual or static restrictions still
+  rely on external rules or special sequences. Completeness has not been
+  established.
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

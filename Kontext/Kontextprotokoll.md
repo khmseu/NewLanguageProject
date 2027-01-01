@@ -4988,3 +4988,41 @@ The temporary probe file was removed.
 audit. Unicode, regular-expression validation, ASI, contextual restrictions
 and other static restrictions still require external rules or special
 sequences.
+
+### KP-223 - Correct class members and assignment patterns
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-222 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `36eb734`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Class elements now allow static and combined
+modifiers and private fields, methods and accessors; modifier order and
+compatibility are documented contextual restrictions. Separate object and
+array assignment-pattern rules support shorthand defaults, nesting and
+rest elements, including in `for ... of` targets. Private names and shorthand
+defaults are not added to ordinary object literals. Method tails are shared
+between public and private methods. The experimental railroad references
+were regenerated with 286 productions.
+
+**Belegt / verification:** Focused derivation tests first failed for combined
+class modifiers, shorthand assignment defaults and assignment-pattern
+`for ... of` targets, then passed. Tests also cover private methods and
+accessors, nested patterns, invalid rest placement and object-literal
+boundaries. The final focused grammar and railroad run passed 52 tests;
+`npm run typecheck` passed with TypeScript 7.0.2 fixtures. Derivation tests
+use stubs and do not establish whole-grammar conformance.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled fields `value!: string`
+and `optional?: number` and a `static { ... }` class block; the current field
+and class-element productions do not describe those forms. It rejected
+`identity<>(1)` with TS1099, while the `type_arguments` production permits
+an empty list. A separately checked `type Invalid<> = string` compiled, so
+the type-parameter case is not classified as invalid on that evidence.
+Temporary probe files were removed.
+
+**Offen:** The follow-up is targeted, not exhaustive. Unicode,
+regular-expression validation, ASI, modifier legality, contextual
+restrictions and other static restrictions still require external rules
+or special sequences.

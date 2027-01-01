@@ -354,6 +354,59 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("property_definition", ["number"], stubs)).toBe(false);
   });
 
+  it("derives class modifiers and private fields and methods", () => {
+    const stubs = {
+      property_name: ["field", "name"], private_identifier: ["#secret"],
+      type_annotation: ["annotation"], initializer: ["init"], type_parameters: ["types"],
+      parameter_list: ["params"], return_type_annotation: ["result"], function_body: ["body"],
+      index_member_declaration: ["index"],
+    };
+    expect(accepts("class_element", ["public", "static", "readonly", "field", "init", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["static", "name", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["#secret", "init", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["async", "*", "#secret", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["get", "#secret", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["set", "#secret", "(", "params", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["async", "#secret", "(", ")", "{", "}"], stubs, [1])).toBe(false);
+  });
+
+  it("does not allow private property names in object literals", () => {
+    const stubs = {
+      identifier_reference: ["name"], property_name: ["name"], private_identifier: ["#secret"],
+      assignment_expression: ["value"], type_parameters: ["types"], parameter_list: ["params"],
+      return_type_annotation: ["result"], function_body: ["body"],
+    };
+    expect(accepts("property_definition", ["#secret", ":", "value"], stubs)).toBe(false);
+    expect(accepts("property_definition", ["#secret", "(", ")", "{", "}"], stubs)).toBe(false);
+  });
+
+  it("derives defaults in nested destructuring assignment patterns", () => {
+    const stubs = {
+      conditional_expression: ["value"], left_hand_side_expression: ["target"],
+      identifier_reference: ["x"], property_name: ["key"], assignment_operator: ["op"],
+      arrow_function: ["arrow"], yield_expression: ["yield"], method_definition: ["method"],
+    };
+    expect(accepts("assignment_expression", ["{", "x", "=", "value", "}", "=", "value"], stubs)).toBe(true);
+    expect(accepts("assignment_expression", ["{", "key", ":", "{", "x", "=", "value", "}", "}", "=", "value"], stubs)).toBe(true);
+    expect(accepts("assignment_expression", ["[", "{", "x", "=", "value", "}", "]", "=", "value"], stubs)).toBe(true);
+    expect(accepts("assignment_expression", ["{", "x", "=", "value", ",", "...", "target", "}", "=", "value"], stubs)).toBe(true);
+    expect(accepts("assignment_expression", ["{", "x", "=", "value", "}"], stubs)).toBe(false);
+    expect(accepts("assignment_expression", ["{", "x", "=", "}", "=", "value"], stubs)).toBe(false);
+    expect(accepts("assignment_expression", ["{", "x", "=", "value", ",", "...", "target", ",", "}", "=", "value"], stubs)).toBe(false);
+    expect(accepts("object_literal", ["{", "x", "=", "value", "}"], stubs)).toBe(false);
+  });
+
+  it("derives destructuring assignment targets in for-of", () => {
+    const stubs = {
+      conditional_expression: ["value"], left_hand_side_expression: ["target"],
+      identifier_reference: ["x"], property_name: ["key"], assignment_operator: ["op"],
+      arrow_function: ["arrow"], yield_expression: ["yield"], statement: ["stmt"],
+      expression: ["values"], variable_declaration_list: ["decl"], binding_list: ["bindings"],
+      binding_identifier_or_pattern: ["binding"], type_annotation: ["annotation"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "{", "x", "=", "value", "}", "of", "values", ")", "stmt"], stubs)).toBe(true);
+  });
+
   it("derives optional chains with bases and continued accesses", () => {
     const stubs = {
       member_expression: ["base"], call_expression: ["call"],

@@ -81,3 +81,17 @@ const methodExample = {
   "name": 1,
   123: 2,
 };
+class ClassMemberExample {
+  public static readonly count = 1;
+  #hidden = 1;
+  async *#stream() { yield this.#hidden; }
+  get #value() { return this.#hidden; }
+  set #value(value: number) { this.#hidden = value; }
+}
+let assigned = 0;
+({ assigned = 1 } = { assigned: 2 });
+let nested = 0;
+({ child: { nested = 1 } } = { child: { nested: 2 } });
+let nestedArray = 0;
+([{ nestedArray = 1 }] = [{ nestedArray: 2 }]);
+for ({ assigned = 1 } of [{ assigned: 2 }]) {}

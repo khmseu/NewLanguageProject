@@ -700,8 +700,40 @@ expression
 assignment_expression
     = conditional_expression
     | left_hand_side_expression, assignment_operator, assignment_expression
+    | assignment_pattern, '=', assignment_expression
     | arrow_function
     | yield_expression;
+
+assignment_pattern
+    = object_assignment_pattern
+    | array_assignment_pattern;
+
+object_assignment_pattern
+    = '{', [ assignment_rest_property ], '}'
+    | '{', assignment_property_list, [ ',', [ assignment_rest_property ] ], '}';
+
+assignment_property_list
+    = assignment_property, { ',', assignment_property };
+
+assignment_property
+    = identifier_reference, [ initializer ]
+    | property_name, ':', assignment_element;
+
+assignment_rest_property
+    = '...', left_hand_side_expression;
+
+array_assignment_pattern
+    = '[', elision, [ assignment_rest_element ], ']'
+    | '[', assignment_element_list, [ ',', elision, [ assignment_rest_element ] ], ']';
+
+assignment_element_list
+    = elision, assignment_element, { ',', elision, assignment_element };
+
+assignment_element
+    = ( left_hand_side_expression | assignment_pattern ), [ initializer ];
+
+assignment_rest_element
+    = '...', ( left_hand_side_expression | assignment_pattern );
 
 initializer
     = '=', assignment_expression;
@@ -1118,6 +1150,7 @@ iteration_statement
 
 for_in_or_of_binding
     = left_hand_side_expression
+    | assignment_pattern
     | ( 'let' | 'const' | 'var' ), binding_identifier_or_pattern, [ type_annotation ];
 
 continue_statement
@@ -1214,25 +1247,43 @@ class_heritage
 class_element_list
     = class_element, { class_element };
 
+(* TypeScript restricts modifier order, combinations and permitted members. *)
 class_element
-    = [ 'public'
+    = { 'public'
     | 'private'
     | 'protected'
     | 'readonly'
-    | 'abstract' ], ( field_definition
+    | 'abstract'
+    | 'static'
+    | 'declare'
+    | 'override' }, ( field_definition
     | method_definition
+    | private_method_definition
     | index_member_declaration
     | 'constructor', '(', [ parameter_list ], ')', '{', [ function_body ], '}'
     | ';' );
 
 field_definition
-    = property_name, [ type_annotation ], [ initializer ], [ ';' ];
+    = ( property_name | private_identifier ), [ type_annotation ], [ initializer ], [ ';' ];
 
 method_definition
-    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, [ '?' ],
-      [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
-    | 'get', property_name, '(', ')', [ return_type_annotation ], '{', [ function_body ], '}'
-    | 'set', property_name, '(', parameter_list, ')', '{', [ function_body ], '}';
+    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, method_definition_tail
+    | 'get', property_name, getter_definition_tail
+    | 'set', property_name, setter_definition_tail;
+
+private_method_definition
+    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], private_identifier, method_definition_tail
+    | 'get', private_identifier, getter_definition_tail
+    | 'set', private_identifier, setter_definition_tail;
+
+method_definition_tail
+    = [ '?' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+
+getter_definition_tail
+    = '(', ')', [ return_type_annotation ], '{', [ function_body ], '}';
+
+setter_definition_tail
+    = '(', parameter_list, ')', '{', [ function_body ], '}';
 
 index_member_declaration
     = [ 'readonly' ], '[', binding_identifier, ':', ( 'string'
