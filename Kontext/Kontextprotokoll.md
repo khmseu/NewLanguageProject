@@ -5026,3 +5026,38 @@ Temporary probe files were removed.
 regular-expression validation, ASI, modifier legality, contextual
 restrictions and other static restrictions still require external rules
 or special sequences.
+
+### KP-224 - Correct fields, static blocks and type arguments
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-223 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `a943983`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Class fields now describe optional `?` and
+definite-assignment `!`; the latter requires a type annotation and excludes
+an initializer. Class elements include unmodified static blocks. Type-argument
+lists are nonempty; type-parameter lists retain their separately verified
+empty form. The experimental railroad references were regenerated.
+
+**Belegt / verification:** Focused derivation tests first failed for optional
+fields, static blocks and empty type arguments, then passed. Tests include
+private fields, optional initializers, invalid definite-assignment forms,
+invalid modified static blocks, trailing generic commas and actual call
+arguments. The final focused grammar and railroad run passed 55 tests;
+`npm run typecheck` and `git diff --check` passed. TypeScript 7.0.2 also
+reported TS1263 and TS1264 for the checked invalid definite-assignment forms.
+The derivation evaluator uses stubs and is not a full parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled an abstract method,
+method overload signatures and a constructor overload signature, but the
+corresponding class productions require bodies. It rejected two adjacent
+same-line initialized class fields with TS1005; the current field production
+has an optional semicolon, so the class-element list permits that token
+sequence. Temporary probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, modifier legality, contextual
+restrictions and other static restrictions still depend on external rules
+or special sequences.

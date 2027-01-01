@@ -30,7 +30,7 @@ default_type
     = '=', type;
 
 type_arguments
-    = '<', [ type_argument_list, [ ',' ] ], '>';
+    = '<', type_argument_list, [ ',' ], '>';
 
 type_argument_list
     = type, { ',', type };
@@ -1249,7 +1249,8 @@ class_element_list
 
 (* TypeScript restricts modifier order, combinations and permitted members. *)
 class_element
-    = { 'public'
+    = 'static', block
+    | { 'public'
     | 'private'
     | 'protected'
     | 'readonly'
@@ -1264,7 +1265,9 @@ class_element
     | ';' );
 
 field_definition
-    = ( property_name | private_identifier ), [ type_annotation ], [ initializer ], [ ';' ];
+    = ( property_name | private_identifier ),
+      ( '!', type_annotation | [ '?' ], [ type_annotation ], [ initializer ] ),
+      [ ';' ];
 
 method_definition
     = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, method_definition_tail

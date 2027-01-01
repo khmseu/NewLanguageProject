@@ -370,6 +370,46 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("class_element", ["async", "#secret", "(", ")", "{", "}"], stubs, [1])).toBe(false);
   });
 
+  it("derives optional and definite-assignment class fields", () => {
+    const stubs = {
+      property_name: ["name"], private_identifier: ["#secret"],
+      type_annotation: ["type"], initializer: ["init"],
+    };
+    expect(accepts("field_definition", ["name", "?", "type", ";"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["name", "?", "type", "init", ";"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["name", "!", "type", ";"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["#secret", "!", "type", ";"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["name", "type", "init", ";"], stubs)).toBe(true);
+    expect(accepts("field_definition", ["name", "!", ";"], stubs)).toBe(false);
+    expect(accepts("field_definition", ["name", "!", "type", "init", ";"], stubs)).toBe(false);
+    expect(accepts("field_definition", ["name", "?", "!", "type", ";"], stubs)).toBe(false);
+  });
+
+  it("derives unmodified static blocks inside classes", () => {
+    const stubs = {
+      statement_list_item: ["stmt"], property_name: ["name"], private_identifier: ["#secret"],
+      type_annotation: ["type"], initializer: ["init"], type_parameters: ["types"],
+      parameter_list: ["params"], return_type_annotation: ["result"], function_body: ["body"],
+      index_member_declaration: ["index"],
+    };
+    expect(accepts("class_element", ["static", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["static", "{", "stmt", "stmt", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["public", "static", "{", "}"], stubs)).toBe(false);
+    expect(accepts("class_element", ["static", "{", "stmt"], stubs)).toBe(false);
+  });
+
+  it("requires nonempty type arguments while preserving empty type parameters", () => {
+    const stubs = { type: ["T", "U"], type_parameter: ["P"], assignment_expression: ["arg"] };
+    expect(accepts("type_arguments", ["<", "T", ">"], stubs)).toBe(true);
+    expect(accepts("type_arguments", ["<", "T", ",", "U", ",", ">"], stubs)).toBe(true);
+    expect(accepts("type_arguments", ["<", ">"], stubs)).toBe(false);
+    expect(accepts("type_arguments", ["<", ",", ">"], stubs)).toBe(false);
+    expect(accepts("type_arguments", ["<", "T", ",", ",", ">"], stubs)).toBe(false);
+    expect(accepts("type_parameters", ["<", ">"], stubs)).toBe(true);
+    expect(accepts("arguments", ["<", "T", ">", "(", ")"], stubs)).toBe(true);
+    expect(accepts("arguments", ["<", ">", "(", ")"], stubs)).toBe(false);
+  });
+
   it("does not allow private property names in object literals", () => {
     const stubs = {
       identifier_reference: ["name"], property_name: ["name"], private_identifier: ["#secret"],

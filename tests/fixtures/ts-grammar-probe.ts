@@ -88,6 +88,15 @@ class ClassMemberExample {
   get #value() { return this.#hidden; }
   set #value(value: number) { this.#hidden = value; }
 }
+class FieldAndStaticBlockExample {
+  definite!: string;
+  optional?: number = 1;
+  #privateDefinite!: number;
+  static count = 0;
+  static { this.count++; }
+}
+const explicitTypeArgument = identity<number>(1);
+type EmptyTypeParameters<> = string;
 let assigned = 0;
 ({ assigned = 1 } = { assigned: 2 });
 let nested = 0;
