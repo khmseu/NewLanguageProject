@@ -402,9 +402,11 @@ enum_member
     = property_name
     | property_name, '=', enum_value;
 
+(* TypeScript additionally constrains enum initializer expressions by context. *)
 enum_value
     = literal
     | identifier
+    | assignment_expression
     | enum_value, binary_expression_operator, enum_value;
 
 binary_expression_operator
@@ -451,7 +453,7 @@ export_assignment
     = 'export', '=', assignment_expression, semicolon;
 
 import_require_declaration
-    = 'import', binding_identifier, '=', 'require', '(', string_literal, ')', semicolon;
+    = 'import', [ 'type' ], binding_identifier, '=', 'require', '(', string_literal, ')', semicolon;
 
 (* 6. Ambient declarations *)
 ambient_declaration
@@ -1254,6 +1256,7 @@ class_element_list
 class_element
     = 'static', block
     | class_member_modifiers, ( field_definition
+    | auto_accessor_definition
     | method_definition
     | private_method_definition
     | class_method_signature
@@ -1261,6 +1264,7 @@ class_element
     | 'constructor', '(', [ parameter_list ], ')', ( '{', [ function_body ], '}' | semicolon )
     | ';' )
     | decorator_list, class_member_modifiers, ( field_definition
+    | auto_accessor_definition
     | method_definition
     | private_method_definition );
 
@@ -1277,6 +1281,11 @@ class_member_modifiers
 field_definition
     = ( property_name | private_identifier ),
       ( '!', type_annotation | [ '?' ], [ type_annotation ], [ initializer ] ),
+      semicolon;
+
+auto_accessor_definition
+    = 'accessor', ( property_name | private_identifier ),
+      ( '!', type_annotation | [ type_annotation ], [ initializer ] ),
       semicolon;
 
 (* Bodyless signatures are subject to TypeScript's abstract, ambient and

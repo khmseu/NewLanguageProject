@@ -201,6 +201,62 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("derives type-only require imports without extending qualified aliases", () => {
+    const stubs = {
+      binding_identifier: ["name", "type"], string_literal: ["module"],
+      entity_name: ["qualified"],
+    };
+    expect(accepts("import_require_declaration", ["import", "type", "name", "=", "require", "(", "module", ")", ";"], stubs)).toBe(true);
+    expect(accepts("import_require_declaration", ["import", "type", "=", "require", "(", "module", ")", ";"], stubs)).toBe(true);
+    expect(accepts("import_alias_declaration", ["import", "type", "name", "=", "qualified", ";"], stubs)).toBe(false);
+    expect(accepts("import_require_declaration", ["import", "type", "name", "=", "require", "(", ")", ";"], stubs)).toBe(false);
+  });
+
+  it("derives enum initializer assignment expressions and retains binary enum values", () => {
+    const stubs = {
+      property_name: ["member"], literal: ["one", "two"], identifier: ["name"],
+      assignment_expression: ["unary", "grouped", "computed"],
+    };
+    for (const expression of ["unary", "grouped", "computed"]) {
+      expect(accepts("enum_member", ["member", "=", expression], stubs)).toBe(true);
+    }
+    expect(accepts("enum_member", ["member", "=", "one", "<<", "two"], stubs)).toBe(true);
+    expect(accepts("enum_member", ["member", "="], stubs)).toBe(false);
+  });
+
+  it("derives unary, parenthesized, and call expressions in enum initializers", () => {
+    const stubs = {
+      property_name: ["member"], literal: ["one", "two"], identifier: ["name"],
+      identifier_reference: ["name"], identifier_name: ["name"], private_identifier: ["#name"],
+      array_literal: ["array"], object_literal: ["object"], function_expression: ["function"],
+      class_expression: ["class"], template_literal: ["template"], regular_expression_literal: ["regex"],
+      arrow_function: ["arrow"], yield_expression: ["yield"], assignment_pattern: ["pattern"],
+      ts_type_assertion: ["assertion"], type: ["type"], const_type: ["consttype"],
+      type_arguments: ["typeargs"], arguments: ["args"], optional_expression: ["optional"],
+      import_call_arguments: ["importargs"],
+    };
+    expect(accepts("enum_member", ["member", "=", "-", "one"], stubs)).toBe(true);
+    expect(accepts("enum_member", ["member", "=", "~", "name"], stubs)).toBe(true);
+    expect(accepts("enum_member", ["member", "=", "(", "one", "<<", "two", ")"], stubs)).toBe(true);
+    expect(accepts("enum_member", ["member", "=", "name", "args"], stubs)).toBe(true);
+    expect(accepts("enum_member", ["member", "=", "(", "one", "<<", ")"], stubs)).toBe(false);
+  });
+
+  it("derives class auto-accessors without permitting optional markers", () => {
+    const stubs = {
+      decorator_list: ["@decorator"], block: ["block"], property_name: ["name"],
+      private_identifier: ["#secret"], type_annotation: ["type"], initializer: ["init"],
+      type_parameters: ["types"], parameter_list: ["params"], return_type_annotation: ["result"],
+      function_body: ["body"], index_member_declaration: ["index"],
+    };
+    expect(accepts("class_element", ["accessor", "name", "type", "init", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["@decorator", "static", "accessor", "#secret", "init", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["abstract", "accessor", "name", "type", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["accessor", "name", "!", "type", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["accessor", "name", "?", "type", ";"], stubs)).toBe(false);
+    expect(accepts("class_element", ["accessor", "name", "!", "type", "init", ";"], stubs)).toBe(false);
+  });
+
   it("derives ordinary member expressions as well as new expressions", () => {
     const stubs = { member_expression: ["value"], arguments: ["args"] };
     expect(accepts("new_expression", ["value"], stubs)).toBe(true);

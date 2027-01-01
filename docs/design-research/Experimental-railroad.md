@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (288)
+## Production index (289)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -45,6 +45,7 @@ No external references.
 - [`assignment_rest_element`](#assignment_rest_element)
 - [`assignment_rest_property`](#assignment_rest_property)
 - [`attribute_key`](#attribute_key)
+- [`auto_accessor_definition`](#auto_accessor_definition)
 - [`bigint_literal`](#bigint_literal)
 - [`binary_digit`](#binary_digit)
 - [`binary_expression_operator`](#binary_expression_operator)
@@ -4135,27 +4136,34 @@ class junction1,junction3 junction;
 
 [Source production](./Experimental.ebnf)
 
+```text
+TypeScript additionally constrains enum initializer expressions by context.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
 endNode([End])
 node0["literal"]
 node1["identifier"]
-junction2((+))
-node3["enum_value"]
-junction4((+))
-node5["binary_expression_operator"]
-node6["enum_value"]
+node2["assignment_expression"]
+junction3((+))
+node4["enum_value"]
+junction5((+))
+node6["binary_expression_operator"]
+node7["enum_value"]
 startNode --> node0
 node0 --> endNode
 startNode --> node1
 node1 --> endNode
-startNode --> node3
-node3 --> junction2
-junction2 --> node5
-node5 --> junction4
-junction4 --> node6
-node6 --> endNode
+startNode --> node2
+node2 --> endNode
+startNode --> node4
+node4 --> junction3
+junction3 --> node6
+node6 --> junction5
+junction5 --> node7
+node7 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4164,8 +4172,8 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node0,node1,node3,node5,node6 production;
-class junction2,junction4 junction;
+class node0,node1,node2,node4,node6,node7 production;
+class junction3,junction5 junction;
 ```
 
 ## binary_expression_operator
@@ -4521,20 +4529,23 @@ endNode([End])
 junction0((+))
 node1(["import"])
 junction2((+))
-node3["binding_identifier"]
+node3(["type"])
 junction4((+))
-node5(["="])
+node5["binding_identifier"]
 junction6((+))
-node7(["require"])
+node7(["="])
 junction8((+))
-node9(["("])
+node9(["require"])
 junction10((+))
-node11["string_literal"]
+node11(["("])
 junction12((+))
-node13([")"])
-node14["semicolon"]
+node13["string_literal"]
+junction14((+))
+node15([")"])
+node16["semicolon"]
 startNode --> node1
 node1 --> junction0
+junction0 -->|skip| junction2
 junction0 --> node3
 node3 --> junction2
 junction2 --> node5
@@ -4547,8 +4558,10 @@ junction8 --> node11
 node11 --> junction10
 junction10 --> node13
 node13 --> junction12
-junction12 --> node14
-node14 --> endNode
+junction12 --> node15
+node15 --> junction14
+junction14 --> node16
+node16 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4557,9 +4570,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node5,node7,node9,node13 terminal;
-class node3,node11,node14 production;
-class junction0,junction2,junction4,junction6,junction8,junction10,junction12 junction;
+class node1,node3,node7,node9,node11,node15 terminal;
+class node5,node13,node16 production;
+class junction0,junction2,junction4,junction6,junction8,junction10,junction12,junction14 junction;
 ```
 
 ## ambient_declaration
@@ -12204,32 +12217,34 @@ node2["block"]
 junction3((+))
 node4["class_member_modifiers"]
 node5["field_definition"]
-node6["method_definition"]
-node7["private_method_definition"]
-node8["class_method_signature"]
-node9["index_member_declaration"]
-junction10((+))
-node11(["constructor"])
-junction12((+))
-node13(["("])
-junction14((+))
-node15["parameter_list"]
-junction16((+))
-node17([")"])
-junction18((+))
-node19(["{"])
-junction20((+))
-node21["function_body"]
-node22(["}"])
-node23["semicolon"]
-node24([";"])
-junction25((+))
-node26["decorator_list"]
-junction27((+))
-node28["class_member_modifiers"]
-node29["field_definition"]
-node30["method_definition"]
-node31["private_method_definition"]
+node6["auto_accessor_definition"]
+node7["method_definition"]
+node8["private_method_definition"]
+node9["class_method_signature"]
+node10["index_member_declaration"]
+junction11((+))
+node12(["constructor"])
+junction13((+))
+node14(["("])
+junction15((+))
+node16["parameter_list"]
+junction17((+))
+node18([")"])
+junction19((+))
+node20(["{"])
+junction21((+))
+node22["function_body"]
+node23(["}"])
+node24["semicolon"]
+node25([";"])
+junction26((+))
+node27["decorator_list"]
+junction28((+))
+node29["class_member_modifiers"]
+node30["field_definition"]
+node31["auto_accessor_definition"]
+node32["method_definition"]
+node33["private_method_definition"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -12246,36 +12261,40 @@ junction3 --> node8
 node8 --> endNode
 junction3 --> node9
 node9 --> endNode
-junction3 --> node11
-node11 --> junction10
-junction10 --> node13
-node13 --> junction12
-junction12 -->|skip| junction14
-junction12 --> node15
-node15 --> junction14
-junction14 --> node17
-node17 --> junction16
-junction16 --> node19
-node19 --> junction18
-junction18 -->|skip| junction20
-junction18 --> node21
-node21 --> junction20
-junction20 --> node22
-node22 --> endNode
-junction16 --> node23
+junction3 --> node10
+node10 --> endNode
+junction3 --> node12
+node12 --> junction11
+junction11 --> node14
+node14 --> junction13
+junction13 -->|skip| junction15
+junction13 --> node16
+node16 --> junction15
+junction15 --> node18
+node18 --> junction17
+junction17 --> node20
+node20 --> junction19
+junction19 -->|skip| junction21
+junction19 --> node22
+node22 --> junction21
+junction21 --> node23
 node23 --> endNode
-junction3 --> node24
+junction17 --> node24
 node24 --> endNode
-startNode --> node26
-node26 --> junction25
-junction25 --> node28
-node28 --> junction27
-junction27 --> node29
-node29 --> endNode
-junction27 --> node30
+junction3 --> node25
+node25 --> endNode
+startNode --> node27
+node27 --> junction26
+junction26 --> node29
+node29 --> junction28
+junction28 --> node30
 node30 --> endNode
-junction27 --> node31
+junction28 --> node31
 node31 --> endNode
+junction28 --> node32
+node32 --> endNode
+junction28 --> node33
+node33 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -12284,9 +12303,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node11,node13,node17,node19,node22,node24 terminal;
-class node2,node4,node5,node6,node7,node8,node9,node15,node21,node23,node26,node28,node29,node30,node31 production;
-class junction0,junction3,junction10,junction12,junction14,junction16,junction18,junction20,junction25,junction27 junction;
+class node1,node12,node14,node18,node20,node23,node25 terminal;
+class node2,node4,node5,node6,node7,node8,node9,node10,node16,node22,node24,node27,node29,node30,node31,node32,node33 production;
+class junction0,junction3,junction11,junction13,junction15,junction17,junction19,junction21,junction26,junction28 junction;
 ```
 
 ## class_member_modifiers
@@ -12390,6 +12409,58 @@ class startNode,endNode endpoint;
 class node5,node8 terminal;
 class node1,node2,node6,node10,node11,node12 production;
 class junction0,junction3,junction4,junction7,junction9 junction;
+```
+
+## auto_accessor_definition
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1(["accessor"])
+junction2((+))
+node3["property_name"]
+node4["private_identifier"]
+junction5((+))
+junction6((+))
+node7(["!"])
+node8["type_annotation"]
+junction9((+))
+node10["type_annotation"]
+node11["initializer"]
+node12["semicolon"]
+startNode --> node1
+node1 --> junction0
+junction0 --> node3
+node3 --> junction2
+junction0 --> node4
+node4 --> junction2
+junction2 --> node7
+node7 --> junction6
+junction6 --> node8
+node8 --> junction5
+junction2 -->|skip| junction9
+junction2 --> node10
+node10 --> junction9
+junction9 -->|skip| junction5
+junction9 --> node11
+node11 --> junction5
+junction5 --> node12
+node12 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node1,node7 terminal;
+class node3,node4,node8,node10,node11,node12 production;
+class junction0,junction2,junction5,junction6,junction9 junction;
 ```
 
 ## class_method_signature

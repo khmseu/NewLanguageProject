@@ -1,4 +1,19 @@
 // TypeScript compiler checks for examples represented by Experimental.ebnf.
+import type FsProbe = require("node:fs");
+type FsPathProbe = FsProbe.PathLike;
+enum EnumInitializerProbe {
+  Negative = -1,
+  Inverted = ~Negative,
+  Parenthesized = (1 << 2),
+  Computed = (() => 1)(),
+}
+abstract class AbstractAutoAccessorProbe {
+  abstract accessor value: number;
+}
+class AutoAccessorProbe {
+  accessor value!: number;
+  accessor #secret = 1;
+}
 const asserted = <number>(1);
 const frozen = [1] as const;
 type Imported = import("node:fs", { with: { "resolution-mode": "import" } }).PathLike;
@@ -123,6 +138,8 @@ class DecoratedMemberExample {
   method() {}
   @decorateMember
   field = 1;
+  @decorateMember
+  accessor decorated = 1;
   constructor(public readonly name: string) {}
 }
 class ParameterModifierBase { prop = ""; }

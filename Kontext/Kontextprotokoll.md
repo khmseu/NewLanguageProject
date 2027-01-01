@@ -5168,3 +5168,39 @@ file was removed.
 Unicode, regular-expression validation, ASI, ambient-context and modifier
 legality, and other contextual or static restrictions still depend on
 external rules or special sequences.
+
+### KP-228 - Correct type-only imports, enum expressions and auto-accessors
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-227 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `3ad27e5`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Type-only `import = require` is described without
+enabling type-only qualified aliases. Enum values include assignment
+expressions while retaining the existing binary operator helper. Class
+auto-accessors support decorators, modifiers, private names, type annotations,
+initializers and definite-assignment markers; optional markers are excluded.
+Contextual TypeScript restrictions still apply. The experimental railroad
+references were regenerated with 289 productions.
+
+**Belegt / verification:** Focused tests first failed for the three missing
+forms and then passed. Further derivation tests exercise unary, parenthesized
+and call expressions through the expression productions, as well as invalid
+forms. TypeScript 7.0.2 accepted representative fixtures, including an
+abstract and decorated auto-accessor, and rejected an optional auto-accessor
+with TS1276. The grammar and railroad tests passed 70 tests; `npm run
+typecheck` passed. The fixed-point evaluator uses stubs and is not a full
+TypeScript parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 accepted interface index signatures
+with template-literal and union key types and a class index signature with a
+union key type. The corresponding grammar productions only allow the three
+fixed keywords `string`, `number`, and `symbol`. The temporary probe was
+removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.

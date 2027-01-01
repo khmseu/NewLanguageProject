@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 288
-  productions and marks it as the sole root (KP-227).
+  `typescript_source_file` as its entry point. The generated index has 289
+  productions and marks it as the sole root (KP-228).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -76,10 +76,14 @@
   exported namespace import aliases and parenthesized decorator expressions
   are described. Parenthesized decorator expressions remain a complete
   decorator form rather than an unrestricted member-expression prefix.
-- Remaining TypeScript grammar gaps (KP-227, 2027-01-01): type-only
-  `import = require` declarations, unary and parenthesized enum initializers,
-  and class auto-accessors are not described. Representative examples
-  type-check with TypeScript 7.0.2. Unicode sets, regular-expression
+- Type-only imports, enum expressions and auto-accessors (KP-228, 2027-01-01):
+  the KP-227 gaps are addressed with focused derivation tests and TypeScript
+  7.0.2 fixtures. Auto-accessors prohibit the optional marker in the grammar;
+  other modifier and initializer restrictions remain contextual.
+- Remaining TypeScript grammar gaps (KP-228, 2027-01-01): interface and class
+  index signatures only describe `string`, `number`, or `symbol` keys, omitting
+  valid union and template-literal key types. Representative examples type-check
+  with TypeScript 7.0.2. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.
