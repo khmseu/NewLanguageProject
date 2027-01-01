@@ -1150,9 +1150,18 @@ iteration_statement
     | 'while', '(', expression, ')', statement
     | 'for', '(', [ expression
     | 'var', variable_declaration_list
-    | ( 'let' | 'const' ), binding_list ], ';', [ expression ], ';', [ expression ], ')', statement
-    | 'for', [ 'await' ], '(', for_in_or_of_binding, 'of', expression, ')', statement
+    | ( 'let' | 'const' ), binding_list
+    | [ 'await' ], 'using', ? no_line_terminator_here ?, for_using_binding_list ],
+      ';', [ expression ], ';', [ expression ], ')', statement
+    | 'for', [ 'await' ], '(', ( for_in_or_of_binding
+    | [ 'await' ], 'using', ? no_line_terminator_here ?, binding_identifier ), 'of', expression, ')', statement
     | 'for', '(', for_in_or_of_binding, 'in', expression, ')', statement;
+
+for_using_binding_list
+    = for_using_binding, { ',', for_using_binding };
+
+for_using_binding
+    = binding_identifier, [ type_annotation ], initializer;
 
 for_in_or_of_binding
     = left_hand_side_expression
@@ -1187,7 +1196,7 @@ throw_statement
     = 'throw', ? no_line_terminator_here ?, expression, semicolon;
 
 try_statement
-    = 'try', block, ( catch_clause, { catch_clause }, [ finally_clause ]
+    = 'try', block, ( catch_clause, [ finally_clause ]
     | finally_clause );
 
 catch_clause

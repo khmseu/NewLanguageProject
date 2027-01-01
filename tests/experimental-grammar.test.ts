@@ -355,6 +355,39 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("iteration_statement", ["for", "await", "(", "of", "values", ")", "stmt"], stubs)).toBe(false);
   });
 
+  it("derives using declarations in classic and for-of headers only", () => {
+    const stubs = {
+      expression: ["values", "condition"], statement: ["stmt"], variable_declaration_list: ["decl"],
+      binding_list: ["bindings"], binding_identifier: ["resource", "other"], binding_pattern: ["pattern"],
+      left_hand_side_expression: ["target"], assignment_pattern: ["assignment"], type_annotation: ["annotation"],
+      initializer: ["init"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "init", ",", "other", "init", ";", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "annotation", "init", ";", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "await", "using", "resource", "init", ";", "condition", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "await", "using", "resource", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "await", "(", "await", "using", "resource", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "in", "values", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "pattern", "of", "values", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", ";", ";", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "annotation", "of", "values", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "init", "of", "values", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "of", "values", ")", "stmt"], stubs, [3])).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "using", "resource", "init", ";", ";", ")", "stmt"], stubs, [3])).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "await", "using", "resource", "of", "values", ")", "stmt"], stubs, [3])).toBe(true);
+  });
+
+  it("requires exactly one catch before an optional finally", () => {
+    const stubs = { block: ["block"], ts_catch_parameter: ["param"] };
+    expect(accepts("try_statement", ["try", "block", "catch", "block"], stubs)).toBe(true);
+    expect(accepts("try_statement", ["try", "block", "catch", "(", "param", ")", "block", "finally", "block"], stubs)).toBe(true);
+    expect(accepts("try_statement", ["try", "block", "finally", "block"], stubs)).toBe(true);
+    expect(accepts("try_statement", ["try", "block"], stubs)).toBe(false);
+    expect(accepts("try_statement", ["try", "block", "catch", "block", "catch", "block"], stubs)).toBe(false);
+    expect(accepts("try_statement", ["try", "block", "finally", "block", "catch", "block"], stubs)).toBe(false);
+  });
+
   it("connects for headers to lexical and destructuring bindings", () => {
     const stubs = {
       expression: ["values"], statement: ["stmt"], binding_identifier: ["name"],

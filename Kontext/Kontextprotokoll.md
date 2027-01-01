@@ -5238,3 +5238,37 @@ forms. TypeScript rejected a second consecutive `catch` with TS1005, while
 Unicode, regular-expression validation, ASI, ambient-context and modifier
 legality, and other contextual or static restrictions still depend on
 external rules or special sequences.
+
+### KP-230 - Correct resource loop headers and catch clauses
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-229 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `fd4ec09`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Classic loop headers support initialized `using`
+and `await using` binding lists. `for ... of` and `for await ... of` support
+resource bindings without admitting them to `for ... in`; resource bindings
+are identifiers, and the grammar requires no line terminator after `using`.
+`try_statement` now permits one catch at most, with an optional finally.
+TypeScript's surrounding contextual restrictions still apply.
+
+**Belegt / verification:** Focused derivation tests first failed on a missing
+resource loop and an accepted repeated catch, then passed. Coverage includes
+both async resource forms, multiple initialized bindings, line breaks,
+malformed headers, catch/finally order and invalid repeated catches. TypeScript
+7.0.2 fixtures type-check. The grammar and railroad regression run passed 75
+tests; `npm run typecheck` passed. The fixed-point evaluator uses stubs and is
+not a full parser. Diagrams were regenerated with 291 productions.
+
+**Belegt / follow-up:** TypeScript 7.0.2 rejected uninitialized standalone
+`using` and `const` declarations with TS1155, and a standalone `using` binding
+pattern with TS1492. The existing `lexical_declaration` uses `binding_list`
+for these declaration kinds, whose `ts_lexical_binding` permits those forms.
+The temporary compiler probe was removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.

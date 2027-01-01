@@ -96,6 +96,14 @@ for (const key in bindingObject) {}
 async function iterateValues() {
   for await (const item of values) {}
 }
+const disposableResources = [{ [Symbol.dispose]() {} }];
+for (using resource of disposableResources) {}
+for (using resource = disposableResources[0]!, other = disposableResources[0]!; false;) {}
+async function iterateDisposableResources() {
+  for (await using resource of disposableResources) {}
+  for await (await using resource of disposableResources) {}
+  for (await using resource = disposableResources[0]!; false;) {}
+}
 const methodExample = {
   get value(): number { return 1; },
   set value(next: number) {},

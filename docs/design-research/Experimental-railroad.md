@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (289)
+## Production index (291)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -124,6 +124,8 @@ No external references.
 - [`field_definition`](#field_definition)
 - [`finally_clause`](#finally_clause)
 - [`for_in_or_of_binding`](#for_in_or_of_binding)
+- [`for_using_binding`](#for_using_binding)
+- [`for_using_binding_list`](#for_using_binding_list)
 - [`formal_parameter`](#formal_parameter)
 - [`formal_parameter_list`](#formal_parameter_list)
 - [`formal_parameters`](#formal_parameters)
@@ -10952,44 +10954,58 @@ node32(["let"])
 node33(["const"])
 node34["binding_list"]
 junction35((+))
-node36([";"])
+node36(["await"])
 junction37((+))
-node38["expression"]
+node38(["using"])
 junction39((+))
-node40([";"])
-junction41((+))
-node42["expression"]
-junction43((+))
-node44([")"])
-node45["statement"]
+node40["no_line_terminator_here"]
+node41["for_using_binding_list"]
+junction42((+))
+node43([";"])
+junction44((+))
+node45["expression"]
 junction46((+))
-node47(["for"])
+node47([";"])
 junction48((+))
-node49(["await"])
+node49["expression"]
 junction50((+))
-node51(["("])
-junction52((+))
-node53["for_in_or_of_binding"]
-junction54((+))
-node55(["of"])
-junction56((+))
-node57["expression"]
-junction58((+))
-node59([")"])
-node60["statement"]
+node51([")"])
+node52["statement"]
+junction53((+))
+node54(["for"])
+junction55((+))
+node56(["await"])
+junction57((+))
+node58(["("])
+junction59((+))
+node60["for_in_or_of_binding"]
 junction61((+))
-node62(["for"])
+node62(["await"])
 junction63((+))
-node64(["("])
+node64(["using"])
 junction65((+))
-node66["for_in_or_of_binding"]
-junction67((+))
-node68(["in"])
-junction69((+))
-node70["expression"]
-junction71((+))
-node72([")"])
-node73["statement"]
+node66["no_line_terminator_here"]
+node67["binding_identifier"]
+junction68((+))
+node69(["of"])
+junction70((+))
+node71["expression"]
+junction72((+))
+node73([")"])
+node74["statement"]
+junction75((+))
+node76(["for"])
+junction77((+))
+node78(["("])
+junction79((+))
+node80["for_in_or_of_binding"]
+junction81((+))
+node82(["in"])
+junction83((+))
+node84["expression"]
+junction85((+))
+node86([")"])
+node87["statement"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node3
@@ -11031,51 +11047,69 @@ junction24 --> node33
 node33 --> junction31
 junction31 --> node34
 node34 --> junction26
-junction26 --> node36
+junction24 -->|skip| junction35
+junction24 --> node36
 node36 --> junction35
-junction35 -->|skip| junction37
 junction35 --> node38
 node38 --> junction37
 junction37 --> node40
 node40 --> junction39
-junction39 -->|skip| junction41
-junction39 --> node42
-node42 --> junction41
-junction41 --> node44
-node44 --> junction43
-junction43 --> node45
-node45 --> endNode
-startNode --> node47
+junction39 --> node41
+node41 --> junction26
+junction26 --> node43
+node43 --> junction42
+junction42 -->|skip| junction44
+junction42 --> node45
+node45 --> junction44
+junction44 --> node47
 node47 --> junction46
 junction46 -->|skip| junction48
 junction46 --> node49
 node49 --> junction48
 junction48 --> node51
 node51 --> junction50
-junction50 --> node53
-node53 --> junction52
-junction52 --> node55
-node55 --> junction54
-junction54 --> node57
-node57 --> junction56
-junction56 --> node59
-node59 --> junction58
-junction58 --> node60
-node60 --> endNode
-startNode --> node62
+junction50 --> node52
+node52 --> endNode
+startNode --> node54
+node54 --> junction53
+junction53 -->|skip| junction55
+junction53 --> node56
+node56 --> junction55
+junction55 --> node58
+node58 --> junction57
+junction57 --> node60
+node60 --> junction59
+junction57 -->|skip| junction61
+junction57 --> node62
 node62 --> junction61
 junction61 --> node64
 node64 --> junction63
 junction63 --> node66
 node66 --> junction65
-junction65 --> node68
-node68 --> junction67
-junction67 --> node70
-node70 --> junction69
-junction69 --> node72
-node72 --> junction71
-junction71 --> node73
-node73 --> endNode
+junction65 --> node67
+node67 --> junction59
+junction59 --> node69
+node69 --> junction68
+junction68 --> node71
+node71 --> junction70
+junction70 --> node73
+node73 --> junction72
+junction72 --> node74
+node74 --> endNode
+startNode --> node76
+node76 --> junction75
+junction75 --> node78
+node78 --> junction77
+junction77 --> node80
+node80 --> junction79
+junction79 --> node82
+node82 --> junction81
+junction81 --> node84
+node84 --> junction83
+junction83 --> node86
+node86 --> junction85
+junction85 --> node87
+node87 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -11084,9 +11118,80 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node5,node7,node11,node14,node16,node20,node23,node25,node29,node32,node33,node36,node40,node44,node47,node49,node51,node55,node59,node62,node64,node68,node72 terminal;
-class node3,node9,node12,node18,node21,node27,node30,node34,node38,node42,node45,node53,node57,node60,node66,node70,node73 production;
-class junction0,junction2,junction4,junction6,junction8,junction10,junction13,junction15,junction17,junction19,junction22,junction24,junction26,junction28,junction31,junction35,junction37,junction39,junction41,junction43,junction46,junction48,junction50,junction52,junction54,junction56,junction58,junction61,junction63,junction65,junction67,junction69,junction71 junction;
+class node1,node5,node7,node11,node14,node16,node20,node23,node25,node29,node32,node33,node36,node38,node43,node47,node51,node54,node56,node58,node62,node64,node69,node73,node76,node78,node82,node86 terminal;
+class node40,node66 pseudo;
+class node3,node9,node12,node18,node21,node27,node30,node34,node41,node45,node49,node52,node60,node67,node71,node74,node80,node84,node87 production;
+class junction0,junction2,junction4,junction6,junction8,junction10,junction13,junction15,junction17,junction19,junction22,junction24,junction26,junction28,junction31,junction35,junction37,junction39,junction42,junction44,junction46,junction48,junction50,junction53,junction55,junction57,junction59,junction61,junction63,junction65,junction68,junction70,junction72,junction75,junction77,junction79,junction81,junction83,junction85 junction;
+```
+
+## for_using_binding_list
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1["for_using_binding"]
+junction2((+))
+junction3((+))
+junction4((+))
+node5([","])
+node6["for_using_binding"]
+startNode --> node1
+node1 --> junction0
+junction0 -->|zero| endNode
+junction0 --> junction2
+junction2 --> node5
+node5 --> junction4
+junction4 --> node6
+node6 --> junction3
+junction3 -->|repeat| junction2
+junction3 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node5 terminal;
+class node1,node6 production;
+class junction0,junction2,junction3,junction4 junction;
+```
+
+## for_using_binding
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1["binding_identifier"]
+junction2((+))
+node3["type_annotation"]
+node4["initializer"]
+startNode --> node1
+node1 --> junction0
+junction0 -->|skip| junction2
+junction0 --> node3
+node3 --> junction2
+junction2 --> node4
+node4 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node1,node3,node4 production;
+class junction0,junction2 junction;
 ```
 
 ## for_in_or_of_binding
@@ -11530,29 +11635,19 @@ junction2((+))
 node3["block"]
 junction4((+))
 node5["catch_clause"]
-junction6((+))
-junction7((+))
-junction8((+))
-node9["catch_clause"]
-node10["finally_clause"]
-node11["finally_clause"]
+node6["finally_clause"]
+node7["finally_clause"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node3
 node3 --> junction2
 junction2 --> node5
 node5 --> junction4
-junction4 -->|zero| junction6
-junction4 --> junction7
-junction7 --> node9
-node9 --> junction8
-junction8 -->|repeat| junction7
-junction8 --> junction6
-junction6 -->|skip| endNode
-junction6 --> node10
-node10 --> endNode
-junction2 --> node11
-node11 --> endNode
+junction4 -->|skip| endNode
+junction4 --> node6
+node6 --> endNode
+junction2 --> node7
+node7 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -11562,8 +11657,8 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node1 terminal;
-class node3,node5,node9,node10,node11 production;
-class junction0,junction2,junction4,junction6,junction7,junction8 junction;
+class node3,node5,node6,node7 production;
+class junction0,junction2,junction4 junction;
 ```
 
 ## catch_clause

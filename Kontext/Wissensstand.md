@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 289
-  productions and marks it as the sole root (KP-229).
+  `typescript_source_file` as its entry point. The generated index has 291
+  productions and marks it as the sole root (KP-230).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -85,11 +85,14 @@
   and aliased key types. TypeScript's restrictions on permitted key types remain
   contextual. Focused derivations and TypeScript 7.0.2 fixtures cover selected
   valid and malformed cases.
-- Remaining TypeScript grammar gaps (KP-229, 2027-01-01): loop headers omit
-  `using` and `await using` declarations, including resource-management
-  `for ... of` and classic `for` forms accepted by TypeScript 7.0.2.
-  `try_statement` also incorrectly permits multiple catch clauses; TypeScript
-  7.0.2 rejected that form. Unicode sets, regular-expression
+- Resource loops and catch correction (KP-230, 2027-01-01): classic and
+  `for ... of` headers describe `using` and `await using` declarations with
+  dedicated binding restrictions; `try_statement` permits at most one catch.
+  Focused derivations and TypeScript 7.0.2 fixtures cover selected cases.
+- Remaining TypeScript grammar gaps (KP-230, 2027-01-01): standalone `using`
+  declarations allow uninitialized bindings and binding patterns, while
+  standalone `const` declarations allow uninitialized bindings; TypeScript
+  7.0.2 rejected the probed examples. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.
