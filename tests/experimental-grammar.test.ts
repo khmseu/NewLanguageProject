@@ -102,6 +102,9 @@ function accepts(
       if (node.value === "ambient declaration context") {
         return new Set(ambientContext ? [offset] : []);
       }
+      if (node.value === "binding identifier is valid in the current context") {
+        return new Set(["if", "for"].includes(input[offset] ?? "") ? [] : [offset]);
+      }
       if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
         return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
       }
@@ -205,6 +208,98 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("rejects reserved binding names while preserving keyword property names", () => {
+    const stubs = {
+      identifier: ["if", "for", "value"], identifier_name: ["if"],
+      string_literal: ["string"], numeric_literal: ["number"], computed_property_name: ["computed"],
+    };
+    expect(accepts("binding_identifier", ["if"], stubs)).toBe(false);
+    expect(accepts("binding_identifier", ["for"], stubs)).toBe(false);
+    expect(accepts("binding_identifier", ["value"], stubs)).toBe(true);
+    expect(accepts("property_name", ["if"], stubs)).toBe(true);
+  });
+
+  it("requires a same-line extends in conditional types", () => {
+    const stubs = {
+      union_or_intersection_or_primary_type: ["T"], non_conditional_type: ["U"], type: ["A", "B"],
+    };
+    const tokens = ["T", "extends", "U", "?", "A", ":", "B"];
+    expect(accepts("conditional_type", tokens, stubs)).toBe(true);
+    expect(accepts("conditional_type", tokens, stubs, [1])).toBe(false);
+  });
+
+  it("requires same-line type arguments but permits a standalone type name", () => {
+    const stubs = { type_name: ["Name"], type_arguments: ["args"] };
+    expect(accepts("type_reference", ["Name", "args"], stubs)).toBe(true);
+    expect(accepts("type_reference", ["Name", "args"], stubs, [1])).toBe(false);
+    expect(accepts("type_reference", ["Name"], stubs)).toBe(true);
+  });
+
+  it("derives ambient var declarations", () => {
+    const stubs = {
+      declaration: ["decl"], ambient_module_declaration: ["ambientModule"],
+      ambient_global_declaration: ["global"], variable_declaration_list: ["decls"],
+    };
+    expect(accepts("ambient_declaration", ["declare", "var", "decls", ";"], stubs)).toBe(true);
+    expect(accepts("ambient_declaration", ["declare", "var", "decls", "<ASI>"], stubs)).toBe(true);
+  });
+
+  it("connects exported ambient var declarations to export syntax", () => {
+    const stubs = {
+      export_from_clause: ["fromClause"], from_clause: ["from"], with_clause: ["with"],
+      named_exports: ["exports"], variable_statement: ["variable"], declaration: ["decl"],
+      class_declaration: ["class"], function_declaration: ["function"], assignment_expression: ["expression"],
+      interface_declaration: ["interface"], namespace_declaration: ["namespace"], identifier: ["name"],
+      import_alias_declaration: ["alias"], import_require_declaration: ["require"],
+      ambient_module_declaration: ["module"], ambient_global_declaration: ["global"],
+    };
+    expect(accepts("export_declaration", ["export", "declare", "variable"], stubs)).toBe(true);
+  });
+
+  it("derives bodyless ambient string modules without bodyless named namespaces", () => {
+    const moduleStubs = { string_literal: ["module"], identifier: ["name"], namespace_body: ["body"] };
+    expect(accepts("ambient_module_declaration", ["declare", "module", "module", ";"], moduleStubs)).toBe(true);
+    expect(accepts("ambient_module_declaration", ["declare", "module", "module", "<ASI>"], moduleStubs)).toBe(true);
+    expect(accepts("ambient_module_declaration", ["declare", "module", "module", "{", "body", "}"], moduleStubs)).toBe(true);
+    expect(accepts("ambient_module_declaration", ["declare", "module", "name", ";"], moduleStubs)).toBe(false);
+  });
+
+  it("derives decorated class expressions without allowing standalone decorators", () => {
+    const stubs = {
+      decorator_list: ["@decorator"], binding_identifier: ["name"],
+      type_parameters: ["types"], class_heritage: ["heritage"], class_element_list: ["members"],
+    };
+    expect(accepts("class_expression", ["@decorator", "class", "name", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_expression", ["class", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_expression", ["@decorator", "{", "}"], stubs)).toBe(false);
+  });
+
+  it("requires initialized const bindings in classic for headers", () => {
+    const stubs = {
+      expression: ["condition"], assignment_expression: ["values"], statement: ["stmt"],
+      variable_declaration_list: ["decl"], binding_identifier: ["name", "other"],
+      binding_pattern: ["pattern"], initializer: ["init"], type_annotation: ["annotation"],
+      left_hand_side_expression: ["target"], assignment_pattern: ["assignment"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "const", "name", "init", ";", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "const", "name", ";", ";", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "const", "name", "init", ",", "other", ";", ";", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "const", "name", "of", "values", ")", "stmt"], stubs)).toBe(true);
+  });
+
+  it("requires an assignment expression in for-of RHS but permits comma expressions in for-in", () => {
+    const stubs = {
+      assignment_expression: ["left", "right", "grouped"], statement: ["stmt"],
+      variable_declaration_list: ["decl"], binding_list: ["bindings"], binding_identifier: ["name"],
+      binding_pattern: ["pattern"], initializer: ["init"], type_annotation: ["annotation"],
+      left_hand_side_expression: ["target"], assignment_pattern: ["assignment"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "target", "of", "left", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "target", "of", "grouped", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "target", "of", "left", ",", "right", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "(", "target", "in", "left", ",", "right", ")", "stmt"], stubs)).toBe(true);
+  });
+
   it.each([
     { description: "using without initializer", tokens: ["using", "name", ";"] },
     { description: "using binding pattern", tokens: ["using", "pattern", "init", ";"] },
@@ -368,8 +463,8 @@ describe("experimental TypeScript grammar derivations", () => {
 
   it("derives classic lexical and iteration-target for loops", () => {
     const stubs = {
-      expression: ["expr", "values"], statement: ["stmt"],
-      variable_declaration_list: ["varDecl"], binding_list: ["bindings"],
+      expression: ["expr", "values"], assignment_expression: ["values"], statement: ["stmt"],
+      variable_declaration_list: ["varDecl"], binding_list: ["bindings"], initialized_binding_list: ["bindings"],
       binding_identifier: ["name"], binding_pattern: ["pattern"],
       left_hand_side_expression: ["target"], type_annotation: ["annotation"],
     };
@@ -383,7 +478,7 @@ describe("experimental TypeScript grammar derivations", () => {
 
   it("derives for-await-of but not for-await-in", () => {
     const stubs = {
-      expression: ["values"], statement: ["stmt"], variable_declaration_list: ["decl"],
+      expression: ["values"], assignment_expression: ["values"], statement: ["stmt"], variable_declaration_list: ["decl"],
       binding_list: ["bindings"], binding_identifier: ["name"], binding_pattern: ["pattern"],
       left_hand_side_expression: ["target"], type_annotation: ["annotation"],
     };
@@ -395,7 +490,7 @@ describe("experimental TypeScript grammar derivations", () => {
 
   it("derives using declarations in classic and for-of headers only", () => {
     const stubs = {
-      expression: ["values", "condition"], statement: ["stmt"], variable_declaration_list: ["decl"],
+      expression: ["values", "condition"], assignment_expression: ["values"], statement: ["stmt"], variable_declaration_list: ["decl"],
       binding_list: ["bindings"], binding_identifier: ["resource", "other"], binding_pattern: ["pattern"],
       left_hand_side_expression: ["target"], assignment_pattern: ["assignment"], type_annotation: ["annotation"],
       initializer: ["init"],
@@ -428,7 +523,7 @@ describe("experimental TypeScript grammar derivations", () => {
 
   it("connects for headers to lexical and destructuring bindings", () => {
     const stubs = {
-      expression: ["values"], statement: ["stmt"], binding_identifier: ["name"],
+      expression: ["values"], assignment_expression: ["values"], statement: ["stmt"], binding_identifier: ["name"],
       left_hand_side_expression: ["target"], property_name: ["key"],
       initializer: ["init"], type_annotation: ["annotation"],
     };
@@ -734,7 +829,7 @@ describe("experimental TypeScript grammar derivations", () => {
 
   it("derives destructuring assignment targets in for-of", () => {
     const stubs = {
-      conditional_expression: ["value"], left_hand_side_expression: ["target"],
+      conditional_expression: ["value", "values"], left_hand_side_expression: ["target"],
       identifier_reference: ["x"], property_name: ["key"], assignment_operator: ["op"],
       arrow_function: ["arrow"], yield_expression: ["yield"], statement: ["stmt"],
       expression: ["values"], variable_declaration_list: ["decl"], binding_list: ["bindings"],

@@ -5341,3 +5341,42 @@ TSX handling, which the experimental EBNF does not describe; including TSX is
 not yet an agreed requirement. TypeScript 7.1 draft grammar, native parser
 `main` and the installed TypeScript 7.0.2 need not match exactly. Existing
 contextual, Unicode, regex and ASI limitations remain.
+
+### KP-233 - Correct parser-comparison findings
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-232
+  findings, and another check and report.
+- Status: previous staged changes committed as `c0c5f59`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Grammar now represents `declare var`, bodyless
+ambient string modules and decorated class expressions. Classic `const` loop
+bindings require initializers, `for ... of` uses an assignment expression,
+and conditional `extends` and reference type arguments enforce their respective
+no-line-terminator conditions. Binding identifiers use an external
+context-sensitive predicate covering reserved words and escaped spellings;
+the evaluator models only selected examples, not full lexical semantics.
+TSX was not added because its inclusion remains unconfirmed.
+
+**Belegt / verification:** Eight focused derivation tests first failed for the
+identified gaps, then passed. Broader regression tests initially exposed
+stubs tied to the old loop productions; those stubs were updated, and the
+NodeNext ambient-module fixture was adjusted to an existing module after a
+TS2664 diagnostic. The final grammar and railroad run passed 90 tests;
+`npm run typecheck` passed. TypeScript 7.0.2 checked representative fixtures.
+Diagrams were regenerated with 293 productions. Fixed-point tests use stubs,
+so they do not prove whole-grammar conformance or implement the predicates.
+
+**Belegt / follow-up:** TypeScript 7.0.2 rejected a reserved `if` expression
+identifier with TS1109; `identifier_reference` still derives unrestricted
+`identifier`. A probe with `type Broken = string` followed by `[]` on the next
+line showed `Broken` remained `string` (assigning an array gave TS2322);
+`array_type` currently permits that line break within the type. The inspected
+native parser revision also stops postfix type parsing at a line break
+(`tsc/internal/parser/parser.go`, revision `89f33179`, lines 2861-2889).
+Temporary probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit. TSX scope,
+reserved-word context, Unicode, regular-expression validation, ASI, ambient
+context and other contextual or static restrictions remain unresolved.

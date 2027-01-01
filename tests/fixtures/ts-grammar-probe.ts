@@ -19,6 +19,8 @@ const frozen = [1] as const;
 type Imported = import("node:fs", { with: { "resolution-mode": "import" } }).PathLike;
 const typedArrow = (x: number): number => x;
 declare const source: { value?: string } | undefined;
+declare var ambientVarProbe: number;
+export declare var exportedVarProbe: string;
 declare const ambientLiteralProbe = 1;
 declare namespace AmbientConstProbe {
   const member: number;
@@ -97,6 +99,8 @@ for (const [left, right] of [[1, 2]]) {}
 let current: number;
 for (current of values) {}
 for (const key in bindingObject) {}
+for (const fixed = 1; fixed < 0;) {}
+for (const item of (consumeAll(), values)) {}
 async function iterateValues() {
   for await (const item of values) {}
 }
@@ -155,6 +159,7 @@ class SemicolonlessFieldExample {
   second = 2
 }
 function decorateMember(_value: unknown, _context: unknown) {}
+const DecoratedClassExpressionProbe = @decorateMember class {};
 class DecoratedMemberExample {
   @decorateMember
   method() {}

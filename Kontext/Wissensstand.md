@@ -98,13 +98,16 @@
   This targeted comparison is not exhaustive and separates parser recovery
   from later compiler diagnostics; representative probes used installed
   TypeScript 7.0.2, not a build of that upstream revision.
-- Remaining TypeScript grammar gaps (KP-231/232, 2027-01-01): classic `for`
-  headers allow uninitialized `const` bindings; `for ... of` accepts an
-  unparenthesized comma expression; and optional no-line-terminator predicates
-  permit line breaks before conditional-type `extends` and type arguments.
-  Binding identifiers do not exclude reserved words. Valid `declare var`,
-  bodyless ambient string-module declarations and decorated class expressions
-  are omitted. TSX parsing exists upstream but is outside the described
+- Parser-comparison corrections (KP-233, 2027-01-01): the KP-232 gaps are
+  addressed for ambient vars and string modules, decorated class expressions,
+  classic `const` and `for ... of` headers, and line breaks in conditional
+  and reference types. Binding identifiers use an external context-sensitive
+  predicate; the fixed-point tests symbolically model selected reserved words,
+  not the full reserved-word or Unicode-escape rules.
+- Remaining TypeScript grammar gaps (KP-233, 2027-01-01): `identifier_reference`
+  still permits reserved words; the optional no-line-terminator condition in
+  `array_type` can join brackets across a line break that TypeScript parses
+  separately. TSX parsing exists upstream but is outside the described
   experimental grammar; whether to include it is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not

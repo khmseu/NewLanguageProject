@@ -43,7 +43,7 @@ type
     | conditional_type;
 
 conditional_type
-    = union_or_intersection_or_primary_type, [ ? no_line_terminator_here ? ], 'extends', non_conditional_type, '?', type, ':', type;
+    = union_or_intersection_or_primary_type, ? no_line_terminator_here ?, 'extends', non_conditional_type, '?', type, ':', type;
 
 non_conditional_type
     = union_or_intersection_or_primary_type
@@ -89,7 +89,7 @@ predefined_type
     | 'undefined';
 
 type_reference
-    = type_name, [ ? no_line_terminator_here ? ], [ type_arguments ];
+    = type_name, [ ? no_line_terminator_here ?, type_arguments ];
 
 type_name
     = identifier
@@ -459,12 +459,13 @@ import_require_declaration
 (* 6. Ambient declarations *)
 ambient_declaration
     = 'declare', declaration
+    | 'declare', variable_statement
     | ambient_module_declaration
     | ambient_global_declaration;
 
 ambient_module_declaration
-    = 'declare', 'module', ( string_literal
-    | identifier ), '{', namespace_body, '}';
+    = 'declare', 'module', ( string_literal, ( '{', namespace_body, '}' | semicolon )
+    | identifier, '{', namespace_body, '}' );
 
 ambient_global_declaration
     = 'declare', 'global', '{', namespace_body, '}';
@@ -519,10 +520,11 @@ identifier_part_character
     | ? Unicode U+200C ?
     | ? Unicode U+200D ?;
 
+(* The predicate excludes reserved words after decoding identifier escapes and
+   applies the contextual await, yield and strict-mode binding restrictions. *)
 binding_identifier
-    = identifier
-    | 'await'
-    | 'yield';
+    = ? binding identifier is valid in the current context ?,
+      ( identifier | 'await' | 'yield' );
 
 identifier_reference
     = identifier
@@ -1150,11 +1152,12 @@ iteration_statement
     | 'while', '(', expression, ')', statement
     | 'for', '(', [ expression
     | 'var', variable_declaration_list
-    | ( 'let' | 'const' ), binding_list
+    | 'let', binding_list
+    | 'const', initialized_binding_list
     | [ 'await' ], 'using', ? no_line_terminator_here ?, for_using_binding_list ],
       ';', [ expression ], ';', [ expression ], ')', statement
     | 'for', [ 'await' ], '(', ( for_in_or_of_binding
-    | [ 'await' ], 'using', ? no_line_terminator_here ?, binding_identifier ), 'of', expression, ')', statement
+    | [ 'await' ], 'using', ? no_line_terminator_here ?, binding_identifier ), 'of', assignment_expression, ')', statement
     | 'for', '(', for_in_or_of_binding, 'in', expression, ')', statement;
 
 (* Also used by standalone resource declarations. *)
@@ -1263,7 +1266,7 @@ class_declaration
     = [ decorator_list ], [ 'abstract' ], 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
 
 class_expression
-    = 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
+    = [ decorator_list ], 'class', [ binding_identifier ], [ type_parameters ], [ class_heritage ], '{', [ class_element_list ], '}';
 
 class_heritage
     = [ 'extends', left_hand_side_expression ], [ 'implements', heritage_expression_list ];
