@@ -134,6 +134,24 @@ namespace ExecutableNamespace {
   count++;
   export var total = count;
 }
+namespace AliasRootExample {
+  export namespace Inner { export class Item {} }
+}
+namespace AliasScopeExample {
+  import Local = AliasRootExample.Inner;
+  export import Shared = AliasRootExample.Inner;
+  export const item = new Local.Item();
+}
+function decoratorFactoryExample() { return decorateMember; }
+const decoratorHolderExample = { decorateMember };
+class ParenthesizedDecoratorExample {
+  @(decorateMember)
+  first() {}
+  @(decoratorFactoryExample())
+  second() {}
+  @(decoratorHolderExample.decorateMember)
+  third() {}
+}
 const explicitTypeArgument = identity<number>(1);
 type EmptyTypeParameters<> = string;
 let assigned = 0;

@@ -3669,6 +3669,13 @@ node2["decorator_member_expression"]
 junction3((+))
 node4(["@"])
 node5["decorator_call_expression"]
+junction6((+))
+node7(["@"])
+junction8((+))
+node9(["("])
+junction10((+))
+node11["expression"]
+node12([")"])
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -3677,6 +3684,14 @@ startNode --> node4
 node4 --> junction3
 junction3 --> node5
 node5 --> endNode
+startNode --> node7
+node7 --> junction6
+junction6 --> node9
+node9 --> junction8
+junction8 --> node11
+node11 --> junction10
+junction10 --> node12
+node12 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -3685,9 +3700,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node4 terminal;
-class node2,node5 production;
-class junction0,junction3 junction;
+class node1,node4,node7,node9,node12 terminal;
+class node2,node5,node11 production;
+class junction0,junction3,junction6,junction8,junction10 junction;
 ```
 
 ## decorator_member_expression
@@ -4329,13 +4344,16 @@ startNode([Start])
 endNode([End])
 node0["declaration"]
 node1["statement"]
-node2["export_namespace_element"]
+node2["import_alias_declaration"]
+node3["export_namespace_element"]
 startNode --> node0
 node0 --> endNode
 startNode --> node1
 node1 --> endNode
 startNode --> node2
 node2 --> endNode
+startNode --> node3
+node3 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4344,7 +4362,7 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node0,node1,node2 production;
+class node0,node1,node2,node3 production;
 ```
 
 ## export_namespace_element
@@ -4359,12 +4377,15 @@ junction0((+))
 node1(["export"])
 node2["declaration"]
 node3["variable_statement"]
+node4["import_alias_declaration"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
 node2 --> endNode
 junction0 --> node3
 node3 --> endNode
+junction0 --> node4
+node4 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4374,7 +4395,7 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node1 terminal;
-class node2,node3 production;
+class node2,node3,node4 production;
 class junction0 junction;
 ```
 

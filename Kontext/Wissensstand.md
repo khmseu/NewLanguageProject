@@ -23,7 +23,7 @@
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
   `typescript_source_file` as its entry point. The generated index has 288
-  productions and marks it as the sole root (KP-226).
+  productions and marks it as the sole root (KP-227).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -72,12 +72,17 @@
   class member decorators, ordered combinations of parameter-property
   modifiers, and executable namespace statements are described. Ambient
   namespaces still require contextual validation to prohibit statements.
-- Remaining TypeScript grammar gaps (KP-226, 2027-01-01): local and exported
-  import aliases inside namespaces and parenthesized decorator expressions
-  are not described. Representative examples type-check with TypeScript 7.0.2.
-  Unicode sets, regular-expression validation, semicolon insertion and other
-  contextual or static restrictions still rely on external rules or special
-  sequences. Completeness has not been established.
+- Namespace-alias and decorator corrections (KP-227, 2027-01-01): local and
+  exported namespace import aliases and parenthesized decorator expressions
+  are described. Parenthesized decorator expressions remain a complete
+  decorator form rather than an unrestricted member-expression prefix.
+- Remaining TypeScript grammar gaps (KP-227, 2027-01-01): type-only
+  `import = require` declarations, unary and parenthesized enum initializers,
+  and class auto-accessors are not described. Representative examples
+  type-check with TypeScript 7.0.2. Unicode sets, regular-expression
+  validation, semicolon insertion and other contextual or static restrictions
+  still rely on external rules or special sequences. Completeness has not
+  been established.
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

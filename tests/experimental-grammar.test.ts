@@ -396,6 +396,16 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("class_element", ["@", "mark", "constructor", "(", ")", ";"], stubs)).toBe(false);
   });
 
+  it("derives parenthesized decorator expressions without permitting unparenthesized continuations", () => {
+    const stubs = { identifier: ["mark", "member"], expression: ["expr"], arguments: ["args"] };
+    expect(accepts("decorator", ["@", "(", "expr", ")"], stubs)).toBe(true);
+    expect(accepts("decorator", ["@", "mark"], stubs)).toBe(true);
+    expect(accepts("decorator", ["@", "mark", ".", "member", "args"], stubs)).toBe(true);
+    expect(accepts("decorator", ["@", "(", ")"], stubs)).toBe(false);
+    expect(accepts("decorator", ["@", "(", "expr", ")", ".", "member"], stubs)).toBe(false);
+    expect(accepts("decorator", ["@", "(", "expr", ")", "args"], stubs)).toBe(false);
+  });
+
   it("derives ordered combinations of parameter-property modifiers", () => {
     const stubs = {
       decorator_list: ["@decorator"], binding_identifier_or_pattern: ["name"],
@@ -430,6 +440,27 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("namespace_body", ["expr", ";"], stubs)).toBe(true);
     expect(accepts("namespace_body", ["expr", "<ASI>"], stubs)).toBe(true);
     expect(accepts("namespace_body", ["expr"], stubs)).toBe(false);
+  });
+
+  it("derives local and exported namespace import aliases", () => {
+    const stubs = {
+      declaration: ["decl"], statement: ["stmt"], variable_statement: ["var"],
+      binding_identifier: ["local", "shared", "type"], entity_name: ["qualified"],
+    };
+    expect(accepts("namespace_body", ["import", "local", "=", "qualified", ";"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["export", "import", "shared", "=", "qualified", ";"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["import", "local", "=", "qualified", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["import", "local", "=", "qualified"], stubs)).toBe(false);
+    expect(accepts("namespace_body", ["import", "type", "local", "=", "qualified", ";"], stubs)).toBe(false);
+    expect(accepts("namespace_body", ["export", "export", "import", "shared", "=", "qualified", ";"], stubs)).toBe(false);
+  });
+
+  it("connects namespace aliases to qualified entity names", () => {
+    const stubs = {
+      declaration: ["decl"], statement: ["stmt"], variable_statement: ["var"],
+      binding_identifier: ["local"], namespace_name: ["root"], identifier_reference: ["inner"],
+    };
+    expect(accepts("namespace_body", ["import", "local", "=", "root", ".", "inner", ";"], stubs)).toBe(true);
   });
 
   it("derives bodyless class signatures without allowing bodyless object methods", () => {

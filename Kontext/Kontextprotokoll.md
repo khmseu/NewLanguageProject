@@ -5133,3 +5133,38 @@ example. Temporary probe files were removed.
 Unicode, regular-expression validation, ASI, ambient-context and modifier
 legality, and other contextual or static restrictions still depend on
 external rules or special sequences.
+
+### KP-227 - Correct namespace aliases and decorator expressions
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-226 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `febe638`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Namespace bodies now include local and exported
+import aliases. Decorators accept a complete parenthesized expression without
+turning that form into an unrestricted member-expression prefix. TypeScript
+7.0.2 rejected `@(holder).decorator` with TS1497 and rejected type-only
+qualified import aliases with TS1392. The experimental railroad references
+were regenerated with 288 productions.
+
+**Belegt / verification:** Focused derivation tests first failed for
+parenthesized decorators and local and qualified namespace aliases, then
+passed. Tests cover exported aliases, explicit and inserted semicolons,
+invalid type-only qualified aliases, missing separators and invalid
+decorator continuations. The final focused grammar and railroad run passed
+66 tests; `npm run typecheck` and `git diff --check` passed. The evaluator
+uses stubs and is not a full parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled
+`import type Fs = require("node:fs")`, unary and parenthesized enum initializers,
+and an `accessor` class field. Inspection shows the corresponding rules omit
+the `type` modifier, those enum-expression forms and auto-accessor syntax.
+The standalone compiler probe used the existing Node typings; its temporary
+file was removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.

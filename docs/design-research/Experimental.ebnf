@@ -359,7 +359,8 @@ decorator_list
 
 decorator
     = '@', decorator_member_expression
-    | '@', decorator_call_expression;
+    | '@', decorator_call_expression
+    | '@', '(', expression, ')';
 
 decorator_member_expression
     = identifier
@@ -433,10 +434,11 @@ namespace_body
 namespace_element
     = declaration
     | statement
+    | import_alias_declaration
     | export_namespace_element;
 
 export_namespace_element
-    = 'export', ( declaration | variable_statement );
+    = 'export', ( declaration | variable_statement | import_alias_declaration );
 
 import_alias_declaration
     = 'import', binding_identifier, '=', entity_name, semicolon;
