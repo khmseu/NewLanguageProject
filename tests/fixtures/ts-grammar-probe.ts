@@ -117,6 +117,23 @@ class SemicolonlessFieldExample {
   first = 1
   second = 2
 }
+function decorateMember(_value: unknown, _context: unknown) {}
+class DecoratedMemberExample {
+  @decorateMember
+  method() {}
+  @decorateMember
+  field = 1;
+  constructor(public readonly name: string) {}
+}
+class ParameterModifierBase { prop = ""; }
+class ParameterModifierDerived extends ParameterModifierBase {
+  constructor(public override readonly prop: string) { super(); }
+}
+namespace ExecutableNamespace {
+  let count = 0;
+  count++;
+  export var total = count;
+}
 const explicitTypeArgument = identity<number>(1);
 type EmptyTypeParameters<> = string;
 let assigned = 0;

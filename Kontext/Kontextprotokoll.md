@@ -5096,3 +5096,40 @@ files were removed.
 Unicode, regular-expression validation, ASI, modifier legality, contextual
 restrictions and other static restrictions still depend on external rules
 or special sequences.
+
+### KP-226 - Correct decorators, parameters and namespaces
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-225 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `4aa09f2`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Class fields, methods and accessors can have
+decorators without permitting decorated constructors or static blocks.
+Parameter-property modifiers support ordered access, `override` and `readonly`
+combinations. Namespace bodies admit ordinary statements and exported variable
+declarations without accepting arbitrary exported statements. Ambient
+namespaces still need contextual restrictions on executable statements.
+The experimental railroad references were regenerated with 288 productions.
+
+**Belegt / verification:** Focused derivation tests first failed for class
+member decorators, combined parameter modifiers and namespace statements,
+then passed. Tests cover multiple decorator productions, modifier ordering,
+namespace expression statements and invalid decorated or exported forms.
+The final focused grammar and railroad run passed 63 tests; `npm run typecheck`
+and `git diff --check` passed. TypeScript 7.0.2 also accepted representative
+modifier combinations and rejected `readonly override` with TS1029. The
+derivation evaluator uses stubs and is not a full parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled both local and exported
+namespace import aliases and a parenthesized decorator `@(mark)`. Inspection
+shows namespace elements omit the import-alias productions and decorators
+cannot begin with a parenthesized expression. A separate internal `module`
+probe produced TS1540 in TypeScript 7.0.2 and is not counted as a valid
+example. Temporary probe files were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.

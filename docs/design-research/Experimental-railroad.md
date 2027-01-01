@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (287)
+## Production index (288)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -74,6 +74,7 @@ No external references.
 - [`class_element_list`](#class_element_list)
 - [`class_expression`](#class_expression)
 - [`class_heritage`](#class_heritage)
+- [`class_member_modifiers`](#class_member_modifiers)
 - [`class_method_signature`](#class_method_signature)
 - [`coalesce_expression`](#coalesce_expression)
 - [`computed_property_name`](#computed_property_name)
@@ -3579,18 +3580,36 @@ class junction0,junction2,junction4,junction6 junction;
 flowchart LR
 startNode([Start])
 endNode([End])
-node0(["public"])
-node1(["private"])
-node2(["protected"])
-node3(["readonly"])
-startNode --> node0
-node0 --> endNode
+junction0((+))
+node1(["public"])
+node2(["private"])
+node3(["protected"])
+junction4((+))
+node5(["override"])
+node6(["readonly"])
+junction7((+))
+node8(["override"])
+node9(["readonly"])
+node10(["readonly"])
 startNode --> node1
-node1 --> endNode
+node1 --> junction0
 startNode --> node2
-node2 --> endNode
+node2 --> junction0
 startNode --> node3
-node3 --> endNode
+node3 --> junction0
+junction0 -->|skip| junction4
+junction0 --> node5
+node5 --> junction4
+junction4 -->|skip| endNode
+junction4 --> node6
+node6 --> endNode
+startNode --> node8
+node8 --> junction7
+junction7 -->|skip| endNode
+junction7 --> node9
+node9 --> endNode
+startNode --> node10
+node10 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -3599,7 +3618,8 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node0,node1,node2,node3 terminal;
+class node1,node2,node3,node5,node6,node8,node9,node10 terminal;
+class junction0,junction4,junction7 junction;
 ```
 
 ## decorator_list
@@ -4270,6 +4290,10 @@ class junction0,junction2,junction3,junction4 junction;
 
 [Source production](./Experimental.ebnf)
 
+```text
+Ambient namespace bodies cannot contain executable statements.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -4304,11 +4328,14 @@ flowchart LR
 startNode([Start])
 endNode([End])
 node0["declaration"]
-node1["export_namespace_element"]
+node1["statement"]
+node2["export_namespace_element"]
 startNode --> node0
 node0 --> endNode
 startNode --> node1
 node1 --> endNode
+startNode --> node2
+node2 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4317,7 +4344,7 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node0,node1 production;
+class node0,node1,node2 production;
 ```
 
 ## export_namespace_element
@@ -4330,11 +4357,14 @@ startNode([Start])
 endNode([End])
 junction0((+))
 node1(["export"])
-node2["namespace_element"]
+node2["declaration"]
+node3["variable_statement"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
 node2 --> endNode
+junction0 --> node3
+node3 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -4344,7 +4374,7 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node1 terminal;
-class node2 production;
+class node2,node3 production;
 class junction0 junction;
 ```
 
@@ -12151,90 +12181,80 @@ junction0((+))
 node1(["static"])
 node2["block"]
 junction3((+))
-junction4((+))
-junction5((+))
-node6(["public"])
-node7(["private"])
-node8(["protected"])
-node9(["readonly"])
-node10(["abstract"])
-node11(["static"])
-node12(["declare"])
-node13(["override"])
-node14["field_definition"]
-node15["method_definition"]
-node16["private_method_definition"]
-node17["class_method_signature"]
-node18["index_member_declaration"]
-junction19((+))
-node20(["constructor"])
-junction21((+))
-node22(["("])
-junction23((+))
-node24["parameter_list"]
+node4["class_member_modifiers"]
+node5["field_definition"]
+node6["method_definition"]
+node7["private_method_definition"]
+node8["class_method_signature"]
+node9["index_member_declaration"]
+junction10((+))
+node11(["constructor"])
+junction12((+))
+node13(["("])
+junction14((+))
+node15["parameter_list"]
+junction16((+))
+node17([")"])
+junction18((+))
+node19(["{"])
+junction20((+))
+node21["function_body"]
+node22(["}"])
+node23["semicolon"]
+node24([";"])
 junction25((+))
-node26([")"])
+node26["decorator_list"]
 junction27((+))
-node28(["{"])
-junction29((+))
-node30["function_body"]
-node31(["}"])
-node32["semicolon"]
-node33([";"])
+node28["class_member_modifiers"]
+node29["field_definition"]
+node30["method_definition"]
+node31["private_method_definition"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
 node2 --> endNode
-startNode -->|zero| junction3
-startNode --> junction4
-junction4 --> node6
-node6 --> junction5
-junction4 --> node7
-node7 --> junction5
-junction4 --> node8
-node8 --> junction5
-junction4 --> node9
-node9 --> junction5
-junction4 --> node10
-node10 --> junction5
-junction4 --> node11
-node11 --> junction5
-junction4 --> node12
-node12 --> junction5
-junction4 --> node13
-node13 --> junction5
-junction5 -->|repeat| junction4
-junction5 --> junction3
-junction3 --> node14
-node14 --> endNode
-junction3 --> node15
-node15 --> endNode
-junction3 --> node16
-node16 --> endNode
-junction3 --> node17
-node17 --> endNode
-junction3 --> node18
-node18 --> endNode
-junction3 --> node20
-node20 --> junction19
-junction19 --> node22
-node22 --> junction21
-junction21 -->|skip| junction23
-junction21 --> node24
-node24 --> junction23
-junction23 --> node26
+startNode --> node4
+node4 --> junction3
+junction3 --> node5
+node5 --> endNode
+junction3 --> node6
+node6 --> endNode
+junction3 --> node7
+node7 --> endNode
+junction3 --> node8
+node8 --> endNode
+junction3 --> node9
+node9 --> endNode
+junction3 --> node11
+node11 --> junction10
+junction10 --> node13
+node13 --> junction12
+junction12 -->|skip| junction14
+junction12 --> node15
+node15 --> junction14
+junction14 --> node17
+node17 --> junction16
+junction16 --> node19
+node19 --> junction18
+junction18 -->|skip| junction20
+junction18 --> node21
+node21 --> junction20
+junction20 --> node22
+node22 --> endNode
+junction16 --> node23
+node23 --> endNode
+junction3 --> node24
+node24 --> endNode
+startNode --> node26
 node26 --> junction25
 junction25 --> node28
 node28 --> junction27
-junction27 -->|skip| junction29
+junction27 --> node29
+node29 --> endNode
 junction27 --> node30
-node30 --> junction29
-junction29 --> node31
+node30 --> endNode
+junction27 --> node31
 node31 --> endNode
-junction25 --> node32
-node32 --> endNode
-junction3 --> node33
-node33 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -12243,9 +12263,59 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node6,node7,node8,node9,node10,node11,node12,node13,node20,node22,node26,node28,node31,node33 terminal;
-class node2,node14,node15,node16,node17,node18,node24,node30,node32 production;
-class junction0,junction3,junction4,junction5,junction19,junction21,junction23,junction25,junction27,junction29 junction;
+class node1,node11,node13,node17,node19,node22,node24 terminal;
+class node2,node4,node5,node6,node7,node8,node9,node15,node21,node23,node26,node28,node29,node30,node31 production;
+class junction0,junction3,junction10,junction12,junction14,junction16,junction18,junction20,junction25,junction27 junction;
+```
+
+## class_member_modifiers
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+junction1((+))
+node2(["public"])
+node3(["private"])
+node4(["protected"])
+node5(["readonly"])
+node6(["abstract"])
+node7(["static"])
+node8(["declare"])
+node9(["override"])
+startNode -->|zero| endNode
+startNode --> junction0
+junction0 --> node2
+node2 --> junction1
+junction0 --> node3
+node3 --> junction1
+junction0 --> node4
+node4 --> junction1
+junction0 --> node5
+node5 --> junction1
+junction0 --> node6
+node6 --> junction1
+junction0 --> node7
+node7 --> junction1
+junction0 --> node8
+node8 --> junction1
+junction0 --> node9
+node9 --> junction1
+junction1 -->|repeat| junction0
+junction1 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node2,node3,node4,node5,node6,node7,node8,node9 terminal;
+class junction0,junction1 junction;
 ```
 
 ## field_definition

@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 287
-  productions and marks it as the sole root (KP-225).
+  `typescript_source_file` as its entry point. The generated index has 288
+  productions and marks it as the sole root (KP-226).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -68,13 +68,16 @@
   constructor and accessor signatures can be bodyless, subject to TypeScript's
   contextual rules. Class fields and index signatures require an explicit or
   applicable inserted semicolon. Object methods remain body-required.
-- Remaining TypeScript grammar gaps (KP-225, 2027-01-01): member decorators,
-  combined parameter-property modifiers such as `public readonly`, and
-  executable namespace statements are not described. Representative examples
-  type-check with TypeScript 7.0.2. Unicode sets, regular-expression
-  validation, semicolon insertion and other contextual or static restrictions
-  still rely on external rules or special sequences. Completeness has not
-  been established.
+- Decorator, parameter and namespace corrections (KP-226, 2027-01-01):
+  class member decorators, ordered combinations of parameter-property
+  modifiers, and executable namespace statements are described. Ambient
+  namespaces still require contextual validation to prohibit statements.
+- Remaining TypeScript grammar gaps (KP-226, 2027-01-01): local and exported
+  import aliases inside namespaces and parenthesized decorator expressions
+  are not described. Representative examples type-check with TypeScript 7.0.2.
+  Unicode sets, regular-expression validation, semicolon insertion and other
+  contextual or static restrictions still rely on external rules or special
+  sequences. Completeness has not been established.
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

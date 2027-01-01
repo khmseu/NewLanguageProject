@@ -370,6 +370,68 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("class_element", ["async", "#secret", "(", ")", "{", "}"], stubs, [1])).toBe(false);
   });
 
+  it("derives decorators on class fields, methods, and accessors", () => {
+    const stubs = {
+      decorator_list: ["@decorator"], block: ["block"], property_name: ["field", "method"],
+      private_identifier: ["#secret"], type_annotation: ["type"], initializer: ["init"],
+      type_parameters: ["types"], parameter_list: ["params"], return_type_annotation: ["result"],
+      function_body: ["body"], index_member_declaration: ["index"],
+    };
+    expect(accepts("class_element", ["@decorator", "public", "method", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["@decorator", "field", "init", ";"], stubs)).toBe(true);
+    expect(accepts("class_element", ["@decorator", "get", "#secret", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("class_element", ["@decorator", "static", "block"], stubs)).toBe(false);
+    expect(accepts("class_element", ["@decorator", "constructor", "(", ")", "{", "}"], stubs)).toBe(false);
+    expect(accepts("class_element", ["@decorator", ";"], stubs)).toBe(false);
+  });
+
+  it("connects multiple decorator productions to class members", () => {
+    const stubs = {
+      identifier: ["mark"], decorator_call_expression: ["call"], block: ["block"],
+      field_definition: ["field"], method_definition: ["method"],
+      private_method_definition: ["privateMethod"], class_method_signature: ["signature"],
+      index_member_declaration: ["index"], parameter_list: ["params"], function_body: ["body"],
+    };
+    expect(accepts("class_element", ["@", "mark", "@", "mark", "public", "method"], stubs)).toBe(true);
+    expect(accepts("class_element", ["@", "mark", "constructor", "(", ")", ";"], stubs)).toBe(false);
+  });
+
+  it("derives ordered combinations of parameter-property modifiers", () => {
+    const stubs = {
+      decorator_list: ["@decorator"], binding_identifier_or_pattern: ["name"],
+      binding_identifier: ["name"], type_annotation: ["type"], initializer: ["init"],
+    };
+    expect(accepts("required_parameter", ["public", "readonly", "name", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["public", "override", "readonly", "name", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["override", "readonly", "name", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["override", "name", "type"], stubs)).toBe(true);
+    expect(accepts("optional_parameter", ["private", "readonly", "name", "?", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["readonly", "override", "name", "type"], stubs)).toBe(false);
+    expect(accepts("required_parameter", ["public", "private", "name", "type"], stubs)).toBe(false);
+  });
+
+  it("derives executable namespace statements without exporting arbitrary statements", () => {
+    const stubs = { declaration: ["decl"], statement: ["stmt"], variable_statement: ["var"] };
+    expect(accepts("namespace_body", ["decl", "stmt", "export", "decl"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["export", "var"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["export", "stmt"], stubs)).toBe(false);
+    expect(accepts("namespace_body", ["export", "export", "decl"], stubs)).toBe(false);
+  });
+
+  it("connects namespace elements to expression statements and semicolons", () => {
+    const stubs = {
+      declaration: ["decl"], expression: ["expr"], block: ["block"],
+      variable_statement: ["var"], if_statement: ["if"], iteration_statement: ["loop"],
+      continue_statement: ["continue"], break_statement: ["break"], return_statement: ["return"],
+      with_statement: ["with"], labelled_statement: ["label"], switch_statement: ["switch"],
+      throw_statement: ["throw"], try_statement: ["try"], debugger_statement: ["debugger"],
+      empty_statement: ["empty"],
+    };
+    expect(accepts("namespace_body", ["expr", ";"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["expr", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("namespace_body", ["expr"], stubs)).toBe(false);
+  });
+
   it("derives bodyless class signatures without allowing bodyless object methods", () => {
     const stubs = {
       block: ["block"], property_name: ["name"], private_identifier: ["#secret"],

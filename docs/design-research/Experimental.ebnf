@@ -350,9 +350,8 @@ rest_parameter
     = [ decorator_list ], [ parameter_modifier ], '...', binding_identifier_or_pattern, [ type_annotation ];
 
 parameter_modifier
-    = 'public'
-    | 'private'
-    | 'protected'
+    = ( 'public' | 'private' | 'protected' ), [ 'override' ], [ 'readonly' ]
+    | 'override', [ 'readonly' ]
     | 'readonly';
 
 decorator_list
@@ -427,15 +426,17 @@ namespace_declaration
 identifier_path
     = identifier, { '.', identifier };
 
+(* Ambient namespace bodies cannot contain executable statements. *)
 namespace_body
     = { namespace_element };
 
 namespace_element
     = declaration
+    | statement
     | export_namespace_element;
 
 export_namespace_element
-    = 'export', namespace_element;
+    = 'export', ( declaration | variable_statement );
 
 import_alias_declaration
     = 'import', binding_identifier, '=', entity_name, semicolon;
@@ -1250,20 +1251,26 @@ class_element_list
 (* TypeScript restricts modifier order, combinations and permitted members. *)
 class_element
     = 'static', block
-    | { 'public'
+    | class_member_modifiers, ( field_definition
+    | method_definition
+    | private_method_definition
+    | class_method_signature
+    | index_member_declaration
+    | 'constructor', '(', [ parameter_list ], ')', ( '{', [ function_body ], '}' | semicolon )
+    | ';' )
+    | decorator_list, class_member_modifiers, ( field_definition
+    | method_definition
+    | private_method_definition );
+
+class_member_modifiers
+    = { 'public'
     | 'private'
     | 'protected'
     | 'readonly'
     | 'abstract'
     | 'static'
     | 'declare'
-    | 'override' }, ( field_definition
-    | method_definition
-    | private_method_definition
-    | class_method_signature
-    | index_member_declaration
-    | 'constructor', '(', [ parameter_list ], ')', ( '{', [ function_body ], '}' | semicolon )
-    | ';' );
+    | 'override' };
 
 field_definition
     = ( property_name | private_identifier ),
