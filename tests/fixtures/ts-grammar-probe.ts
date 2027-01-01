@@ -58,3 +58,10 @@ const mixedArray: (number | undefined)[] = [, 1,, ...values,];
 function consumeAll(...items: number[]) {}
 consumeAll(...values);
 consumeAll(1, ...values, 2,);
+const [, secondValue] = values;
+const [firstValue, , thirdValue] = values;
+const [, ...remainingValues] = values;
+const [defaultValue = 0, , ...remainingAfterDefault] = values;
+const bindingObject = { first: 1, second: 2 };
+const { ...objectCopy } = bindingObject;
+const { first: objectFirst, ...objectRemaining } = bindingObject;

@@ -230,6 +230,39 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("array_binding_pattern", ["[", "item", ",", "...", "rest", "]"], stubs)).toBe(true);
   });
 
+  it("derives array binding holes and rest bindings", () => {
+    const stubs = { binding_identifier: ["a", "b", "rest"], initializer: ["init"] };
+    expect(accepts("array_binding_pattern", ["[", ",", ",", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", ",", "a", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "a", ",", ",", "b", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", ",", "...", "rest", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "a", "init", ",", ",", "...", "rest", "]"], stubs)).toBe(true);
+    expect(accepts("array_binding_pattern", ["[", "...", "[", "a", "]", "]"], stubs)).toBe(true);
+  });
+
+  it("rejects malformed array rest bindings", () => {
+    const stubs = { binding_identifier: ["a", "rest"] };
+    expect(accepts("array_binding_pattern", ["[", "a", "...", "rest", "]"], stubs)).toBe(false);
+    expect(accepts("array_binding_pattern", ["[", "...", "rest", ",", "]"], stubs)).toBe(false);
+    expect(accepts("array_binding_pattern", ["[", "...", "rest", ",", "a", "]"], stubs)).toBe(false);
+  });
+
+  it("derives object rest bindings with or without preceding properties", () => {
+    const stubs = { binding_identifier: ["a", "rest"], property_name: ["key"] };
+    expect(accepts("object_binding_pattern", ["{", "}"], stubs)).toBe(true);
+    expect(accepts("object_binding_pattern", ["{", "...", "rest", "}"], stubs)).toBe(true);
+    expect(accepts("object_binding_pattern", ["{", "a", ",", "...", "rest", "}"], stubs)).toBe(true);
+    expect(accepts("object_binding_pattern", ["{", "key", ":", "a", ",", "}"], stubs)).toBe(true);
+  });
+
+  it("rejects malformed object rest bindings", () => {
+    const stubs = { binding_identifier: ["a", "rest"], property_name: ["key"] };
+    expect(accepts("object_binding_pattern", ["{", "a", "...", "rest", "}"], stubs)).toBe(false);
+    expect(accepts("object_binding_pattern", ["{", "...", "rest", ",", "}"], stubs)).toBe(false);
+    expect(accepts("object_binding_pattern", ["{", "...", "rest", ",", "a", "}"], stubs)).toBe(false);
+    expect(accepts("object_binding_pattern", ["{", ",", "...", "rest", "}"], stubs)).toBe(false);
+  });
+
   it("derives spread arguments without allowing omitted arguments", () => {
     const stubs = { assignment_expression: ["a", "b", "values"], type_arguments: ["types"] };
     expect(accepts("arguments", ["(", "...", "values", ")"], stubs)).toBe(true);

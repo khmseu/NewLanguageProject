@@ -528,13 +528,15 @@ binding_pattern
     | object_binding_pattern;
 
 array_binding_pattern
-    = '[', [ binding_element_list, [ ',', elision ] ], [ binding_rest_element ], ']';
+    = '[', elision, [ binding_rest_element ], ']'
+    | '[', binding_element_list, [ ',', elision, [ binding_rest_element ] ], ']';
 
 object_binding_pattern
-    = '{', [ binding_property_list, [ ',' ], [ binding_rest_property ] ], '}';
+    = '{', [ binding_rest_property ], '}'
+    | '{', binding_property_list, [ ',', [ binding_rest_property ] ], '}';
 
 binding_element_list
-    = binding_element, { ',', binding_element };
+    = elision, binding_element, { ',', elision, binding_element };
 
 binding_element
     = binding_pattern, [ initializer ]

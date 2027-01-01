@@ -41,14 +41,21 @@
   arguments, now have focused derivation tests and TypeScript 7.0.2 examples.
   The railroad references were regenerated. This addresses KP-218's
   identified gaps but is not a full grammar conformance check.
-- Remaining TypeScript grammar gaps (KP-219, 2027-01-01): array binding
-  patterns omit leading and internal holes, object binding patterns omit
-  rest-only forms, and both binding rules can allow a missing comma before
-  a rest element. TypeScript 7.0.2 accepted representative valid forms and
-  rejected representative missing-comma forms. Unicode sets, regular-expression
-  validation, semicolon insertion and other contextual or static restrictions
-  still rely on external rules or special sequences. Completeness has not
-  been established.
+- TypeScript binding correction (KP-220, 2027-01-01): array bindings now
+  describe elisions and rest placement; object bindings include rest-only
+  forms and require the separator before a rest property. Focused derivation
+  tests and TypeScript 7.0.2 examples verify selected cases.
+- Commit-message correction (KP-221, 2027-01-01): `3c120cf` replaces
+  `6b3992e` with corrected paragraph breaks; the committed tree is unchanged.
+  The separately staged binding changes were not included in the amended commit.
+- Remaining TypeScript grammar gaps (KP-220, 2027-01-01): the iteration
+  rules omit ordinary `for (let ...)`, destructuring and assignment targets
+  in `for ... of`, and `for await ... of`. Method definitions omit getters
+  and async methods. Object property definitions wrongly allow bare string
+  or numeric property names. TypeScript 7.0.2 accepted or rejected respective
+  representative probes. Unicode sets, regular-expression validation,
+  semicolon insertion and other contextual or static restrictions still rely
+  on external rules or special sequences. Completeness has not been established.
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

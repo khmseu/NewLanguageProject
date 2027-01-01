@@ -4906,3 +4906,48 @@ probe files were removed.
 **Offen:** The follow-up is targeted, not exhaustive. Unicode,
 regular-expression validation, ASI and other contextual/static restrictions
 still depend on external rules or special sequences.
+
+### KP-220 - Correct destructuring bindings
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-219 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `6b3992e`; these corrections
+  are implemented and locally verified, uncommitted. The commit body contains
+  literal `\n\n` text between two paragraphs; it was not amended.
+
+**Belegt / implementation:** Array binding patterns now allow holes before
+and between elements and before a rest element, while requiring a separator
+after a preceding element. Object binding patterns allow a rest-only form and
+require a separator after a preceding property. Rest bindings remain final,
+without a trailing comma. The railroad references were regenerated.
+
+**Belegt / verification:** Four focused derivation tests first failed on
+hole-only arrays, missing array-rest separators, rest-only objects and missing
+object-rest separators, then passed. Coverage includes defaults, nested rest
+patterns and malformed rest positions; the evaluator uses stubs and is not
+a full TypeScript parser. The final focused grammar and railroad run passed
+42 tests; `npm run typecheck` passed with representative valid examples.
+
+**Belegt / follow-up:** Inspection found the iteration rule omits ordinary
+`for (let ...)`, destructuring and assignment targets in `for ... of`, and
+`for await ... of`. The method rule omits getters and async methods. The
+property-definition rule allows bare string and numeric property names without
+a colon. TypeScript 7.0.2 compiled representative loop and method examples;
+it rejected `{ "name" }` and `{ 123 }` with TS1005 colon-expected diagnostics.
+Temporary probe files were removed.
+
+**Offen:** The follow-up is targeted, not exhaustive. Unicode,
+regular-expression validation, ASI and other contextual/static restrictions
+still depend on external rules or special sequences.
+
+### KP-221 - Correct commit message line breaks
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested correction of the commit message linefeeds reported
+  in KP-220.
+- Status: `3c120cf` replaces `6b3992e` with corrected paragraph breaks.
+
+**Belegt:** The commit was amended without including the separately staged
+binding changes. Its committed tree remains unchanged; the staged changes
+remain in the index. This entry supersedes the earlier "not amended" status.
