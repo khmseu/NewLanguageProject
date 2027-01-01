@@ -181,16 +181,20 @@ type_operator
 postfix_type
     = primary_type
     | array_type
+    | indexed_access_type
     | type_reference;
+
+indexed_access_type
+    = postfix_type, ? no_line_terminator_here ?, '[', type, ']';
 
 infer_type
     = 'infer', binding_identifier, [ constraint ];
 
 mapped_type
-    = '{', [ readonly_modifier ], [ mapped_type_clause ], [ question_modifier ], [ as_clause ], [ type ], ';', '}';
+    = '{', mapped_type_clause, [ type_annotation ], [ ';' | ',' ], '}';
 
 mapped_type_clause
-    = '[', binding_identifier, 'in', type, ']';
+    = [ readonly_modifier ], '[', binding_identifier, 'in', type, [ as_clause ], ']', [ question_modifier ];
 
 readonly_modifier
     = 'readonly'
@@ -206,7 +210,8 @@ as_clause
     = 'as', type;
 
 template_literal_type
-    = '`', template_literal_head, type, { template_literal_middle, type }, template_literal_tail, '`';
+    = no_substitution_template
+    | template_literal_head, type, { template_literal_middle, type }, template_literal_tail;
 
 template_literal_head
     = '`', [ template_characters ], '${';
@@ -221,7 +226,23 @@ template_characters
     = { template_character };
 
 template_character
-    = ? any source character permitted in a template span ?;
+    = ? template source character ?
+    | '$', ? next code point is not opening brace ?
+    | '\', template_escape_sequence
+    | '\', ? NotEscapeSequence in a tagged template ?
+    | line_continuation
+    | ? LineTerminatorSequence ?;
+
+(* A template source character excludes backtick, backslash, dollar and line
+   terminators. Tagged templates alone may contain a NotEscapeSequence; the
+   early errors in ECMA-262 distinguish them from untagged templates:
+   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-template-literal-lexical-components *)
+template_escape_sequence
+    = "'" | '"' | '\' | 'b' | 'f' | 'n' | 'r' | 't' | 'v'
+    | '0', ? next code point is not a decimal digit ?
+    | 'x', hexadecimal_digit, hexadecimal_digit
+    | unicode_escape_sequence
+    | ? non-escape character ?;
 
 import_type
     = 'import', '(', type, [ ',', import_type_attributes ], ')',
@@ -296,9 +317,11 @@ return_type
 
 (* 4. Parameters *)
 parameter_list
-    = required_parameter_list
-    | optional_parameter_list
-    | rest_parameter;
+    = required_parameter_list, [ ',', optional_parameter_list ], [ ',' ]
+    | optional_parameter_list, [ ',' ]
+    | rest_parameter
+    | required_parameter_list, [ ',', optional_parameter_list ], ',', rest_parameter
+    | optional_parameter_list, ',', rest_parameter;
 
 required_parameter_list
     = required_parameter, { ',', required_parameter };
@@ -318,7 +341,7 @@ optional_parameter
     | [ decorator_list ], [ parameter_modifier ], binding_identifier, [ type_annotation ], initializer;
 
 rest_parameter
-    = [ decorator_list ], [ parameter_modifier ], '...', binding_identifier, [ type_annotation ];
+    = [ decorator_list ], [ parameter_modifier ], '...', binding_identifier_or_pattern, [ type_annotation ];
 
 parameter_modifier
     = 'public'
@@ -343,7 +366,7 @@ decorator_call_expression
 
 (* 5. Declarations *)
 type_alias_declaration
-    = 'type', binding_identifier, [ type_parameters ], '=', type, ';';
+    = 'type', binding_identifier, [ type_parameters ], '=', type, semicolon;
 
 interface_declaration
     = 'interface', binding_identifier, [ type_parameters ], [ interface_extends_clause ], object_type;
@@ -409,17 +432,17 @@ export_namespace_element
     = 'export', namespace_element;
 
 import_alias_declaration
-    = 'import', binding_identifier, '=', entity_name, ';';
+    = 'import', binding_identifier, '=', entity_name, semicolon;
 
 entity_name
     = namespace_name
     | namespace_name, '.', identifier_reference;
 
 export_assignment
-    = 'export', '=', assignment_expression, ';';
+    = 'export', '=', assignment_expression, semicolon;
 
 import_require_declaration
-    = 'import', binding_identifier, '=', 'require', '(', string_literal, ')', ';';
+    = 'import', binding_identifier, '=', 'require', '(', string_literal, ')', semicolon;
 
 (* 6. Ambient declarations *)
 ambient_declaration
@@ -468,10 +491,21 @@ IdentifierName
     = identifier_name;
 
 identifier_start
-    = ? Unicode ID_Start or escaped identifier start character ?;
+    = '$'
+    | '_'
+    | ? Unicode ID_Start ?
+    | '\', unicode_escape_sequence, ? escaped code point is valid IdentifierStart ?;
 
 identifier_part
-    = ? Unicode ID_Continue or escaped identifier part character ?;
+    = identifier_part_character
+    | '\', unicode_escape_sequence, ? escaped code point is valid IdentifierPart ?;
+
+identifier_part_character
+    = '$'
+    | '_'
+    | ? Unicode ID_Continue ?
+    | ? Unicode U+200C ?
+    | ? Unicode U+200D ?;
 
 binding_identifier
     = identifier
@@ -548,29 +582,89 @@ numeric_literal
     | bigint_literal;
 
 decimal_literal
-    = ? decimal numeric literal with optional decimal fraction/exponent ?;
+    = decimal_integer_literal, [ '.', [ decimal_digits ] ], [ exponent_part ]
+    | '.', decimal_digits, [ exponent_part ];
+
+decimal_integer_literal
+    = '0'
+    | non_zero_digit, { [ '_' ], decimal_digit };
+
+decimal_digits
+    = decimal_digit, { [ '_' ], decimal_digit };
+
+decimal_digit
+    = '0'
+    | non_zero_digit;
+
+non_zero_digit
+    = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+
+exponent_part
+    = ( 'e' | 'E' ), [ '+' | '-' ], decimal_digits;
 
 binary_integer_literal
-    = '0b', ? one or more binary digits ?;
+    = ( '0b' | '0B' ), binary_digit, { [ '_' ], binary_digit };
+
+binary_digit
+    = '0' | '1';
 
 octal_integer_literal
-    = '0o', ? one or more octal digits ?;
+    = ( '0o' | '0O' ), octal_digit, { [ '_' ], octal_digit };
+
+octal_digit
+    = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
 
 hexadecimal_integer_literal
-    = '0x', ? one or more hexadecimal digits ?;
+    = ( '0x' | '0X' ), hexadecimal_digit, { [ '_' ], hexadecimal_digit };
+
+hexadecimal_digit
+    = decimal_digit
+    | 'a' | 'b' | 'c' | 'd' | 'e' | 'f'
+    | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 
 bigint_literal
-    = numeric_literal, 'n';
+    = ( decimal_integer_literal
+    | binary_integer_literal
+    | octal_integer_literal
+    | hexadecimal_integer_literal ), 'n';
 
 string_literal
     = '"', [ double_string_characters ], '"'
     | "'", [ single_string_characters ], "'";
 
 double_string_characters
-    = ? DoubleStringCharacters ?;
+    = double_string_character, { double_string_character };
 
 single_string_characters
-    = ? SingleStringCharacters ?;
+    = single_string_character, { single_string_character };
+
+double_string_character
+    = ? source character except double quote, backslash, CR and LF ?
+    | '\', string_escape_sequence
+    | line_continuation;
+
+single_string_character
+    = ? source character except single quote, backslash, CR and LF ?
+    | '\', string_escape_sequence
+    | line_continuation;
+
+(* Legacy decimal escapes and Unicode code-point validity follow ECMA-262
+   lexical and early-error rules, including strict-mode restrictions:
+   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-literals-string-literals *)
+string_escape_sequence
+    = "'" | '"' | '\' | 'b' | 'f' | 'n' | 'r' | 't' | 'v'
+    | '0', ? next code point is not a decimal digit ?
+    | 'x', hexadecimal_digit, hexadecimal_digit
+    | unicode_escape_sequence
+    | ? non-escape character ?
+    | ? legacy decimal escape sequence ?;
+
+unicode_escape_sequence
+    = 'u', hexadecimal_digit, hexadecimal_digit, hexadecimal_digit, hexadecimal_digit
+    | 'u', '{', hexadecimal_digit, { hexadecimal_digit }, '}', ? code point value at most 10FFFF ?;
+
+line_continuation
+    = '\', ? LineTerminatorSequence ?;
 
 template_literal
     = no_substitution_template
@@ -583,7 +677,7 @@ template_head
     = '`', [ template_characters ], '${';
 
 substitution_template
-    = template_head, expression, template_middle, expression, template_tail;
+    = template_head, expression, { template_middle, expression }, template_tail;
 
 template_middle
     = '}', [ template_characters ], '${';
@@ -718,7 +812,8 @@ left_hand_side_expression
     | optional_expression;
 
 new_expression
-    = 'new', member_expression, [ arguments ];
+    = member_expression
+    | 'new', new_expression;
 
 member_expression
     = primary_expression
@@ -757,17 +852,54 @@ call_expression
     | 'import', '.', 'source', import_call_arguments;
 
 optional_expression
+    = member_expression, optional_chain
+    | call_expression, optional_chain
+    | optional_expression, optional_chain;
+
+optional_chain
     = '?.', arguments
     | '?.', identifier_name
+    | '?.', private_identifier
     | '?.', '[', expression, ']'
-    | optional_expression, '?', arguments
-    | optional_expression, '?', '.', identifier_name;
+    | optional_chain, arguments
+    | optional_chain, '[', expression, ']'
+    | optional_chain, '.', identifier_name
+    | optional_chain, '.', private_identifier
+    | optional_chain, template_literal
+    | optional_chain, ? no_line_terminator_here ?, '!';
 
 private_identifier
     = '#', identifier_name;
 
 regular_expression_literal
-    = '/', ? regular-expression body ?, '/', { identifier_part };
+    = '/', regular_expression_first_character, { regular_expression_character }, '/', { identifier_part_character };
+
+(* These productions identify the literal's lexical boundaries. A non-terminator
+   is any source character except a line terminator. The first-character
+   class additionally excludes *, backslash, / and [; the character class
+   excludes backslash, / and [; the class-character class excludes ] and
+   backslash. Its body and flags must also satisfy the separate ECMA-262
+   regular-expression grammar:
+   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-literals-regular-expression-literals *)
+regular_expression_first_character
+    = ? regular expression first character ?
+    | regular_expression_backslash_sequence
+    | regular_expression_class;
+
+regular_expression_character
+    = ? regular expression character ?
+    | regular_expression_backslash_sequence
+    | regular_expression_class;
+
+regular_expression_backslash_sequence
+    = '\', ? regular expression non-terminator ?;
+
+regular_expression_class
+    = '[', { regular_expression_class_character }, ']';
+
+regular_expression_class_character
+    = ? regular expression class character ?
+    | regular_expression_backslash_sequence;
 
 array_literal
     = '[', [ element_list, [ ',' ], [ elision ] ], ']';
@@ -813,11 +945,11 @@ module_item
     | statement_list_item;
 
 import_declaration
-    = 'import', import_clause, from_clause, [ with_clause ], ';'
-    | 'import', module_specifier, [ with_clause ], ';'
-    | 'import', 'defer', namespace_import, from_clause, [ with_clause ], ';'
-    | 'import', 'type', import_clause, from_clause, [ with_clause ], ';'
-    | 'import', 'source', imported_binding, from_clause, [ with_clause ], ';';
+    = 'import', import_clause, from_clause, [ with_clause ], semicolon
+    | 'import', module_specifier, [ with_clause ], semicolon
+    | 'import', 'defer', namespace_import, from_clause, [ with_clause ], semicolon
+    | 'import', 'type', import_clause, from_clause, [ with_clause ], semicolon
+    | 'import', 'source', imported_binding, from_clause, [ with_clause ], semicolon;
 
 import_clause
     = imported_default_binding
@@ -854,17 +986,17 @@ module_specifier
     = string_literal;
 
 export_declaration
-    = 'export', export_from_clause, from_clause, [ with_clause ], ';'
-    | 'export', named_exports, ';'
+    = 'export', export_from_clause, from_clause, [ with_clause ], semicolon
+    | 'export', named_exports, semicolon
     | 'export', variable_statement
     | 'export', declaration
     | 'export', 'default', class_declaration
     | 'export', 'default', function_declaration
-    | 'export', 'default', assignment_expression, ';'
+    | 'export', 'default', assignment_expression, semicolon
     | 'export', 'default', interface_declaration
-    | 'export', 'type', export_from_clause, from_clause, [ with_clause ], ';'
-    | 'export', 'type', named_exports, ';'
-    | 'export', 'as', 'namespace', identifier, ';'
+    | 'export', 'type', export_from_clause, from_clause, [ with_clause ], semicolon
+    | 'export', 'type', named_exports, semicolon
+    | 'export', 'as', 'namespace', identifier, semicolon
     | 'export', ambient_declaration
     | 'export', namespace_declaration
     | 'export', import_alias_declaration
@@ -944,7 +1076,7 @@ block
     = '{', [ statement_list_item, { statement_list_item } ], '}';
 
 variable_statement
-    = 'var', variable_declaration_list, ';';
+    = 'var', variable_declaration_list, semicolon;
 
 variable_declaration_list
     = variable_declaration, { ',', variable_declaration };
@@ -953,16 +1085,16 @@ variable_declaration
     = ts_lexical_binding;
 
 expression_statement
-    = expression, [ ';' ];
+    = expression, semicolon;
 
 if_statement
     = 'if', '(', expression, ')', statement, [ 'else', statement ];
 
 iteration_statement
-    = 'do', statement, 'while', '(', expression, ')', [ ';' ]
+    = 'do', statement, 'while', '(', expression, ')', semicolon
     | 'while', '(', expression, ')', statement
     | 'for', '(', [ expression
-    | variable_statement ], ';', [ expression ], ';', [ expression ], ')', statement
+    | 'var', variable_declaration_list ], ';', [ expression ], ';', [ expression ], ')', statement
     | 'for', '(', ( 'let'
     | 'const'
     | 'var' ), binding_identifier, [ type_annotation ], 'of', expression, ')', statement
@@ -971,13 +1103,13 @@ iteration_statement
     | 'var' ), binding_identifier, [ type_annotation ], 'in', expression, ')', statement;
 
 continue_statement
-    = 'continue', [ identifier_name ], ';';
+    = 'continue', [ ? no_line_terminator_here ?, identifier_name ], semicolon;
 
 break_statement
-    = 'break', [ identifier_name ], ';';
+    = 'break', [ ? no_line_terminator_here ?, identifier_name ], semicolon;
 
 return_statement
-    = 'return', [ expression ], ';';
+    = 'return', [ ? no_line_terminator_here ?, expression ], semicolon;
 
 with_statement
     = 'with', '(', expression, ')', statement;
@@ -995,7 +1127,7 @@ default_clause
     = 'default', ':', [ statement_list_item, { statement_list_item } ];
 
 throw_statement
-    = 'throw', [ ? no_line_terminator_here ? ], expression, ';';
+    = 'throw', ? no_line_terminator_here ?, expression, semicolon;
 
 try_statement
     = 'try', block, ( catch_clause, { catch_clause }, [ finally_clause ]
@@ -1008,17 +1140,27 @@ finally_clause
     = 'finally', block;
 
 debugger_statement
-    = 'debugger', [ ';' ];
+    = 'debugger', semicolon;
+
+(* The second alternative denotes a zero-width inserted semicolon, only where
+   ECMA-262 automatic semicolon insertion applies. It is not arbitrary
+   omission, and cannot supply an empty statement or a for-header separator.
+   The standard includes the special do-while insertion case and restrictions
+   involving line terminators, end of input, and closing braces:
+   https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-automatic-semicolon-insertion *)
+semicolon
+    = ';'
+    | ? automatic semicolon insertion ?;
 
 empty_statement
     = ';';
 
 function_expression
-    = 'function', [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = 'function', [ '*' ], [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
 function_declaration
-    = 'function', binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
-    | 'function', [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = 'function', [ '*' ], binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
+    | 'function', [ '*' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
 declaration
     = function_declaration
@@ -1034,7 +1176,7 @@ lexical_declaration
     = ( 'let'
     | 'const'
     | 'using'
-    | 'await', 'using' ), binding_list, ';';
+    | 'await', 'using' ), binding_list, semicolon;
 
 binding_list
     = ts_lexical_binding, { ',', ts_lexical_binding };

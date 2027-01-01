@@ -4700,3 +4700,72 @@ the corresponding corrections; after them, all 18 focused railroad tests,
 **Offen:** These examples do not validate the full TypeScript grammar or all
 syntax changes in KP-212. The EBNF remains explicitly incomplete and should
 not be treated as TypeScript-conformant without broader independent checks.
+
+### KP-214 - Explain remaining TypeScript grammar gaps
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user asked whether the experimental grammar is still incomplete,
+  and why and how.
+- Status: investigated; no grammar change or completeness decision.
+
+**Belegt:** Inspection of
+[Experimental.ebnf](../docs/design-research/Experimental.ebnf) identifies
+missing or malformed forms for optional chaining, indexed-access and mapped
+types, template literals, mixed ordinary/rest parameters, generator functions,
+and automatic semicolon insertion. The lexical rules also use descriptive
+pseudo-terminals. The mapped-type rule omits the required colon before a
+template type and permits `type InvalidMapped<T> = { [K in keyof T] string; };`.
+
+**Belegt / verification:** Installed TypeScript 7.0.2, invoked with
+`--ignoreConfig --noEmit --skipLibCheck --target esnext --module nodenext
+--moduleResolution nodenext`, compiled examples of the valid forms listed
+above without diagnostics. A separate compilation rejected the colonless
+mapped type with TS1005. Comparison with the EBNF was by inspection, not by
+executing it as a parser; the temporary examples were removed afterwards.
+An initial compiler invocation without `--ignoreConfig` failed with TS5112
+and was rerun with the option.
+
+**Offen:** These examples demonstrate concrete gaps but do not exhaustively
+audit TypeScript syntax or establish a target language version and conformance
+suite for a complete grammar. Reachability and railroad tests do not supply
+that evidence.
+
+### KP-215 - Repair identified TypeScript grammar gaps and recheck
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested fixes for the gaps in KP-214, followed by another
+  check and report; ECMA-262 lexical and expression grammar and the linked
+  experimental TypeScript grammar were consulted.
+- Status: implemented and locally verified; uncommitted. This does not approve
+  any NewLanguage syntax.
+
+**Belegt / implementation:** Corrected optional-chain bases and continuations,
+indexed-access and mapped types, template substitution counts and delimiters,
+mixed ordinary/rest parameters, generator declarations and expressions, and
+semicolon-terminated constructs. ASI is represented by a constrained special
+sequence referring to ECMA-262, not unrestricted optional semicolons. A
+follow-up check also found and corrected the missing ordinary member-expression
+base in `new_expression` and the extra for-header semicolon. Expanded numeric,
+identifier, string, template-character and regular-expression lexical rules;
+some character classes, lexical restrictions and static checks still refer
+to ECMA-262 or use special sequences. Regenerated the experimental HTML and
+Mermaid railroads.
+
+**Belegt / verification:** Focused derivation tests first failed on each
+targeted missing behavior, then passed after the corrections. The test helper
+evaluates production slices with explicit stubs and models ASI and semantic
+conditions symbolically; it is not a full TypeScript parser. TypeScript 7.0.2
+type-checks representative valid examples. The final focused railroad and
+grammar tests and `npm run typecheck` passed; `git diff --check` was run.
+
+**Belegt / follow-up:** Inspection found that `async function` and
+`typeof import("node:fs")` remain undescribed by the relevant productions.
+Both compile with TypeScript 7.0.2 using the Node types. The initial standalone
+probe omitted `--types node` and failed with TS2591; the corrected invocation
+passed and the temporary probe was removed.
+
+**Offen:** The grammar remains incomplete; the examples above are not an
+exhaustive audit. A complete lexical grammar, contextual/static restrictions,
+and broader independent positive and negative conformance checks remain
+unverified. In particular, reference reachability and symbolic ASI tests do
+not prove complete source-file parsing or ASI behavior.

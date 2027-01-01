@@ -91,7 +91,7 @@ describe("EBNF railroad references", () => {
     );
     expect(rules.get("const_type")).toBe("'const'");
     expect(rules.get("export_assignment")).toBe(
-      "'export', '=', assignment_expression, ';'",
+      "'export', '=', assignment_expression, semicolon",
     );
     expect(rules.get("import_type_attributes")).toBe(
       "'{', 'with', ':', import_type_attribute_entries, [ ',' ], '}'",
@@ -329,7 +329,7 @@ describe("EBNF railroad references", () => {
     expect(source).toMatch(/^export_declaration\s*=/m);
   });
 
-  it("defines a complete TypeScript source-file production", () => {
+  it("defines a TypeScript source-file entry production", () => {
     const source = readFileSync(
       new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
       "utf8",

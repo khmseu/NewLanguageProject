@@ -22,10 +22,21 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. All 248 current productions
+  `typescript_source_file` as its entry point. All 271 current productions
   are reachable from it, and generated indexes mark it as the sole root.
   Reachability is not proof of TypeScript grammar completeness or conformance:
-  the file remains an incomplete experimental approximation (KP-212/213).
+  the file remains an incomplete experimental approximation (KP-212/213/215).
+- TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
+  optional-chain, indexed-access and mapped-type, template, mixed-parameter,
+  generator and semicolon-insertion gaps were addressed, along with missing
+  ordinary expression bases and selected lexical rules. Focused tests evaluate
+  actual EBNF production slices using stubs; TypeScript 7.0.2 type-checks
+  representative examples. This is not a full parser or conformance suite.
+  Follow-up inspection found further omissions, including `async function`
+  and `typeof import("node:fs")`; both examples compiled with TypeScript 7.0.2.
+  Unicode sets, regular-expression validation, semicolon insertion and other
+  contextual or static restrictions still rely on external rules or special
+  sequences (KP-215).
 - TypeScript grammar correction (KP-213, 2027-01-01): KP-212 introduced an
   incorrect lookahead restriction on angle-bracket assertions and omitted the
   existing typed-arrow alternative. Both are corrected, along with the missing

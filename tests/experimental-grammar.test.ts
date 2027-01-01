@@ -1,0 +1,298 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+type GrammarNode =
+  | { kind: "terminal" | "reference" | "special"; value: string }
+  | { kind: "sequence" | "choice"; children: GrammarNode[] }
+  | { kind: "optional" | "repeat"; child: GrammarNode };
+
+const source = readFileSync(
+  new URL("../docs/design-research/Experimental.ebnf", import.meta.url),
+  "utf8",
+).replace(/\(\*[\s\S]*?\*\)/g, "");
+const matches = [...source.matchAll(/^([A-Za-z_][A-Za-z0-9_]*)\s*=/gm)];
+const rules = new Map(
+  matches.map((match, index) => [
+    match[1]!,
+    source.slice(
+      match.index + match[0].length,
+      matches[index + 1]?.index ?? source.length,
+    ).trim().replace(/;\s*$/, ""),
+  ]),
+);
+
+function parseRule(text: string): GrammarNode {
+  const tokens: string[] = [];
+  const pattern = /\s+|,|'[^']*'|"[^"]*"|\?[^?]*\?|[A-Za-z_][A-Za-z0-9_]*|[()[\]{}|]/gy;
+  for (let offset = 0; offset < text.length;) {
+    pattern.lastIndex = offset;
+    const match = pattern.exec(text);
+    if (!match) throw new Error(`Unexpected EBNF at ${offset} in ${text}`);
+    if (!/^(?:\s+|,)$/.test(match[0])) tokens.push(match[0]);
+    offset = pattern.lastIndex;
+  }
+  let position = 0;
+  const choice = (): GrammarNode => {
+    const children = [sequence()];
+    while (tokens[position] === "|") {
+      position++;
+      children.push(sequence());
+    }
+    return children.length === 1 ? children[0]! : { kind: "choice", children };
+  };
+  const sequence = (): GrammarNode => {
+    const children: GrammarNode[] = [];
+    while (position < tokens.length && !["|", ")", "]", "}"].includes(tokens[position]!)) {
+      const token = tokens[position++]!;
+      if (token === "(" || token === "[" || token === "{") {
+        const child = choice();
+        const close = token === "(" ? ")" : token === "[" ? "]" : "}";
+        if (tokens[position++] !== close) throw new Error(`Missing ${close} in ${text}`);
+        children.push(token === "(" ? child : {
+          kind: token === "[" ? "optional" : "repeat",
+          child,
+        });
+      } else if (token.startsWith("'") || token.startsWith('"')) {
+        children.push({ kind: "terminal", value: token.slice(1, -1) });
+      } else if (token.startsWith("?")) {
+        children.push({ kind: "special", value: token.slice(1, -1).trim() });
+      } else {
+        children.push({ kind: "reference", value: token });
+      }
+    }
+    return children.length === 1 ? children[0]! : { kind: "sequence", children };
+  };
+  const result = choice();
+  if (position !== tokens.length) throw new Error(`Unexpected token in ${text}`);
+  return result;
+}
+
+// Evaluate the actual EBNF rules to a fixed point, including left recursion.
+// Stubs represent unrelated productions with one explicitly named input token.
+function accepts(
+  start: string,
+  input: string[],
+  stubs: Record<string, string[]>,
+): boolean {
+  const parsed = new Map<string, GrammarNode>();
+  const pending = [start];
+  while (pending.length) {
+    const name = pending.pop()!;
+    if (parsed.has(name) || name in stubs) continue;
+    const text = rules.get(name);
+    if (!text) throw new Error(`Undefined production ${name}`);
+    const node = parseRule(text);
+    parsed.set(name, node);
+    const visit = (part: GrammarNode): void => {
+      if (part.kind === "reference") pending.push(part.value);
+      else if (part.kind === "choice" || part.kind === "sequence") part.children.forEach(visit);
+      else if (part.kind === "optional" || part.kind === "repeat") visit(part.child);
+    };
+    visit(node);
+  }
+  const chart = new Map<string, Set<number>>();
+  const key = (name: string, offset: number): string => `${name}:${offset}`;
+  const evaluate = (node: GrammarNode, offset: number): Set<number> => {
+    if (node.kind === "terminal") {
+      return new Set(input[offset] === node.value ? [offset + 1] : []);
+    }
+    if (node.kind === "special") {
+      if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) return new Set([offset]);
+      if (node.value === "automatic semicolon insertion") {
+        return new Set(input[offset] === "<ASI>" ? [offset + 1] : []);
+      }
+      if (node.value.startsWith("Unicode")) {
+        return new Set(input[offset] === `<${node.value}>` ? [offset + 1] : []);
+      }
+      if (node.value.startsWith("escaped code point is valid")) return new Set([offset]);
+      if (node.value.startsWith("source character except")) {
+        const character = input[offset];
+        const quote = node.value.includes("double quote") ? '"' : "'";
+        return new Set(character?.length === 1 && ![quote, "\\", "\r", "\n"].includes(character)
+          ? [offset + 1] : []);
+      }
+      if (node.value === "next code point is not a decimal digit") {
+        return new Set(/^[0-9]$/.test(input[offset] ?? "") ? [] : [offset]);
+      }
+      if (node.value === "next code point is not opening brace") {
+        return new Set(input[offset] === "{" ? [] : [offset]);
+      }
+      if (node.value === "template source character") {
+        const character = input[offset];
+        return new Set(character?.length === 1 && !["`", "\\", "$", "\r", "\n", "\u2028", "\u2029"].includes(character)
+          ? [offset + 1] : []);
+      }
+      if (node.value === "non-escape character") {
+        const character = input[offset];
+        return new Set(character?.length === 1 && !/['"\\bfnrtv0-9xu\r\n\u2028\u2029]/.test(character)
+          ? [offset + 1] : []);
+      }
+      if (node.value === "code point value at most 10FFFF") return new Set([offset]);
+      if (node.value === "LineTerminatorSequence" || node.value === "legacy decimal escape sequence") {
+        return new Set(input[offset] === `<${node.value}>` ? [offset + 1] : []);
+      }
+      if (node.value === "NotEscapeSequence in a tagged template") {
+        return new Set(input[offset] === `<${node.value}>` ? [offset + 1] : []);
+      }
+      if (node.value.startsWith("regular expression ")) {
+        const character = input[offset];
+        const excluded = node.value === "regular expression first character"
+          ? ["*", "\\", "/", "["]
+          : node.value === "regular expression character"
+            ? ["\\", "/", "["]
+            : node.value === "regular expression class character"
+              ? ["]", "\\"]
+              : [];
+        return new Set(character?.length === 1
+          && ![...excluded, "\r", "\n", "\u2028", "\u2029"].includes(character)
+          ? [offset + 1] : []);
+      }
+      throw new Error(`Unmodeled special sequence: ${node.value}`);
+    }
+    if (node.kind === "reference") {
+      const stub = stubs[node.value];
+      return stub ? new Set(stub.includes(input[offset] ?? "") ? [offset + 1] : [])
+        : new Set(chart.get(key(node.value, offset)));
+    }
+    if (node.kind === "choice") {
+      return new Set(node.children.flatMap((child) => [...evaluate(child, offset)]));
+    }
+    if (node.kind === "sequence") {
+      return node.children.reduce(
+        (positions, child) => new Set([...positions].flatMap((pos) => [...evaluate(child, pos)])),
+        new Set([offset]),
+      );
+    }
+    if (node.kind === "optional" || node.kind === "repeat") {
+      const positions = new Set([offset]);
+      let frontier = [offset];
+      do {
+        const next = new Set(frontier.flatMap((pos) => [...evaluate(node.child, pos)]));
+        frontier = [...next].filter((pos) => !positions.has(pos));
+        frontier.forEach((pos) => positions.add(pos));
+      } while (node.kind === "repeat" && frontier.length);
+      return positions;
+    }
+    throw new Error("Unrecognized grammar node");
+  };
+  let changed: boolean;
+  do {
+    changed = false;
+    for (const [name, node] of parsed) {
+      for (let offset = 0; offset <= input.length; offset++) {
+        const entry = chart.get(key(name, offset)) ?? new Set<number>();
+        for (const end of evaluate(node, offset)) {
+          if (!entry.has(end)) {
+            entry.add(end);
+            changed = true;
+          }
+        }
+        chart.set(key(name, offset), entry);
+      }
+    }
+  } while (changed);
+  return chart.get(key(start, 0))?.has(input.length) ?? false;
+}
+
+describe("experimental TypeScript grammar derivations", () => {
+  it("derives ordinary member expressions as well as new expressions", () => {
+    const stubs = { member_expression: ["value"], arguments: ["args"] };
+    expect(accepts("new_expression", ["value"], stubs)).toBe(true);
+    expect(accepts("new_expression", ["new", "value"], stubs)).toBe(true);
+  });
+
+  it("derives optional chains with bases and continued accesses", () => {
+    const stubs = {
+      member_expression: ["base"], call_expression: ["call"],
+      arguments: ["args"], expression: ["index"],
+      identifier_name: ["field"], private_identifier: ["#field"],
+      template_literal: ["template"],
+    };
+    expect(accepts("optional_expression", ["base", "?.", "field", ".", "field", "args"], stubs)).toBe(true);
+    expect(accepts("optional_expression", ["call", "?.", "[", "index", "]"], stubs)).toBe(true);
+    expect(accepts("optional_expression", ["?.", "field"], stubs)).toBe(false);
+  });
+
+  it("derives indexed and mapped types with the required colon", () => {
+    expect(accepts("postfix_type", ["T", "[", "K", "]"], {
+      primary_type: ["T"], type: ["K"], type_reference: ["T"],
+    })).toBe(true);
+    const stubs = { binding_identifier: ["K"], type: ["T", "V"] };
+    expect(accepts("mapped_type", ["{", "[", "K", "in", "T", "]", ":", "V", "}"], stubs)).toBe(true);
+    expect(accepts("mapped_type", ["{", "[", "K", "in", "T", "]", "V", ";", "}"], stubs)).toBe(false);
+    expect(accepts("mapped_type", ["{", "[", "K", "in", "T", "as", "V", "]", "?", ":", "V", "}"], stubs)).toBe(true);
+  });
+
+  it("derives template literals with one or several substitutions", () => {
+    const stubs = { template_characters: ["text"], expression: ["expr"], type: ["T"] };
+    expect(accepts("substitution_template", ["`", "text", "${", "expr", "}", "text", "`"], stubs)).toBe(true);
+    expect(accepts("substitution_template", ["`", "${", "expr", "}", "${", "expr", "}", "`"], stubs)).toBe(true);
+    expect(accepts("template_literal_type", ["`", "${", "T", "}", "`"], stubs)).toBe(true);
+    expect(accepts("template_literal_type", ["`", "text", "`"], stubs)).toBe(true);
+    expect(accepts("template_literal_type", ["`", "`", "${", "T", "}", "`", "`"], stubs)).toBe(false);
+  });
+
+  it("derives mixed parameters and generator functions", () => {
+    const parameters = { required_parameter: ["required"], optional_parameter: ["optional"], rest_parameter: ["rest"] };
+    expect(accepts("parameter_list", ["required", ",", "optional", ",", "rest"], parameters)).toBe(true);
+    expect(accepts("parameter_list", ["rest", ",", "required"], parameters)).toBe(false);
+    const declaration = {
+      binding_identifier: ["name"], type_parameters: ["types"], parameter_list: ["params"],
+      return_type_annotation: ["returnType"], function_body: ["body"],
+    };
+    expect(accepts("function_declaration", ["function", "*", "name", "(", "params", ")", "{", "}"], declaration)).toBe(true);
+    expect(accepts("function_expression", ["function", "*", "(", ")", "{", "}"], declaration)).toBe(true);
+  });
+
+  it("uses explicit or inserted semicolons without allowing arbitrary omissions", () => {
+    expect(accepts("expression_statement", ["expr", ";"], { expression: ["expr"] })).toBe(true);
+    expect(accepts("expression_statement", ["expr", "<ASI>"], { expression: ["expr"] })).toBe(true);
+    expect(accepts("expression_statement", ["expr"], { expression: ["expr"] })).toBe(false);
+    expect(accepts("type_alias_declaration", ["type", "name", "=", "T", "<ASI>"], {
+      binding_identifier: ["name"], type_parameters: ["params"], type: ["T"],
+    })).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "var", "decl", ";", "expr", ";", "expr", ")", "stmt"], {
+      expression: ["expr"], statement: ["stmt"], variable_declaration_list: ["decl"],
+      binding_identifier: ["name"], type_annotation: ["annotation"],
+    })).toBe(true);
+  });
+
+  it("derives numeric literals with valid separators and bigint bases", () => {
+    expect(accepts("numeric_literal", ["0B", "1", "_", "0", "n"], {})).toBe(true);
+    expect(accepts("numeric_literal", ["1", ".", "5", "e", "-", "2"], {})).toBe(true);
+    expect(accepts("numeric_literal", ["0", "n"], {})).toBe(true);
+    expect(accepts("numeric_literal", ["1", ".", "5", "n"], {})).toBe(false);
+    expect(accepts("numeric_literal", ["1", "_", "_", "2"], {})).toBe(false);
+    expect(accepts("numeric_literal", ["0b", "_", "1"], {})).toBe(false);
+  });
+
+  it("includes ECMAScript identifier punctuation and Unicode classes", () => {
+    expect(accepts("identifier_name", ["$", "_", "<Unicode ID_Continue>"], {})).toBe(true);
+    expect(accepts("identifier_name", ["_"], {})).toBe(true);
+    expect(accepts("identifier_name", ["<Unicode ID_Start>"], {})).toBe(true);
+    expect(accepts("identifier_name", ["\\", "u", "0", "0", "6", "1"], {})).toBe(true);
+    expect(accepts("identifier_name", ["\\", "u", "0", "0", "6"], {})).toBe(false);
+  });
+
+  it("derives strings with escaped characters and rejects malformed escapes", () => {
+    expect(accepts("string_literal", ['"', "a", "\\", "n", '"'], {})).toBe(true);
+    expect(accepts("string_literal", ["'", "\\", "x", "4", "1", "'"], {})).toBe(true);
+    expect(accepts("string_literal", ['"', "\\", "u", "0", "0", "4", "1", '"'], {})).toBe(true);
+    expect(accepts("string_literal", ['"', "\\", "x", "G", "1", '"'], {})).toBe(false);
+    expect(accepts("string_literal", ['"', "a"], {})).toBe(false);
+  });
+
+  it("derives escaped template characters without swallowing substitutions", () => {
+    expect(accepts("template_character", ["\\", "n"], {})).toBe(true);
+    expect(accepts("template_character", ["$"], {})).toBe(true);
+    expect(accepts("template_character", ["`"], {})).toBe(false);
+  });
+
+  it("derives regex literals with escapes and character classes", () => {
+    expect(accepts("regular_expression_literal", ["/", "a", "/"], {})).toBe(true);
+    expect(accepts("regular_expression_literal", ["/", "\\", "/", "/"], {})).toBe(true);
+    expect(accepts("regular_expression_literal", ["/", "[", "a", "/", "b", "]", "/"], {})).toBe(true);
+    expect(accepts("regular_expression_literal", ["/", "/"], {})).toBe(false);
+    expect(accepts("regular_expression_literal", ["/", "*", "/"], {})).toBe(false);
+  });
+});
