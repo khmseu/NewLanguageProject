@@ -55,7 +55,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 
 
 
-<details open><summary>Production index (272)</summary><nav aria-label="Production index"><ul>
+<details open><summary>Production index (273)</summary><nav aria-label="Production index"><ul>
 <li><a href="#additive_expression">additive_expression</a></li>
 <li><a href="#ambient_declaration">ambient_declaration</a></li>
 <li><a href="#ambient_global_declaration">ambient_global_declaration</a></li>
@@ -146,6 +146,7 @@ svg.railroad-diagram a:hover text { text-decoration: underline; }
 <li><a href="#expression_statement">expression_statement</a></li>
 <li><a href="#field_definition">field_definition</a></li>
 <li><a href="#finally_clause">finally_clause</a></li>
+<li><a href="#for_in_or_of_binding">for_in_or_of_binding</a></li>
 <li><a href="#formal_parameter">formal_parameter</a></li>
 <li><a href="#formal_parameter_list">formal_parameter_list</a></li>
 <li><a href="#formal_parameters">formal_parameters</a></li>
@@ -15282,90 +15283,85 @@ https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-l
 </g>
 </svg>
 </div></section>
-<section id="property_definition"><h2>property_definition</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="property_definition railroad diagram"><svg class="railroad-diagram" height="131" viewBox="0 0 547.5 131" width="547.5">
+<section id="property_definition"><h2>property_definition</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="property_definition railroad diagram"><svg class="railroad-diagram" height="152" viewBox="0 0 517.5 152" width="517.5">
 <g transform="translate(.5 .5)">
 <g class="start">
-<path d="M20 30v20m10 -20v20m-10 -10h20" />
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
 </g>
 <g class="choice">
-<path d="M40 40h0" />
-<path d="M507.5 40h0" />
-<path d="M40 40h20" />
-<g class="sequence">
-<path d="M60 40h0" />
-<path d="M487.5 40h0" />
+<path d="M40 31h0" />
+<path d="M477.5 31h0" />
+<path d="M40 31h20" />
 <g class="non-terminal">
-<path d="M60 40h0" />
-<path d="M190.5 40h0" />
-<rect height="22" width="130.5" x="60" y="29" />
-<a xlink:href="#property_name"><text x="125.25" y="44">property_name</text>
+<path d="M60 31h103.75" />
+<path d="M353.75 31h103.75" />
+<rect height="22" width="190" x="163.75" y="20" />
+<a xlink:href="#identifier_reference"><text x="258.75" y="35">identifier_reference</text>
 </a>
 </g>
-<path d="M190.5 40h10" />
-<g class="choice">
-<path d="M200.5 40h0" />
-<path d="M487.5 40h0" />
-<path d="M200.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
-<g class="skip">
-<path d="M220.5 20h247" />
-</g>
-<path d="M467.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M200.5 40h20" />
+<path d="M457.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
 <g class="sequence">
-<path d="M220.5 40h0" />
-<path d="M467.5 40h0" />
+<path d="M60 61h0" />
+<path d="M457.5 61h0" />
+<g class="non-terminal">
+<path d="M60 61h0" />
+<path d="M190.5 61h0" />
+<rect height="22" width="130.5" x="60" y="50" />
+<a xlink:href="#property_name"><text x="125.25" y="65">property_name</text>
+</a>
+</g>
+<path d="M190.5 61h10" />
+<path d="M200.5 61h10" />
 <g class="terminal">
-<path d="M220.5 40h0" />
-<path d="M249 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="220.5" y="29" />
-<text x="234.75" y="44">:</text>
+<path d="M210.5 61h0" />
+<path d="M239 61h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="210.5" y="50" />
+<text x="224.75" y="65">:</text>
 </g>
-<path d="M249 40h10" />
-<path d="M259 40h10" />
+<path d="M239 61h10" />
+<path d="M249 61h10" />
 <g class="non-terminal">
-<path d="M269 40h0" />
-<path d="M467.5 40h0" />
-<rect height="22" width="198.5" x="269" y="29" />
-<a xlink:href="#assignment_expression"><text x="368.25" y="44">assignment_expression</text>
+<path d="M259 61h0" />
+<path d="M457.5 61h0" />
+<rect height="22" width="198.5" x="259" y="50" />
+<a xlink:href="#assignment_expression"><text x="358.25" y="65">assignment_expression</text>
 </a>
 </g>
 </g>
-<path d="M467.5 40h20" />
-</g>
-</g>
-<path d="M487.5 40h20" />
-<path d="M40 40a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<path d="M457.5 61a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
 <g class="sequence">
-<path d="M60 70h81.75" />
-<path d="M405.75 70h81.75" />
+<path d="M60 91h66.75" />
+<path d="M390.75 91h66.75" />
 <g class="terminal">
-<path d="M141.75 70h0" />
-<path d="M187.25 70h0" />
-<rect height="22" rx="10" ry="10" width="45.5" x="141.75" y="59" />
-<text x="164.5" y="74">...</text>
+<path d="M126.75 91h0" />
+<path d="M172.25 91h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="126.75" y="80" />
+<text x="149.5" y="95">...</text>
 </g>
-<path d="M187.25 70h10" />
-<path d="M197.25 70h10" />
+<path d="M172.25 91h10" />
+<path d="M182.25 91h10" />
 <g class="non-terminal">
-<path d="M207.25 70h0" />
-<path d="M405.75 70h0" />
-<rect height="22" width="198.5" x="207.25" y="59" />
-<a xlink:href="#assignment_expression"><text x="306.5" y="74">assignment_expression</text>
+<path d="M192.25 91h0" />
+<path d="M390.75 91h0" />
+<rect height="22" width="198.5" x="192.25" y="80" />
+<a xlink:href="#assignment_expression"><text x="291.5" y="95">assignment_expression</text>
 </a>
 </g>
 </g>
-<path d="M487.5 70a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
-<path d="M40 40a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<path d="M457.5 91a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v70a10 10 0 0 0 10 10" />
 <g class="non-terminal">
-<path d="M60 100h131.5" />
-<path d="M356 100h131.5" />
-<rect height="22" width="164.5" x="191.5" y="89" />
-<a xlink:href="#method_definition"><text x="273.75" y="104">method_definition</text>
+<path d="M60 121h116.5" />
+<path d="M341 121h116.5" />
+<rect height="22" width="164.5" x="176.5" y="110" />
+<a xlink:href="#method_definition"><text x="258.75" y="125">method_definition</text>
 </a>
 </g>
-<path d="M487.5 100a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+<path d="M457.5 121a10 10 0 0 0 10 -10v-70a10 10 0 0 1 10 -10" />
 </g>
-<path class="end" d="M 507.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+<path class="end" d="M 477.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
 </g>
 </svg>
 </div></section>
@@ -18328,7 +18324,7 @@ https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-l
 </g>
 </svg>
 </div></section>
-<section id="iteration_statement"><h2>iteration_statement</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="iteration_statement railroad diagram"><svg class="railroad-diagram" height="375" viewBox="0 0 1144 375" width="1144">
+<section id="iteration_statement"><h2>iteration_statement</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="iteration_statement railroad diagram"><svg class="railroad-diagram" height="306" viewBox="0 0 1144 306" width="1144">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 21v20m10 -20v20m-10 -10h20" />
@@ -18506,6 +18502,46 @@ https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-l
 </g>
 </g>
 <path d="M502 130a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M184 100a10 10 0 0 1 10 10v48a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M204 168h26.75" />
+<path d="M475.25 168h26.75" />
+<g class="group">
+<path d="M230.75 168h0" />
+<path d="M333.25 168h0" />
+<rect class="group-box" height="68" rx="10" ry="10" width="102.5" x="230.75" y="149" />
+<g class="choice">
+<path d="M230.75 168h0" />
+<path d="M333.25 168h0" />
+<path d="M230.75 168h20" />
+<g class="terminal">
+<path d="M250.75 168h8.5" />
+<path d="M304.75 168h8.5" />
+<rect height="22" rx="10" ry="10" width="45.5" x="259.25" y="157" />
+<text x="282" y="172">let</text>
+</g>
+<path d="M313.25 168h20" />
+<path d="M230.75 168a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M250.75 198h0" />
+<path d="M313.25 198h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="250.75" y="187" />
+<text x="282" y="202">const</text>
+</g>
+<path d="M313.25 198a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M333.25 168h10" />
+<path d="M343.25 168h10" />
+<g class="non-terminal">
+<path d="M353.25 168h0" />
+<path d="M475.25 168h0" />
+<rect height="22" width="122" x="353.25" y="157" />
+<a xlink:href="#binding_list"><text x="414.25" y="172">binding_list</text>
+</a>
+</g>
+</g>
+<path d="M502 168a10 10 0 0 0 10 -10v-48a10 10 0 0 1 10 -10" />
 </g>
 <path d="M522 100h20" />
 </g>
@@ -18579,240 +18615,240 @@ https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-l
 </g>
 </g>
 <path d="M1084 100a10 10 0 0 0 10 -10v-49a10 10 0 0 1 10 -10" />
-<path d="M40 31a10 10 0 0 1 10 10v118a10 10 0 0 0 10 10" />
+<path d="M40 31a10 10 0 0 1 10 10v194a10 10 0 0 0 10 10" />
 <g class="sequence">
-<path d="M60 169h40" />
-<path d="M1044 169h40" />
+<path d="M60 245h135.25" />
+<path d="M948.75 245h135.25" />
 <g class="terminal">
-<path d="M100 169h0" />
-<path d="M145.5 169h0" />
-<rect height="22" rx="10" ry="10" width="45.5" x="100" y="158" />
-<text x="122.75" y="173">for</text>
+<path d="M195.25 245h0" />
+<path d="M240.75 245h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="195.25" y="234" />
+<text x="218" y="249">for</text>
 </g>
-<path d="M145.5 169h10" />
-<path d="M155.5 169h10" />
-<g class="terminal">
-<path d="M165.5 169h0" />
-<path d="M194 169h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="165.5" y="158" />
-<text x="179.75" y="173">(</text>
-</g>
-<path d="M194 169h10" />
-<path d="M204 169h10" />
-<g class="group">
-<path d="M214 169h0" />
-<path d="M316.5 169h0" />
-<rect class="group-box" height="98" rx="10" ry="10" width="102.5" x="214" y="150" />
+<path d="M240.75 245h10" />
 <g class="choice">
-<path d="M214 169h0" />
-<path d="M316.5 169h0" />
-<path d="M214 169h20" />
-<g class="terminal">
-<path d="M234 169h8.5" />
-<path d="M288 169h8.5" />
-<rect height="22" rx="10" ry="10" width="45.5" x="242.5" y="158" />
-<text x="265.25" y="173">let</text>
-</g>
-<path d="M296.5 169h20" />
-<path d="M214 169a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="terminal">
-<path d="M234 199h0" />
-<path d="M296.5 199h0" />
-<rect height="22" rx="10" ry="10" width="62.5" x="234" y="188" />
-<text x="265.25" y="203">const</text>
-</g>
-<path d="M296.5 199a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
-<path d="M214 169a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="terminal">
-<path d="M234 229h8.5" />
-<path d="M288 229h8.5" />
-<rect height="22" rx="10" ry="10" width="45.5" x="242.5" y="218" />
-<text x="265.25" y="233">var</text>
-</g>
-<path d="M296.5 229a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
-</g>
-</g>
-<path d="M316.5 169h10" />
-<path d="M326.5 169h10" />
-<g class="non-terminal">
-<path d="M336.5 169h0" />
-<path d="M509.5 169h0" />
-<rect height="22" width="173" x="336.5" y="158" />
-<a xlink:href="#binding_identifier"><text x="423" y="173">binding_identifier</text>
-</a>
-</g>
-<path d="M509.5 169h10" />
-<g class="choice">
-<path d="M519.5 169h0" />
-<path d="M707 169h0" />
-<path d="M519.5 169a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M250.75 245h0" />
+<path d="M353.25 245h0" />
+<path d="M250.75 245a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M539.5 149h147.5" />
+<path d="M270.75 225h62.5" />
 </g>
-<path d="M687 149a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M519.5 169h20" />
-<g class="non-terminal">
-<path d="M539.5 169h0" />
-<path d="M687 169h0" />
-<rect height="22" width="147.5" x="539.5" y="158" />
-<a xlink:href="#type_annotation"><text x="613.25" y="173">type_annotation</text>
-</a>
-</g>
-<path d="M687 169h20" />
-</g>
-<path d="M707 169h10" />
+<path d="M333.25 225a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M250.75 245h20" />
 <g class="terminal">
-<path d="M717 169h0" />
-<path d="M754 169h0" />
-<rect height="22" rx="10" ry="10" width="37" x="717" y="158" />
-<text x="735.5" y="173">of</text>
+<path d="M270.75 245h0" />
+<path d="M333.25 245h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="270.75" y="234" />
+<text x="302" y="249">await</text>
 </g>
-<path d="M754 169h10" />
-<path d="M764 169h10" />
-<g class="non-terminal">
-<path d="M774 169h0" />
-<path d="M879 169h0" />
-<rect height="22" width="105" x="774" y="158" />
-<a xlink:href="#expression"><text x="826.5" y="173">expression</text>
-</a>
+<path d="M333.25 245h20" />
 </g>
-<path d="M879 169h10" />
-<path d="M889 169h10" />
+<path d="M353.25 245h10" />
 <g class="terminal">
-<path d="M899 169h0" />
-<path d="M927.5 169h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="899" y="158" />
-<text x="913.25" y="173">)</text>
+<path d="M363.25 245h0" />
+<path d="M391.75 245h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="363.25" y="234" />
+<text x="377.5" y="249">(</text>
 </g>
-<path d="M927.5 169h10" />
-<path d="M937.5 169h10" />
+<path d="M391.75 245h10" />
+<path d="M401.75 245h10" />
 <g class="non-terminal">
-<path d="M947.5 169h0" />
-<path d="M1044 169h0" />
-<rect height="22" width="96.5" x="947.5" y="158" />
-<a xlink:href="#statement"><text x="995.75" y="173">statement</text>
+<path d="M411.75 245h0" />
+<path d="M601.75 245h0" />
+<rect height="22" width="190" x="411.75" y="234" />
+<a xlink:href="#for_in_or_of_binding"><text x="506.75" y="249">for_in_or_of_binding</text>
+</a>
+</g>
+<path d="M601.75 245h10" />
+<path d="M611.75 245h10" />
+<g class="terminal">
+<path d="M621.75 245h0" />
+<path d="M658.75 245h0" />
+<rect height="22" rx="10" ry="10" width="37" x="621.75" y="234" />
+<text x="640.25" y="249">of</text>
+</g>
+<path d="M658.75 245h10" />
+<path d="M668.75 245h10" />
+<g class="non-terminal">
+<path d="M678.75 245h0" />
+<path d="M783.75 245h0" />
+<rect height="22" width="105" x="678.75" y="234" />
+<a xlink:href="#expression"><text x="731.25" y="249">expression</text>
+</a>
+</g>
+<path d="M783.75 245h10" />
+<path d="M793.75 245h10" />
+<g class="terminal">
+<path d="M803.75 245h0" />
+<path d="M832.25 245h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="803.75" y="234" />
+<text x="818" y="249">)</text>
+</g>
+<path d="M832.25 245h10" />
+<path d="M842.25 245h10" />
+<g class="non-terminal">
+<path d="M852.25 245h0" />
+<path d="M948.75 245h0" />
+<rect height="22" width="96.5" x="852.25" y="234" />
+<a xlink:href="#statement"><text x="900.5" y="249">statement</text>
 </a>
 </g>
 </g>
-<path d="M1084 169a10 10 0 0 0 10 -10v-118a10 10 0 0 1 10 -10" />
-<path d="M40 31a10 10 0 0 1 10 10v225a10 10 0 0 0 10 10" />
+<path d="M1084 245a10 10 0 0 0 10 -10v-194a10 10 0 0 1 10 -10" />
+<path d="M40 31a10 10 0 0 1 10 10v224a10 10 0 0 0 10 10" />
 <g class="sequence">
-<path d="M60 276h40" />
-<path d="M1044 276h40" />
+<path d="M60 275h186.5" />
+<path d="M897.5 275h186.5" />
 <g class="terminal">
-<path d="M100 276h0" />
-<path d="M145.5 276h0" />
-<rect height="22" rx="10" ry="10" width="45.5" x="100" y="265" />
-<text x="122.75" y="280">for</text>
+<path d="M246.5 275h0" />
+<path d="M292 275h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="246.5" y="264" />
+<text x="269.25" y="279">for</text>
 </g>
-<path d="M145.5 276h10" />
-<path d="M155.5 276h10" />
+<path d="M292 275h10" />
+<path d="M302 275h10" />
 <g class="terminal">
-<path d="M165.5 276h0" />
-<path d="M194 276h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="165.5" y="265" />
-<text x="179.75" y="280">(</text>
+<path d="M312 275h0" />
+<path d="M340.5 275h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="312" y="264" />
+<text x="326.25" y="279">(</text>
 </g>
-<path d="M194 276h10" />
-<path d="M204 276h10" />
-<g class="group">
-<path d="M214 276h0" />
-<path d="M316.5 276h0" />
-<rect class="group-box" height="98" rx="10" ry="10" width="102.5" x="214" y="257" />
-<g class="choice">
-<path d="M214 276h0" />
-<path d="M316.5 276h0" />
-<path d="M214 276h20" />
-<g class="terminal">
-<path d="M234 276h8.5" />
-<path d="M288 276h8.5" />
-<rect height="22" rx="10" ry="10" width="45.5" x="242.5" y="265" />
-<text x="265.25" y="280">let</text>
-</g>
-<path d="M296.5 276h20" />
-<path d="M214 276a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
-<g class="terminal">
-<path d="M234 306h0" />
-<path d="M296.5 306h0" />
-<rect height="22" rx="10" ry="10" width="62.5" x="234" y="295" />
-<text x="265.25" y="310">const</text>
-</g>
-<path d="M296.5 306a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
-<path d="M214 276a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
-<g class="terminal">
-<path d="M234 336h8.5" />
-<path d="M288 336h8.5" />
-<rect height="22" rx="10" ry="10" width="45.5" x="242.5" y="325" />
-<text x="265.25" y="340">var</text>
-</g>
-<path d="M296.5 336a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
-</g>
-</g>
-<path d="M316.5 276h10" />
-<path d="M326.5 276h10" />
+<path d="M340.5 275h10" />
+<path d="M350.5 275h10" />
 <g class="non-terminal">
-<path d="M336.5 276h0" />
-<path d="M509.5 276h0" />
-<rect height="22" width="173" x="336.5" y="265" />
-<a xlink:href="#binding_identifier"><text x="423" y="280">binding_identifier</text>
+<path d="M360.5 275h0" />
+<path d="M550.5 275h0" />
+<rect height="22" width="190" x="360.5" y="264" />
+<a xlink:href="#for_in_or_of_binding"><text x="455.5" y="279">for_in_or_of_binding</text>
 </a>
 </g>
-<path d="M509.5 276h10" />
-<g class="choice">
-<path d="M519.5 276h0" />
-<path d="M707 276h0" />
-<path d="M519.5 276a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
-<g class="skip">
-<path d="M539.5 256h147.5" />
+<path d="M550.5 275h10" />
+<path d="M560.5 275h10" />
+<g class="terminal">
+<path d="M570.5 275h0" />
+<path d="M607.5 275h0" />
+<rect height="22" rx="10" ry="10" width="37" x="570.5" y="264" />
+<text x="589" y="279">in</text>
 </g>
-<path d="M687 256a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M519.5 276h20" />
+<path d="M607.5 275h10" />
+<path d="M617.5 275h10" />
 <g class="non-terminal">
-<path d="M539.5 276h0" />
-<path d="M687 276h0" />
-<rect height="22" width="147.5" x="539.5" y="265" />
-<a xlink:href="#type_annotation"><text x="613.25" y="280">type_annotation</text>
+<path d="M627.5 275h0" />
+<path d="M732.5 275h0" />
+<rect height="22" width="105" x="627.5" y="264" />
+<a xlink:href="#expression"><text x="680" y="279">expression</text>
 </a>
 </g>
-<path d="M687 276h20" />
-</g>
-<path d="M707 276h10" />
+<path d="M732.5 275h10" />
+<path d="M742.5 275h10" />
 <g class="terminal">
-<path d="M717 276h0" />
-<path d="M754 276h0" />
-<rect height="22" rx="10" ry="10" width="37" x="717" y="265" />
-<text x="735.5" y="280">in</text>
+<path d="M752.5 275h0" />
+<path d="M781 275h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="752.5" y="264" />
+<text x="766.75" y="279">)</text>
 </g>
-<path d="M754 276h10" />
-<path d="M764 276h10" />
+<path d="M781 275h10" />
+<path d="M791 275h10" />
 <g class="non-terminal">
-<path d="M774 276h0" />
-<path d="M879 276h0" />
-<rect height="22" width="105" x="774" y="265" />
-<a xlink:href="#expression"><text x="826.5" y="280">expression</text>
-</a>
-</g>
-<path d="M879 276h10" />
-<path d="M889 276h10" />
-<g class="terminal">
-<path d="M899 276h0" />
-<path d="M927.5 276h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="899" y="265" />
-<text x="913.25" y="280">)</text>
-</g>
-<path d="M927.5 276h10" />
-<path d="M937.5 276h10" />
-<g class="non-terminal">
-<path d="M947.5 276h0" />
-<path d="M1044 276h0" />
-<rect height="22" width="96.5" x="947.5" y="265" />
-<a xlink:href="#statement"><text x="995.75" y="280">statement</text>
+<path d="M801 275h0" />
+<path d="M897.5 275h0" />
+<rect height="22" width="96.5" x="801" y="264" />
+<a xlink:href="#statement"><text x="849.25" y="279">statement</text>
 </a>
 </g>
 </g>
-<path d="M1084 276a10 10 0 0 0 10 -10v-225a10 10 0 0 1 10 -10" />
+<path d="M1084 275a10 10 0 0 0 10 -10v-224a10 10 0 0 1 10 -10" />
 </g>
 <path class="end" d="M 1104 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+</g>
+</svg>
+</div></section>
+<section id="for_in_or_of_binding"><h2>for_in_or_of_binding</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="for_in_or_of_binding railroad diagram"><svg class="railroad-diagram" height="169" viewBox="0 0 706.5 169" width="706.5">
+<g transform="translate(.5 .5)">
+<g class="start">
+<path d="M20 21v20m10 -20v20m-10 -10h20" />
+</g>
+<g class="choice">
+<path d="M40 31h0" />
+<path d="M666.5 31h0" />
+<path d="M40 31h20" />
+<g class="non-terminal">
+<path d="M60 31h177" />
+<path d="M469.5 31h177" />
+<rect height="22" width="232.5" x="237" y="20" />
+<a xlink:href="#left_hand_side_expression"><text x="353.25" y="35">left_hand_side_expression</text>
+</a>
+</g>
+<path d="M646.5 31h20" />
+<path d="M40 31a10 10 0 0 1 10 10v19a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 70h0" />
+<path d="M646.5 70h0" />
+<g class="group">
+<path d="M60 70h0" />
+<path d="M162.5 70h0" />
+<rect class="group-box" height="98" rx="10" ry="10" width="102.5" x="60" y="51" />
+<g class="choice">
+<path d="M60 70h0" />
+<path d="M162.5 70h0" />
+<path d="M60 70h20" />
+<g class="terminal">
+<path d="M80 70h8.5" />
+<path d="M134 70h8.5" />
+<rect height="22" rx="10" ry="10" width="45.5" x="88.5" y="59" />
+<text x="111.25" y="74">let</text>
+</g>
+<path d="M142.5 70h20" />
+<path d="M60 70a10 10 0 0 1 10 10v10a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M80 100h0" />
+<path d="M142.5 100h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="80" y="89" />
+<text x="111.25" y="104">const</text>
+</g>
+<path d="M142.5 100a10 10 0 0 0 10 -10v-10a10 10 0 0 1 10 -10" />
+<path d="M60 70a10 10 0 0 1 10 10v40a10 10 0 0 0 10 10" />
+<g class="terminal">
+<path d="M80 130h8.5" />
+<path d="M134 130h8.5" />
+<rect height="22" rx="10" ry="10" width="45.5" x="88.5" y="119" />
+<text x="111.25" y="134">var</text>
+</g>
+<path d="M142.5 130a10 10 0 0 0 10 -10v-40a10 10 0 0 1 10 -10" />
+</g>
+</g>
+<path d="M162.5 70h10" />
+<path d="M172.5 70h10" />
+<g class="non-terminal">
+<path d="M182.5 70h0" />
+<path d="M449 70h0" />
+<rect height="22" width="266.5" x="182.5" y="59" />
+<a xlink:href="#binding_identifier_or_pattern"><text x="315.75" y="74">binding_identifier_or_pattern</text>
+</a>
+</g>
+<path d="M449 70h10" />
+<g class="choice">
+<path d="M459 70h0" />
+<path d="M646.5 70h0" />
+<path d="M459 70a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M479 50h147.5" />
+</g>
+<path d="M626.5 50a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M459 70h20" />
+<g class="non-terminal">
+<path d="M479 70h0" />
+<path d="M626.5 70h0" />
+<rect height="22" width="147.5" x="479" y="59" />
+<a xlink:href="#type_annotation"><text x="552.75" y="74">type_annotation</text>
+</a>
+</g>
+<path d="M626.5 70h20" />
+</g>
+</g>
+<path d="M646.5 70a10 10 0 0 0 10 -10v-19a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 666.5 31 h 20 m -10 -10 v 20 m 10 -20 v 20" />
 </g>
 </svg>
 </div></section>
@@ -21030,164 +21066,366 @@ anonymous declarations are permitted only in appropriate default exports.</p><di
 </g>
 </svg>
 </div></section>
-<section id="method_definition"><h2>method_definition</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="method_definition railroad diagram"><svg class="railroad-diagram" height="71" viewBox="0 0 1355.5 71" width="1355.5">
+<section id="method_definition"><h2>method_definition</h2><p class="source">Experimental.ebnf</p><div class="diagram" role="img" aria-label="method_definition railroad diagram"><svg class="railroad-diagram" height="149" viewBox="0 0 1713.5 149" width="1713.5">
 <g transform="translate(.5 .5)">
 <g class="start">
 <path d="M20 30v20m10 -20v20m-10 -10h20" />
 </g>
-<path d="M40 40h10" />
+<g class="choice">
+<path d="M40 40h0" />
+<path d="M1673.5 40h0" />
+<path d="M40 40h20" />
 <g class="sequence">
-<path d="M50 40h0" />
-<path d="M1305.5 40h0" />
+<path d="M60 40h0" />
+<path d="M1653.5 40h0" />
 <g class="choice">
-<path d="M50 40h0" />
-<path d="M118.5 40h0" />
-<path d="M50 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M60 40h0" />
+<path d="M398 40h0" />
+<path d="M60 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M70 20h28.5" />
+<path d="M80 20h298" />
 </g>
-<path d="M98.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M50 40h20" />
+<path d="M378 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M60 40h20" />
+<g class="sequence">
+<path d="M80 40h0" />
+<path d="M378 40h0" />
 <g class="terminal">
-<path d="M70 40h0" />
-<path d="M98.5 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="70" y="29" />
-<text x="84.25" y="44">*</text>
+<path d="M80 40h0" />
+<path d="M142.5 40h0" />
+<rect height="22" rx="10" ry="10" width="62.5" x="80" y="29" />
+<text x="111.25" y="44">async</text>
 </g>
-<path d="M98.5 40h20" />
+<path d="M142.5 40h10" />
+<path d="M152.5 40h10" />
+<g class="terminal">
+<path d="M162.5 40h0" />
+<path d="M378 40h0" />
+<rect height="22" rx="10" ry="10" width="215.5" x="162.5" y="29" />
+<text x="270.25" y="44">no_line_terminator_here</text>
 </g>
-<path d="M118.5 40h10" />
+</g>
+<path d="M378 40h20" />
+</g>
+<g class="choice">
+<path d="M398 40h0" />
+<path d="M466.5 40h0" />
+<path d="M398 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M418 20h28.5" />
+</g>
+<path d="M446.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M398 40h20" />
+<g class="terminal">
+<path d="M418 40h0" />
+<path d="M446.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="418" y="29" />
+<text x="432.25" y="44">*</text>
+</g>
+<path d="M446.5 40h20" />
+</g>
+<path d="M466.5 40h10" />
 <g class="non-terminal">
-<path d="M128.5 40h0" />
-<path d="M259 40h0" />
-<rect height="22" width="130.5" x="128.5" y="29" />
-<a xlink:href="#property_name"><text x="193.75" y="44">property_name</text>
+<path d="M476.5 40h0" />
+<path d="M607 40h0" />
+<rect height="22" width="130.5" x="476.5" y="29" />
+<a xlink:href="#property_name"><text x="541.75" y="44">property_name</text>
 </a>
 </g>
-<path d="M259 40h10" />
+<path d="M607 40h10" />
 <g class="choice">
-<path d="M269 40h0" />
-<path d="M337.5 40h0" />
-<path d="M269 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M617 40h0" />
+<path d="M685.5 40h0" />
+<path d="M617 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M289 20h28.5" />
+<path d="M637 20h28.5" />
 </g>
-<path d="M317.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M269 40h20" />
+<path d="M665.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M617 40h20" />
 <g class="terminal">
-<path d="M289 40h0" />
-<path d="M317.5 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="289" y="29" />
-<text x="303.25" y="44">?</text>
+<path d="M637 40h0" />
+<path d="M665.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="637" y="29" />
+<text x="651.25" y="44">?</text>
 </g>
-<path d="M317.5 40h20" />
+<path d="M665.5 40h20" />
 </g>
 <g class="choice">
-<path d="M337.5 40h0" />
-<path d="M525 40h0" />
-<path d="M337.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M685.5 40h0" />
+<path d="M873 40h0" />
+<path d="M685.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M357.5 20h147.5" />
+<path d="M705.5 20h147.5" />
 </g>
-<path d="M505 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M337.5 40h20" />
+<path d="M853 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M685.5 40h20" />
 <g class="non-terminal">
-<path d="M357.5 40h0" />
-<path d="M505 40h0" />
-<rect height="22" width="147.5" x="357.5" y="29" />
-<a xlink:href="#type_parameters"><text x="431.25" y="44">type_parameters</text>
+<path d="M705.5 40h0" />
+<path d="M853 40h0" />
+<rect height="22" width="147.5" x="705.5" y="29" />
+<a xlink:href="#type_parameters"><text x="779.25" y="44">type_parameters</text>
 </a>
 </g>
-<path d="M505 40h20" />
+<path d="M853 40h20" />
 </g>
-<path d="M525 40h10" />
+<path d="M873 40h10" />
 <g class="terminal">
-<path d="M535 40h0" />
-<path d="M563.5 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="535" y="29" />
-<text x="549.25" y="44">(</text>
+<path d="M883 40h0" />
+<path d="M911.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="883" y="29" />
+<text x="897.25" y="44">(</text>
 </g>
-<path d="M563.5 40h10" />
+<path d="M911.5 40h10" />
 <g class="choice">
-<path d="M573.5 40h0" />
-<path d="M752.5 40h0" />
-<path d="M573.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M921.5 40h0" />
+<path d="M1100.5 40h0" />
+<path d="M921.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M593.5 20h139" />
+<path d="M941.5 20h139" />
 </g>
-<path d="M732.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M573.5 40h20" />
+<path d="M1080.5 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M921.5 40h20" />
 <g class="non-terminal">
-<path d="M593.5 40h0" />
-<path d="M732.5 40h0" />
-<rect height="22" width="139" x="593.5" y="29" />
-<a xlink:href="#parameter_list"><text x="663" y="44">parameter_list</text>
+<path d="M941.5 40h0" />
+<path d="M1080.5 40h0" />
+<rect height="22" width="139" x="941.5" y="29" />
+<a xlink:href="#parameter_list"><text x="1011" y="44">parameter_list</text>
 </a>
 </g>
-<path d="M732.5 40h20" />
+<path d="M1080.5 40h20" />
 </g>
-<path d="M752.5 40h10" />
+<path d="M1100.5 40h10" />
 <g class="terminal">
-<path d="M762.5 40h0" />
-<path d="M791 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="762.5" y="29" />
-<text x="776.75" y="44">)</text>
+<path d="M1110.5 40h0" />
+<path d="M1139 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1110.5" y="29" />
+<text x="1124.75" y="44">)</text>
 </g>
-<path d="M791 40h10" />
+<path d="M1139 40h10" />
 <g class="choice">
-<path d="M801 40h0" />
-<path d="M1048 40h0" />
-<path d="M801 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M1149 40h0" />
+<path d="M1396 40h0" />
+<path d="M1149 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M821 20h207" />
+<path d="M1169 20h207" />
 </g>
-<path d="M1028 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M801 40h20" />
+<path d="M1376 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M1149 40h20" />
 <g class="non-terminal">
-<path d="M821 40h0" />
-<path d="M1028 40h0" />
-<rect height="22" width="207" x="821" y="29" />
-<a xlink:href="#return_type_annotation"><text x="924.5" y="44">return_type_annotation</text>
+<path d="M1169 40h0" />
+<path d="M1376 40h0" />
+<rect height="22" width="207" x="1169" y="29" />
+<a xlink:href="#return_type_annotation"><text x="1272.5" y="44">return_type_annotation</text>
 </a>
 </g>
-<path d="M1028 40h20" />
+<path d="M1376 40h20" />
 </g>
-<path d="M1048 40h10" />
+<path d="M1396 40h10" />
 <g class="terminal">
-<path d="M1058 40h0" />
-<path d="M1086.5 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="1058" y="29" />
-<text x="1072.25" y="44">{</text>
+<path d="M1406 40h0" />
+<path d="M1434.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1406" y="29" />
+<text x="1420.25" y="44">{</text>
 </g>
-<path d="M1086.5 40h10" />
+<path d="M1434.5 40h10" />
 <g class="choice">
-<path d="M1096.5 40h0" />
-<path d="M1267 40h0" />
-<path d="M1096.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<path d="M1444.5 40h0" />
+<path d="M1615 40h0" />
+<path d="M1444.5 40a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
 <g class="skip">
-<path d="M1116.5 20h130.5" />
+<path d="M1464.5 20h130.5" />
 </g>
-<path d="M1247 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
-<path d="M1096.5 40h20" />
+<path d="M1595 20a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M1444.5 40h20" />
 <g class="non-terminal">
-<path d="M1116.5 40h0" />
-<path d="M1247 40h0" />
-<rect height="22" width="130.5" x="1116.5" y="29" />
-<a xlink:href="#function_body"><text x="1181.75" y="44">function_body</text>
+<path d="M1464.5 40h0" />
+<path d="M1595 40h0" />
+<rect height="22" width="130.5" x="1464.5" y="29" />
+<a xlink:href="#function_body"><text x="1529.75" y="44">function_body</text>
 </a>
 </g>
-<path d="M1247 40h20" />
+<path d="M1595 40h20" />
 </g>
-<path d="M1267 40h10" />
+<path d="M1615 40h10" />
 <g class="terminal">
-<path d="M1277 40h0" />
-<path d="M1305.5 40h0" />
-<rect height="22" rx="10" ry="10" width="28.5" x="1277" y="29" />
-<text x="1291.25" y="44">}</text>
+<path d="M1625 40h0" />
+<path d="M1653.5 40h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1625" y="29" />
+<text x="1639.25" y="44">}</text>
 </g>
 </g>
-<path d="M1305.5 40h10" />
-<path class="end" d="M 1315.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
+<path d="M1653.5 40h20" />
+<path d="M40 40a10 10 0 0 1 10 10v19a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 79h393" />
+<path d="M1260.5 79h393" />
+<g class="terminal">
+<path d="M453 79h0" />
+<path d="M498.5 79h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="453" y="68" />
+<text x="475.75" y="83">get</text>
+</g>
+<path d="M498.5 79h10" />
+<path d="M508.5 79h10" />
+<g class="non-terminal">
+<path d="M518.5 79h0" />
+<path d="M649 79h0" />
+<rect height="22" width="130.5" x="518.5" y="68" />
+<a xlink:href="#property_name"><text x="583.75" y="83">property_name</text>
+</a>
+</g>
+<path d="M649 79h10" />
+<path d="M659 79h10" />
+<g class="terminal">
+<path d="M669 79h0" />
+<path d="M697.5 79h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="669" y="68" />
+<text x="683.25" y="83">(</text>
+</g>
+<path d="M697.5 79h10" />
+<path d="M707.5 79h10" />
+<g class="terminal">
+<path d="M717.5 79h0" />
+<path d="M746 79h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="717.5" y="68" />
+<text x="731.75" y="83">)</text>
+</g>
+<path d="M746 79h10" />
+<g class="choice">
+<path d="M756 79h0" />
+<path d="M1003 79h0" />
+<path d="M756 79a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M776 59h207" />
+</g>
+<path d="M983 59a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M756 79h20" />
+<g class="non-terminal">
+<path d="M776 79h0" />
+<path d="M983 79h0" />
+<rect height="22" width="207" x="776" y="68" />
+<a xlink:href="#return_type_annotation"><text x="879.5" y="83">return_type_annotation</text>
+</a>
+</g>
+<path d="M983 79h20" />
+</g>
+<path d="M1003 79h10" />
+<g class="terminal">
+<path d="M1013 79h0" />
+<path d="M1041.5 79h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1013" y="68" />
+<text x="1027.25" y="83">{</text>
+</g>
+<path d="M1041.5 79h10" />
+<g class="choice">
+<path d="M1051.5 79h0" />
+<path d="M1222 79h0" />
+<path d="M1051.5 79a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M1071.5 59h130.5" />
+</g>
+<path d="M1202 59a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M1051.5 79h20" />
+<g class="non-terminal">
+<path d="M1071.5 79h0" />
+<path d="M1202 79h0" />
+<rect height="22" width="130.5" x="1071.5" y="68" />
+<a xlink:href="#function_body"><text x="1136.75" y="83">function_body</text>
+</a>
+</g>
+<path d="M1202 79h20" />
+</g>
+<path d="M1222 79h10" />
+<g class="terminal">
+<path d="M1232 79h0" />
+<path d="M1260.5 79h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1232" y="68" />
+<text x="1246.25" y="83">}</text>
+</g>
+</g>
+<path d="M1653.5 79a10 10 0 0 0 10 -10v-19a10 10 0 0 1 10 -10" />
+<path d="M40 40a10 10 0 0 1 10 10v58a10 10 0 0 0 10 10" />
+<g class="sequence">
+<path d="M60 118h437" />
+<path d="M1216.5 118h437" />
+<g class="terminal">
+<path d="M497 118h0" />
+<path d="M542.5 118h0" />
+<rect height="22" rx="10" ry="10" width="45.5" x="497" y="107" />
+<text x="519.75" y="122">set</text>
+</g>
+<path d="M542.5 118h10" />
+<path d="M552.5 118h10" />
+<g class="non-terminal">
+<path d="M562.5 118h0" />
+<path d="M693 118h0" />
+<rect height="22" width="130.5" x="562.5" y="107" />
+<a xlink:href="#property_name"><text x="627.75" y="122">property_name</text>
+</a>
+</g>
+<path d="M693 118h10" />
+<path d="M703 118h10" />
+<g class="terminal">
+<path d="M713 118h0" />
+<path d="M741.5 118h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="713" y="107" />
+<text x="727.25" y="122">(</text>
+</g>
+<path d="M741.5 118h10" />
+<path d="M751.5 118h10" />
+<g class="non-terminal">
+<path d="M761.5 118h0" />
+<path d="M900.5 118h0" />
+<rect height="22" width="139" x="761.5" y="107" />
+<a xlink:href="#parameter_list"><text x="831" y="122">parameter_list</text>
+</a>
+</g>
+<path d="M900.5 118h10" />
+<path d="M910.5 118h10" />
+<g class="terminal">
+<path d="M920.5 118h0" />
+<path d="M949 118h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="920.5" y="107" />
+<text x="934.75" y="122">)</text>
+</g>
+<path d="M949 118h10" />
+<path d="M959 118h10" />
+<g class="terminal">
+<path d="M969 118h0" />
+<path d="M997.5 118h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="969" y="107" />
+<text x="983.25" y="122">{</text>
+</g>
+<path d="M997.5 118h10" />
+<g class="choice">
+<path d="M1007.5 118h0" />
+<path d="M1178 118h0" />
+<path d="M1007.5 118a10 10 0 0 0 10 -10v0a10 10 0 0 1 10 -10" />
+<g class="skip">
+<path d="M1027.5 98h130.5" />
+</g>
+<path d="M1158 98a10 10 0 0 1 10 10v0a10 10 0 0 0 10 10" />
+<path d="M1007.5 118h20" />
+<g class="non-terminal">
+<path d="M1027.5 118h0" />
+<path d="M1158 118h0" />
+<rect height="22" width="130.5" x="1027.5" y="107" />
+<a xlink:href="#function_body"><text x="1092.75" y="122">function_body</text>
+</a>
+</g>
+<path d="M1158 118h20" />
+</g>
+<path d="M1178 118h10" />
+<g class="terminal">
+<path d="M1188 118h0" />
+<path d="M1216.5 118h0" />
+<rect height="22" rx="10" ry="10" width="28.5" x="1188" y="107" />
+<text x="1202.25" y="122">}</text>
+</g>
+</g>
+<path d="M1653.5 118a10 10 0 0 0 10 -10v-58a10 10 0 0 1 10 -10" />
+</g>
+<path class="end" d="M 1673.5 40 h 20 m -10 -10 v 20 m 10 -20 v 20" />
 </g>
 </svg>
 </div></section>

@@ -65,3 +65,19 @@ const [defaultValue = 0, , ...remainingAfterDefault] = values;
 const bindingObject = { first: 1, second: 2 };
 const { ...objectCopy } = bindingObject;
 const { first: objectFirst, ...objectRemaining } = bindingObject;
+for (let index = 0; index < 3; index++) {}
+for (const [left, right] of [[1, 2]]) {}
+let current: number;
+for (current of values) {}
+for (const key in bindingObject) {}
+async function iterateValues() {
+  for await (const item of values) {}
+}
+const methodExample = {
+  get value(): number { return 1; },
+  set value(next: number) {},
+  async load() { return 1; },
+  async *stream() { yield 1; },
+  "name": 1,
+  123: 2,
+};

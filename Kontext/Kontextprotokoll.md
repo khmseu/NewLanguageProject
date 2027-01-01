@@ -4951,3 +4951,40 @@ still depend on external rules or special sequences.
 **Belegt:** The commit was amended without including the separately staged
 binding changes. Its committed tree remains unchanged; the staged changes
 remain in the index. This entry supersedes the earlier "not amended" status.
+
+### KP-222 - Correct loops, methods and object properties
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-220 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `9645cc1`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Classic `for` headers now include lexical
+bindings; `for ... in/of` accepts binding patterns and expression targets,
+and `for await ... of` has its own form. Method definitions include getters,
+setters, async methods and async generators. Object-property shorthand uses
+an identifier reference; non-method value properties with string, numeric and
+computed names require a colon and value. The experimental railroad
+references were regenerated with 273 productions.
+
+**Belegt / verification:** Four focused derivation tests first failed for
+classic lexical loops, `for await`, getters and bare string properties, then
+passed. Additional tests cover real binding and property-name branches,
+assignment targets, async-generator methods, line-break restrictions and
+malformed forms. The final focused grammar and railroad run passed 48 tests,
+`npm run typecheck` passed, and `git diff --check` passed. Derivation tests
+use stubs and are not a full parser; loop context and other static restrictions
+are not completely enforced.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled class members `static count`,
+`public static method()` and `#hidden`, plus `({ assigned = 1 } = object)`
+with declared inputs. Inspection shows that `class_element` has no static
+modifier or multiple-modifier form, `property_name` omits private names, and
+object-property shorthand lacks an initializer in destructuring assignments.
+The temporary probe file was removed.
+
+**Offen:** This targeted check is not an exhaustive TypeScript conformance
+audit. Unicode, regular-expression validation, ASI, contextual restrictions
+and other static restrictions still require external rules or special
+sequences.

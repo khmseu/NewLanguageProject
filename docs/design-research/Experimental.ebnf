@@ -930,7 +930,8 @@ property_definition_list
     = property_definition, { ',', property_definition };
 
 property_definition
-    = property_name, [ ':', assignment_expression ]
+    = identifier_reference
+    | property_name, ':', assignment_expression
     | '...', assignment_expression
     | method_definition;
 
@@ -1110,13 +1111,14 @@ iteration_statement
     = 'do', statement, 'while', '(', expression, ')', semicolon
     | 'while', '(', expression, ')', statement
     | 'for', '(', [ expression
-    | 'var', variable_declaration_list ], ';', [ expression ], ';', [ expression ], ')', statement
-    | 'for', '(', ( 'let'
-    | 'const'
-    | 'var' ), binding_identifier, [ type_annotation ], 'of', expression, ')', statement
-    | 'for', '(', ( 'let'
-    | 'const'
-    | 'var' ), binding_identifier, [ type_annotation ], 'in', expression, ')', statement;
+    | 'var', variable_declaration_list
+    | ( 'let' | 'const' ), binding_list ], ';', [ expression ], ';', [ expression ], ')', statement
+    | 'for', [ 'await' ], '(', for_in_or_of_binding, 'of', expression, ')', statement
+    | 'for', '(', for_in_or_of_binding, 'in', expression, ')', statement;
+
+for_in_or_of_binding
+    = left_hand_side_expression
+    | ( 'let' | 'const' | 'var' ), binding_identifier_or_pattern, [ type_annotation ];
 
 continue_statement
     = 'continue', [ ? no_line_terminator_here ?, identifier_name ], semicolon;
@@ -1227,7 +1229,10 @@ field_definition
     = property_name, [ type_annotation ], [ initializer ], [ ';' ];
 
 method_definition
-    = [ '*' ], property_name, [ '?' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = [ 'async', ? no_line_terminator_here ? ], [ '*' ], property_name, [ '?' ],
+      [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
+    | 'get', property_name, '(', ')', [ return_type_annotation ], '{', [ function_body ], '}'
+    | 'set', property_name, '(', parameter_list, ')', '{', [ function_body ], '}';
 
 index_member_declaration
     = [ 'readonly' ], '[', binding_identifier, ':', ( 'string'

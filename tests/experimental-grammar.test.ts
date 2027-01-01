@@ -272,6 +272,88 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("arguments", ["(", "...", ")"], stubs)).toBe(false);
   });
 
+  it("derives classic lexical and iteration-target for loops", () => {
+    const stubs = {
+      expression: ["expr", "values"], statement: ["stmt"],
+      variable_declaration_list: ["varDecl"], binding_list: ["bindings"],
+      binding_identifier: ["name"], binding_pattern: ["pattern"],
+      left_hand_side_expression: ["target"], type_annotation: ["annotation"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "let", "bindings", ";", "expr", ";", "expr", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "const", "bindings", ";", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "const", "pattern", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "target", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "target", "in", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "let", "name", "of", "values", ")", "stmt"], stubs)).toBe(true);
+  });
+
+  it("derives for-await-of but not for-await-in", () => {
+    const stubs = {
+      expression: ["values"], statement: ["stmt"], variable_declaration_list: ["decl"],
+      binding_list: ["bindings"], binding_identifier: ["name"], binding_pattern: ["pattern"],
+      left_hand_side_expression: ["target"], type_annotation: ["annotation"],
+    };
+    expect(accepts("iteration_statement", ["for", "await", "(", "const", "name", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "await", "(", "target", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "await", "(", "const", "name", "in", "values", ")", "stmt"], stubs)).toBe(false);
+    expect(accepts("iteration_statement", ["for", "await", "(", "of", "values", ")", "stmt"], stubs)).toBe(false);
+  });
+
+  it("connects for headers to lexical and destructuring bindings", () => {
+    const stubs = {
+      expression: ["values"], statement: ["stmt"], binding_identifier: ["name"],
+      left_hand_side_expression: ["target"], property_name: ["key"],
+      initializer: ["init"], type_annotation: ["annotation"],
+    };
+    expect(accepts("iteration_statement", ["for", "(", "let", "name", "init", ";", ";", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "const", "[", "name", "]", "of", "values", ")", "stmt"], stubs)).toBe(true);
+    expect(accepts("iteration_statement", ["for", "(", "let", "name", "init", ";", ")", "stmt"], stubs)).toBe(false);
+  });
+
+  it("derives getters, setters, and async methods without a line break after async", () => {
+    const stubs = {
+      property_name: ["name"], type_parameters: ["types"], parameter_list: ["params"],
+      return_type_annotation: ["result"], function_body: ["body"],
+    };
+    expect(accepts("method_definition", ["get", "name", "(", ")", "result", "{", "body", "}"], stubs)).toBe(true);
+    expect(accepts("method_definition", ["set", "name", "(", "params", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("method_definition", ["async", "name", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("method_definition", ["async", "*", "name", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("method_definition", ["*", "name", "(", ")", "{", "}"], stubs)).toBe(true);
+    expect(accepts("method_definition", ["async", "name", "(", ")", "{", "}"], stubs, [1])).toBe(false);
+    expect(accepts("method_definition", ["get", "name", "(", "params", ")", "{", "}"], stubs)).toBe(false);
+  });
+
+  it("restricts shorthand object properties to identifier references", () => {
+    const stubs = {
+      identifier_reference: ["name"], property_name: ["name", "string", "number", "computed"],
+      assignment_expression: ["value"], method_definition: ["method"],
+    };
+    expect(accepts("property_definition", ["name"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["string", ":", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["number", ":", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["computed", ":", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["...", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["method"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["string"], stubs)).toBe(false);
+    expect(accepts("property_definition", ["number"], stubs)).toBe(false);
+    expect(accepts("property_definition", ["computed"], stubs)).toBe(false);
+  });
+
+  it("requires colons for actual string and numeric property-name branches", () => {
+    const stubs = {
+      identifier_reference: ["name"], identifier_name: ["name"],
+      string_literal: ["string"], numeric_literal: ["number"],
+      computed_property_name: ["computed"], assignment_expression: ["value"],
+      method_definition: ["method"],
+    };
+    expect(accepts("property_definition", ["name"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["string", ":", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["number", ":", "value"], stubs)).toBe(true);
+    expect(accepts("property_definition", ["string"], stubs)).toBe(false);
+    expect(accepts("property_definition", ["number"], stubs)).toBe(false);
+  });
+
   it("derives optional chains with bases and continued accesses", () => {
     const stubs = {
       member_expression: ["base"], call_expression: ["call"],
