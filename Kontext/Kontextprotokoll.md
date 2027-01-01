@@ -4805,3 +4805,35 @@ diagnostics; the probe was removed.
 regular-expression validation, automatic semicolon insertion and other
 context-sensitive or static restrictions remain represented through external
 rules or special sequences, not a fully executable standalone grammar.
+
+### KP-217 - Correct async arrows and negative literal types
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, then requested fixes for
+  the KP-216 gaps followed by another check and report.
+- Status: previous staged changes committed as `8cce0a5`; these corrections are
+  implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** The experimental grammar now describes async
+arrow functions with bare or parenthesized parameters and optional type
+parameters for parenthesized forms. It requires the applicable no-line-break
+conditions and excludes bare generic parameters and bare return annotations.
+Numeric and bigint literal types may have a leading minus. The experimental
+railroad references were regenerated.
+
+**Belegt / verification:** Focused derivation tests first failed on both
+missing forms, then passed, including negative syntax and line-break cases.
+TypeScript 7.0.2 type-checks representative valid examples; a separate
+temporary probe rejected bare generic and bare return-annotation arrow forms
+with TS1005. The final focused run passed 33 tests and `npm run typecheck`
+passed. The derivation helper uses stubs and is not a full parser.
+
+**Belegt / follow-up:** A separate TypeScript 7.0.2 probe compiled
+`declare function useValue(value: number): void;` and an interface containing
+two newline-separated members without diagnostics. Inspection shows that
+the current function-declaration rules require bodies and the type-member
+list requires explicit commas or semicolons. Temporary probes were removed.
+
+**Offen:** This is not an exhaustive TypeScript conformance audit. Unicode,
+regular-expression validation, ASI and other contextual/static restrictions
+still depend on external rules or special sequences.

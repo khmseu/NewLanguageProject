@@ -28,3 +28,9 @@ type ReadFile = typeof import("node:fs").readFile;
 type NodeFsWithAttributes = typeof import("node:fs", { with: { "resolution-mode": "import" } });
 function identity<T>(value: T) { return value; }
 type StringIdentity = typeof identity<string>;
+const asyncBare = async (value: number) => value;
+const asyncGeneric = async <T>(value: T): Promise<T> => value;
+const namedAsync = (async: number) => async;
+type NegativeNumber = -1;
+type NegativeBigInt = -1n;
+type NegativeHex = -0xF;

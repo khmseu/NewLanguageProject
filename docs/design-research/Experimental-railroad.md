@@ -2674,18 +2674,23 @@ class node0 terminal;
 flowchart LR
 startNode([Start])
 endNode([End])
-node0["numeric_literal"]
-node1["string_literal"]
-node2["boolean_literal"]
-node3(["null"])
-startNode --> node0
-node0 --> endNode
+junction0((+))
+node1(["-"])
+node2["numeric_literal"]
+node3["string_literal"]
+node4["boolean_literal"]
+node5(["null"])
+startNode -->|skip| junction0
 startNode --> node1
-node1 --> endNode
-startNode --> node2
+node1 --> junction0
+junction0 --> node2
 node2 --> endNode
 startNode --> node3
 node3 --> endNode
+startNode --> node4
+node4 --> endNode
+startNode --> node5
+node5 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -2694,8 +2699,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node3 terminal;
-class node0,node1,node2 production;
+class node1,node5 terminal;
+class node2,node3,node4 production;
+class junction0 junction;
 ```
 
 ## this_type
@@ -7458,31 +7464,63 @@ flowchart LR
 startNode([Start])
 endNode([End])
 junction0((+))
-node1["type_parameters"]
-junction2((+))
-node3["arrow_parameters"]
+junction1((+))
+node2(["async"])
+node3["no_line_terminator_here"]
 junction4((+))
-node5["return_type_annotation"]
+node5["binding_identifier"]
 junction6((+))
 node7["no_line_terminator_here"]
 junction8((+))
 node9(["=>"])
 node10["concise_body"]
+junction11((+))
+junction12((+))
+node13(["async"])
+node14["no_line_terminator_here"]
+junction15((+))
+node16["type_parameters"]
+junction17((+))
+node18["arrow_parameters"]
+junction19((+))
+node20["return_type_annotation"]
+junction21((+))
+node22["no_line_terminator_here"]
+junction23((+))
+node24(["=>"])
+node25["concise_body"]
 startNode -->|skip| junction0
-startNode --> node1
-node1 --> junction0
-junction0 --> node3
-node3 --> junction2
-junction2 -->|skip| junction4
-junction2 --> node5
+startNode --> node2
+node2 --> junction1
+junction1 --> node3
+node3 --> junction0
+junction0 --> node5
 node5 --> junction4
-junction4 -->|skip| junction6
 junction4 --> node7
 node7 --> junction6
 junction6 --> node9
 node9 --> junction8
 junction8 --> node10
 node10 --> endNode
+startNode -->|skip| junction11
+startNode --> node13
+node13 --> junction12
+junction12 --> node14
+node14 --> junction11
+junction11 -->|skip| junction15
+junction11 --> node16
+node16 --> junction15
+junction15 --> node18
+node18 --> junction17
+junction17 -->|skip| junction19
+junction17 --> node20
+node20 --> junction19
+junction19 --> node22
+node22 --> junction21
+junction21 --> node24
+node24 --> junction23
+junction23 --> node25
+node25 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -7491,10 +7529,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node9 terminal;
-class node7 pseudo;
-class node1,node3,node5,node10 production;
-class junction0,junction2,junction4,junction6,junction8 junction;
+class node2,node9,node13,node24 terminal;
+class node3,node7,node14,node22 pseudo;
+class node5,node10,node16,node18,node20,node25 production;
+class junction0,junction1,junction4,junction6,junction8,junction11,junction12,junction15,junction17,junction19,junction21,junction23 junction;
 ```
 
 ## arrow_parameters
@@ -7505,33 +7543,30 @@ class junction0,junction2,junction4,junction6,junction8 junction;
 flowchart LR
 startNode([Start])
 endNode([End])
-node0["binding_identifier"]
-junction1((+))
-node2(["("])
-junction3((+))
-node4["unique_formal_parameters"]
-node5([")"])
-junction6((+))
-node7(["("])
-junction8((+))
-node9["parameter_list"]
-node10([")"])
-startNode --> node0
-node0 --> endNode
-startNode --> node2
-node2 --> junction1
-junction1 -->|skip| junction3
-junction1 --> node4
-node4 --> junction3
-junction3 --> node5
-node5 --> endNode
-startNode --> node7
-node7 --> junction6
-junction6 -->|skip| junction8
-junction6 --> node9
-node9 --> junction8
-junction8 --> node10
-node10 --> endNode
+junction0((+))
+node1(["("])
+junction2((+))
+node3["unique_formal_parameters"]
+node4([")"])
+junction5((+))
+node6(["("])
+junction7((+))
+node8["parameter_list"]
+node9([")"])
+startNode --> node1
+node1 --> junction0
+junction0 -->|skip| junction2
+junction0 --> node3
+node3 --> junction2
+junction2 --> node4
+node4 --> endNode
+startNode --> node6
+node6 --> junction5
+junction5 -->|skip| junction7
+junction5 --> node8
+node8 --> junction7
+junction7 --> node9
+node9 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -7540,9 +7575,9 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node2,node5,node7,node10 terminal;
-class node0,node4,node9 production;
-class junction1,junction3,junction6,junction8 junction;
+class node1,node4,node6,node9 terminal;
+class node3,node8 production;
+class junction0,junction2,junction5,junction7 junction;
 ```
 
 ## concise_body

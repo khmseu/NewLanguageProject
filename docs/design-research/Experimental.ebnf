@@ -271,7 +271,7 @@ const_type
     = 'const';
 
 literal_type
-    = numeric_literal
+    = [ '-' ], numeric_literal
     | string_literal
     | boolean_literal
     | 'null';
@@ -780,11 +780,14 @@ yield_expression
     = 'yield', [ '*' ], [ assignment_expression ];
 
 arrow_function
-    = [ type_parameters ], arrow_parameters, [ return_type_annotation ], [ ? no_line_terminator_here ? ], '=>', concise_body;
+    = [ 'async', ? no_line_terminator_here ? ], binding_identifier,
+      ? no_line_terminator_here ?, '=>', concise_body
+    | [ 'async', ? no_line_terminator_here ? ], [ type_parameters ],
+      arrow_parameters, [ return_type_annotation ],
+      ? no_line_terminator_here ?, '=>', concise_body;
 
 arrow_parameters
-    = binding_identifier
-    | '(', [ unique_formal_parameters ], ')'
+    = '(', [ unique_formal_parameters ], ')'
     | '(', [ parameter_list ], ')';
 
 concise_body

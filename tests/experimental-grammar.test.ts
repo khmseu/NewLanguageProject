@@ -260,6 +260,32 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("function_declaration", named, stubs, [1])).toBe(false);
   });
 
+  it("derives async arrows without allowing forbidden line breaks or bare generic parameters", () => {
+    const stubs = {
+      binding_identifier: ["x", "async"], type_parameters: ["types"],
+      unique_formal_parameters: ["params"], parameter_list: ["typed"],
+      return_type_annotation: ["returnType"], concise_body: ["body"],
+    };
+    expect(accepts("arrow_function", ["async", "x", "=>", "body"], stubs)).toBe(true);
+    expect(accepts("arrow_function", ["async", "(", "typed", ")", "returnType", "=>", "body"], stubs)).toBe(true);
+    expect(accepts("arrow_function", ["async", "types", "(", "typed", ")", "=>", "body"], stubs)).toBe(true);
+    expect(accepts("arrow_function", ["x", "=>", "body"], stubs)).toBe(true);
+    expect(accepts("arrow_function", ["async", "=>", "body"], stubs)).toBe(true);
+    expect(accepts("arrow_function", ["async", "types", "x", "=>", "body"], stubs)).toBe(false);
+    expect(accepts("arrow_function", ["async", "x", "returnType", "=>", "body"], stubs)).toBe(false);
+    expect(accepts("arrow_function", ["async", "x", "=>", "body"], stubs, [1])).toBe(false);
+    expect(accepts("arrow_function", ["async", "x", "=>", "body"], stubs, [2])).toBe(false);
+  });
+
+  it("derives negative numeric and bigint literal types", () => {
+    const stubs = { string_literal: ["string"], boolean_literal: ["true"] };
+    expect(accepts("literal_type", ["-", "1"], stubs)).toBe(true);
+    expect(accepts("literal_type", ["-", "1", "n"], stubs)).toBe(true);
+    expect(accepts("literal_type", ["-", "0x", "F"], stubs)).toBe(true);
+    expect(accepts("literal_type", ["+", "1"], stubs)).toBe(false);
+    expect(accepts("literal_type", ["-", "string"], stubs)).toBe(false);
+  });
+
   it("derives import-based and qualified type queries", () => {
     const stubs = {
       identifier_name: ["value", "member"], private_identifier: ["#member"],
