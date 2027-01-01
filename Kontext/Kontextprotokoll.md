@@ -5541,3 +5541,33 @@ before `*` in one expression. Temporary probes were removed.
 
 **Offen:** This targeted check is not an exhaustive conformance audit; TSX
 scope and contextual, Unicode, regular-expression and ASI limitations remain.
+
+### KP-239 - Restrict yield operands and line breaks
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-238
+  findings, and another check and report.
+- Status: previous staged changes committed as `15259e7`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** An optional yield operand now requires no
+intervening line terminator. The optional delegation star is part of the
+operand branch, so it requires an assignment expression and must be on the
+same line as `yield`; a line break after the star remains allowed. A bare
+`yield` may still end before a subsequent line.
+
+**Belegt / verification:** Two focused tests first failed for the missing
+operand and newline restrictions, then passed. TypeScript 7.0.2 type-checks
+fixtures for bare, ordinary and delegated yield, including selected line
+breaks. The grammar and railroad regression run passed 104 tests and
+`npm run typecheck` passed. Diagrams were regenerated with 294 productions.
+The derivation evaluator uses stubs and does not model all contextual rules.
+
+**Belegt / follow-up:** TypeScript 7.0.2 rejected `if:` as a label and
+reported TS1359 for `break if;` and `continue if;`. Temporary derivation tests
+showed `labelled_statement`, `break_statement` and `continue_statement`
+derive those selected forms using `identifier_name`. Temporary probes were
+removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit; TSX
+scope and contextual, Unicode, regular-expression and ASI limitations remain.

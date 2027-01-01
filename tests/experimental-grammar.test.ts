@@ -222,6 +222,22 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("requires a same-line star and an operand for delegated yield", () => {
+    const stubs = { assignment_expression: ["value"] };
+    expect(accepts("yield_expression", ["yield", "*", "value"], stubs)).toBe(true);
+    expect(accepts("yield_expression", ["yield", "*", "value"], stubs, [2])).toBe(true);
+    expect(accepts("yield_expression", ["yield", "*"], stubs)).toBe(false);
+    expect(accepts("yield_expression", ["yield", "*", "value"], stubs, [1])).toBe(false);
+  });
+
+  it("does not attach a yield operand across a line terminator", () => {
+    const stubs = { assignment_expression: ["value"] };
+    expect(accepts("yield_expression", ["yield"], stubs)).toBe(true);
+    expect(accepts("yield_expression", ["yield"], stubs, [1])).toBe(true);
+    expect(accepts("yield_expression", ["yield", "value"], stubs)).toBe(true);
+    expect(accepts("yield_expression", ["yield", "value"], stubs, [1])).toBe(false);
+  });
+
   it("rejects tagged templates in optional chains while preserving ordinary tags", () => {
     const stubs = {
       primary_expression: ["base", "parenthesized"], arguments: ["args"], expression: ["index"],

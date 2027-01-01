@@ -127,10 +127,15 @@
   longer derives a tagged-template continuation. Ordinary tags, call-result
   tags and tags following parenthesized optional access remain represented;
   selected derivations and TypeScript 7.0.2 fixtures cover them.
-- Remaining TypeScript grammar gaps (KP-238, 2027-01-01): `yield_expression`
-  derives a bare `yield *` and permits a line break before `*`; TypeScript
-  7.0.2 rejected selected examples of both with TS1109. TSX scope is open.
-  Unicode sets, regular-expression
+- Yield expressions (KP-239, 2027-01-01): delegated `yield *` requires an
+  operand and cannot have a line break before `*`; ordinary yield operands
+  also cannot attach across a line break. A bare yield remains valid, and
+  a break after `*` is allowed. Focused derivations and TypeScript 7.0.2
+  fixtures cover selected cases.
+- Remaining TypeScript grammar gaps (KP-239, 2027-01-01): the labelled,
+  break and continue statement productions use unrestricted `identifier_name`
+  and derive selected reserved-word labels that TypeScript 7.0.2 rejects.
+  TSX scope is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

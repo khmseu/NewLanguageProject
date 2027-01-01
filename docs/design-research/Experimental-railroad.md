@@ -8019,16 +8019,20 @@ endNode([End])
 junction0((+))
 node1(["yield"])
 junction2((+))
-node3(["*"])
-node4["assignment_expression"]
+node3["no_line_terminator_here"]
+junction4((+))
+node5(["*"])
+node6["assignment_expression"]
 startNode --> node1
 node1 --> junction0
-junction0 -->|skip| junction2
+junction0 -->|skip| endNode
 junction0 --> node3
 node3 --> junction2
-junction2 -->|skip| endNode
-junction2 --> node4
-node4 --> endNode
+junction2 -->|skip| junction4
+junction2 --> node5
+node5 --> junction4
+junction4 --> node6
+node6 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8037,9 +8041,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node3 terminal;
-class node4 production;
-class junction0,junction2 junction;
+class node1,node5 terminal;
+class node3 pseudo;
+class node6 production;
+class junction0,junction2,junction4 junction;
 ```
 
 ## arrow_function

@@ -829,7 +829,7 @@ assignment_operator
     | '??=';
 
 yield_expression
-    = 'yield', [ '*' ], [ assignment_expression ];
+    = 'yield', [ ? no_line_terminator_here ?, [ '*' ], assignment_expression ];
 
 arrow_function
     = [ 'async', ? no_line_terminator_here ? ], binding_identifier,

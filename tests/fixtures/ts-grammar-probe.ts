@@ -64,6 +64,15 @@ const greeting = `hello ${optionalValue}`;
 type Greeting<T extends string> = `hello ${T}`;
 function withRest(first: number, ...rest: string[]) {}
 function* generator() { yield 1; }
+function* yieldFormsProbe() {
+  yield;
+  yield 1;
+  yield* [2];
+  yield*
+    [3];
+  yield
+  4;
+}
 const generatorExpression = function* () { yield 1; };
 type Semicolonless = string
 const withoutSemicolon = 1
