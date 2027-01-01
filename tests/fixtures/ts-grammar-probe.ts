@@ -27,6 +27,11 @@ declare namespace AmbientConstProbe {
 }
 const optionalValue = source?.value;
 type Value<T, K extends keyof T> = T[K];
+type ArrayTypeProbe = string[];
+type ThisLabelTupleProbe = [this?: string];
+type NewRestTupleProbe = [...new: string[]];
+function withThisProbe(this: Date, value: number) { return this.getTime() + value; }
+type ThisCallbackProbe = (this: Date, value: number) => number;
 type Copy<T> = { [K in keyof T]: T[K] };
 type Renamed<T> = { [K in keyof T as `get${string & K}`]?: T[K] };
 const greeting = `hello ${optionalValue}`;
@@ -128,6 +133,19 @@ class ClassMemberExample {
   async *#stream() { yield this.#hidden; }
   get #value() { return this.#hidden; }
   set #value(value: number) { this.#hidden = value; }
+}
+function newTargetProbe() { return new.target; }
+const moduleUrlProbe = import.meta.url;
+class SuperBaseProbe {
+  method() { return 1; }
+}
+class SuperDerivedProbe extends SuperBaseProbe {
+  override method() { return super.method() + super["method"](); }
+}
+class ThisPredicateProbe {
+  isReady(): this is this & { ready: true } { return true; }
+  assertReady(): asserts this is this & { ready: true } {}
+  assertThis(): asserts this {}
 }
 class FieldAndStaticBlockExample {
   definite!: string;

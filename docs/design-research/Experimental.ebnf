@@ -136,7 +136,7 @@ type_member
     | set_signature;
 
 array_type
-    = postfix_type, [ ? no_line_terminator_here ? ], '[', ']';
+    = postfix_type, ? no_line_terminator_here ?, '[', ']';
 
 tuple_type
     = '[', [ tuple_element_types, [ ',' ] ], ']';
@@ -148,9 +148,13 @@ tuple_element_type
     = type
     | type, '?'
     | '...', type
-    | binding_identifier, ':', type
-    | binding_identifier, '?', ':', type
-    | '...', binding_identifier, ':', type;
+    | tuple_element_label, ':', type
+    | tuple_element_label, '?', ':', type
+    | '...', tuple_element_label, ':', type;
+
+(* Tuple labels use identifier-name lookahead rather than binding identifiers. *)
+tuple_element_label
+    = ? tuple element label is valid in the current context ?, identifier_name;
 
 union_type
     = [ '|' ], union_or_intersection_or_primary_type, '|', intersection_or_primary_type
@@ -314,9 +318,9 @@ return_type_annotation
     = ':', return_type;
 
 type_predicate
-    = 'asserts', binding_identifier
-    | 'asserts', binding_identifier, 'is', type
-    | binding_identifier, 'is', type;
+    = 'asserts', ( binding_identifier | 'this' )
+    | 'asserts', ( binding_identifier | 'this' ), 'is', type
+    | ( binding_identifier | 'this' ), 'is', type;
 
 return_type
     = type
@@ -333,8 +337,10 @@ parameter_list
 required_parameter_list
     = required_parameter, { ',', required_parameter };
 
+(* A this parameter is restricted to the first parameter by TypeScript. *)
 required_parameter
-    = [ decorator_list ], [ parameter_modifier ], binding_identifier_or_pattern, [ '?' ], [ type_annotation ], [ initializer ];
+    = [ decorator_list ], [ parameter_modifier ], binding_identifier_or_pattern, [ '?' ], [ type_annotation ], [ initializer ]
+    | 'this', [ type_annotation ];
 
 binding_identifier_or_pattern
     = binding_identifier
@@ -526,10 +532,11 @@ binding_identifier
     = ? binding identifier is valid in the current context ?,
       ( identifier | 'await' | 'yield' );
 
+(* Reference restrictions apply after decoding escapes; await and yield depend
+   on the surrounding syntactic context. *)
 identifier_reference
-    = identifier
-    | 'await'
-    | 'yield';
+    = ? identifier reference is valid in the current context ?,
+      ( identifier | 'await' | 'yield' );
 
 binding_pattern
     = array_binding_pattern
@@ -868,6 +875,10 @@ new_expression
 
 member_expression
     = primary_expression
+    | 'super', '.', identifier_name
+    | 'super', '[', expression, ']'
+    | 'new', '.', 'target'
+    | 'import', '.', 'meta'
     | member_expression, '[', expression, ']'
     | member_expression, '.', identifier_name
     | member_expression, '.', private_identifier

@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 293
-  productions and marks it as the sole root (KP-231).
+  `typescript_source_file` as its entry point. The generated index has 294
+  productions and marks it as the sole root (KP-234).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -104,11 +104,16 @@
   and reference types. Binding identifiers use an external context-sensitive
   predicate; the fixed-point tests symbolically model selected reserved words,
   not the full reserved-word or Unicode-escape rules.
-- Remaining TypeScript grammar gaps (KP-233, 2027-01-01): `identifier_reference`
-  still permits reserved words; the optional no-line-terminator condition in
-  `array_type` can join brackets across a line break that TypeScript parses
-  separately. TSX parsing exists upstream but is outside the described
-  experimental grammar; whether to include it is open. Unicode sets, regular-expression
+- Identifier and array-type corrections (KP-234, 2027-01-01): expression
+  references use a contextual validity predicate, array-type brackets require
+  the preceding type on the same line, and explicit forms preserve selected
+  `super` and meta-property expressions, `this` predicates and parameters,
+  and contextual keyword tuple labels. Tests model only selected predicate
+  cases; they do not implement complete identifier or label rules.
+- Remaining TypeScript grammar gaps (KP-234, 2027-01-01): the optional
+  no-line-terminator conditions in `ts_lexical_binding` and postfix `!`
+  member expressions permit line breaks that TypeScript 7.0.2 rejected in
+  selected probes. TSX scope is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

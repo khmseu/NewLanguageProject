@@ -102,8 +102,12 @@ function accepts(
       if (node.value === "ambient declaration context") {
         return new Set(ambientContext ? [offset] : []);
       }
-      if (node.value === "binding identifier is valid in the current context") {
-        return new Set(["if", "for"].includes(input[offset] ?? "") ? [] : [offset]);
+      if (node.value === "binding identifier is valid in the current context"
+        || node.value === "identifier reference is valid in the current context") {
+        return new Set(["if", "for", "super", "new", "import", "this"].includes(input[offset] ?? "") ? [] : [offset]);
+      }
+      if (node.value === "tuple element label is valid in the current context") {
+        return new Set(input[offset] === "if" ? [] : [offset]);
       }
       if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
         return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
@@ -208,6 +212,74 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("rejects reserved expression references but permits keyword property names", () => {
+    const stubs = {
+      identifier: ["if", "for", "value"], identifier_name: ["if"],
+      string_literal: ["string"], numeric_literal: ["number"], computed_property_name: ["computed"],
+    };
+    expect(accepts("identifier_reference", ["if"], stubs)).toBe(false);
+    expect(accepts("identifier_reference", ["for"], stubs)).toBe(false);
+    expect(accepts("identifier_reference", ["value"], stubs)).toBe(true);
+    expect(accepts("property_name", ["if"], stubs)).toBe(true);
+  });
+
+  it("preserves super properties and new.target and import.meta expressions", () => {
+    const stubs = {
+      identifier: ["super", "new", "import", "value"], identifier_name: ["field", "target", "meta"],
+      literal: ["literal"], array_literal: ["array"], object_literal: ["object"],
+      function_expression: ["function"], class_expression: ["class"], template_literal: ["template"],
+      regular_expression_literal: ["regex"], expression: ["index"], type_arguments: ["types"],
+      private_identifier: ["#secret"], arguments: ["args"],
+    };
+    expect(accepts("member_expression", ["super", ".", "field"], stubs)).toBe(true);
+    expect(accepts("member_expression", ["super", "[", "index", "]"], stubs)).toBe(true);
+    expect(accepts("member_expression", ["new", ".", "target"], stubs)).toBe(true);
+    expect(accepts("member_expression", ["import", ".", "meta"], stubs)).toBe(true);
+    expect(accepts("call_expression", ["super", "args"], stubs)).toBe(true);
+    expect(accepts("primary_expression", ["super"], stubs)).toBe(false);
+  });
+
+  it("requires array-type brackets on the same line as the element type", () => {
+    const stubs = { postfix_type: ["T"] };
+    expect(accepts("array_type", ["T", "[", "]"], stubs)).toBe(true);
+    expect(accepts("array_type", ["T", "[", "]"], stubs, [1])).toBe(false);
+    expect(accepts("array_type", ["T", "[", "]"], stubs, [2])).toBe(true);
+  });
+
+  it("derives this-based type predicates without treating this as a binding identifier", () => {
+    const stubs = { identifier: ["this", "value"], type: ["T"] };
+    expect(accepts("binding_identifier", ["this"], stubs)).toBe(false);
+    expect(accepts("type_predicate", ["this", "is", "T"], stubs)).toBe(true);
+    expect(accepts("type_predicate", ["asserts", "this", "is", "T"], stubs)).toBe(true);
+    expect(accepts("type_predicate", ["asserts", "this"], stubs)).toBe(true);
+    expect(accepts("type_predicate", ["value", "is", "T"], stubs)).toBe(true);
+    expect(accepts("type_predicate", ["this", "is"], stubs)).toBe(false);
+  });
+
+  it("derives this parameters without treating this as a binding identifier", () => {
+    const stubs = {
+      identifier: ["this", "value"], binding_pattern: ["pattern"],
+      type_annotation: ["type"], initializer: ["init"], decorator_list: ["decorator"],
+    };
+    expect(accepts("parameter_list", ["this", "type", ",", "value", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["this", "type"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["this"], stubs)).toBe(true);
+    expect(accepts("required_parameter", ["this", "?", "type"], stubs)).toBe(false);
+    expect(accepts("required_parameter", ["this", "init"], stubs)).toBe(false);
+  });
+
+  it("derives contextual keyword labels in named tuple members", () => {
+    const stubs = {
+      identifier: ["this", "new", "name", "if"], identifier_name: ["this", "new", "name", "if"],
+      type: ["T"],
+    };
+    expect(accepts("tuple_element_type", ["this", ":", "T"], stubs)).toBe(true);
+    expect(accepts("tuple_element_type", ["this", "?", ":", "T"], stubs)).toBe(true);
+    expect(accepts("tuple_element_type", ["...", "new", ":", "T"], stubs)).toBe(true);
+    expect(accepts("tuple_element_type", ["name", ":", "T"], stubs)).toBe(true);
+    expect(accepts("tuple_element_type", ["if", ":", "T"], stubs)).toBe(false);
+  });
+
   it("rejects reserved binding names while preserving keyword property names", () => {
     const stubs = {
       identifier: ["if", "for", "value"], identifier_name: ["if"],

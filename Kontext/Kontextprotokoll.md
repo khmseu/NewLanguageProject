@@ -5380,3 +5380,39 @@ Temporary probes were removed.
 **Offen:** This targeted check is not an exhaustive conformance audit. TSX scope,
 reserved-word context, Unicode, regular-expression validation, ASI, ambient
 context and other contextual or static restrictions remain unresolved.
+
+### KP-234 - Correct expression identifiers and array-type line breaks
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-233
+  findings, and another check and report.
+- Status: previous staged changes committed as `49edc92`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Expression identifiers use an external contextual
+validity predicate, and array-type brackets require no preceding line break.
+Explicit alternatives preserve selected `super` properties, `new.target`,
+`import.meta`, `this` type predicates and `this` parameters. Named tuple labels
+use identifier-name lookahead with an external contextual predicate rather than
+the binding-identifier restriction. A `this` parameter's first-position rule
+remains contextual.
+
+**Belegt / verification:** Focused derivations first failed for the missing
+expression, array, `this` and tuple-label cases, then passed after correction.
+The final grammar and railroad run passed 96 tests; `npm run typecheck` passed
+with TypeScript 7.0.2 fixtures. Diagrams were regenerated with 294 productions;
+the experimental reference reports no undefined references and one root.
+The derivation evaluator uses stubs and symbolically models selected predicate
+cases, not complete reserved-word, Unicode-escape or tuple-label rules.
+
+**Belegt / follow-up:** TypeScript 7.0.2 reported TS1109 for `let first`
+followed on the next line by `!: number;`, and for `const second = value`
+followed on the next line by `!.property;`. The current `ts_lexical_binding`
+and postfix `!` member-expression productions make their no-line-terminator
+conditions optional and therefore permit those line breaks. Temporary probe
+files were removed.
+
+**Offen:** The comparison is not exhaustive; TSX scope, contextual identifiers,
+Unicode, regular expressions, ASI and other contextual or static restrictions
+remain unresolved. The local TypeScript version is not a build of the
+inspected upstream parser revision.
