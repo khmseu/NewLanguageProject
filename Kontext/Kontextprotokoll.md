@@ -5447,3 +5447,34 @@ cover a plain call expression. Temporary probes were removed.
 
 **Offen:** This targeted check is not an exhaustive conformance audit; TSX
 scope and contextual, Unicode, regular-expression and ASI limitations remain.
+
+### KP-236 - Allow non-null assertions after calls
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-235
+  finding, and another check and report.
+- Status: previous staged changes committed as `b4eb384`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** `call_expression` now permits postfix non-null
+`!` with no preceding line terminator. Existing call-expression and
+optional-chain alternatives describe selected subsequent property accesses,
+calls and optional chains.
+
+**Belegt / verification:** The focused call-assertion derivation test first
+failed for the missing form, then passed, including continuation and newline
+checks. The grammar and railroad regression run passed 99 tests and
+`npm run typecheck` passed with TypeScript 7.0.2 fixtures. Diagrams were
+regenerated with 294 productions. The evaluator uses stubs and does not
+implement all contextual predicates.
+
+**Belegt / follow-up:** TypeScript 7.0.2 accepted a strict standalone probe
+with `getGeneric()<string>` where the call returns a generic function.
+A temporary fixed-point derivation test, using stubs for unrelated productions,
+failed to derive the call followed by type arguments alone as a
+`left_hand_side_expression`. The grammar does allow type arguments as part of
+`arguments` for a subsequent call; that is a different form. Temporary probes
+were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit; TSX
+scope and contextual, Unicode, regular-expression and ASI limitations remain.

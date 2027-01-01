@@ -114,10 +114,15 @@
   and postfix `!` member expressions now require no line terminator before
   the marker. Focused derivations and TypeScript 7.0.2 fixtures cover selected
   cases; newline-separated expressions may still form separate statements.
-- Remaining TypeScript grammar gaps (KP-235, 2027-01-01): TypeScript 7.0.2
-  accepts `getValue()!.value`, but the experimental left-hand-side expression
-  productions do not derive that call followed by a non-null assertion.
-  TSX scope is open. Unicode sets, regular-expression
+- Call-expression non-null assertions (KP-236, 2027-01-01): call expressions
+  now allow postfix `!` without a preceding line terminator, including selected
+  property, call and optional-chain continuations. Focused derivations and
+  TypeScript 7.0.2 fixtures cover selected cases.
+- Remaining TypeScript grammar gaps (KP-236, 2027-01-01): TypeScript 7.0.2
+  accepts the instantiation expression `getGeneric()<string>` when the call
+  returns a generic function, but the experimental left-hand-side expression
+  productions do not derive type arguments alone after a call. TSX scope is
+  open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

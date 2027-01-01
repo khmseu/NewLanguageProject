@@ -269,6 +269,20 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("member_expression", ["value", "!", "!"], stubs, [2])).toBe(false);
   });
 
+  it("derives non-null assertions after calls and their continuations", () => {
+    const stubs = {
+      primary_expression: ["callee"], arguments: ["args"], expression: ["index"],
+      identifier_name: ["field"], private_identifier: ["#field"], template_literal: ["template"],
+      type_arguments: ["types"], import_call_arguments: ["importargs"],
+    };
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!", ".", "field"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!", "args"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!", "?.", "field"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!"], stubs, [2])).toBe(false);
+    expect(accepts("left_hand_side_expression", ["callee", "args", "!", ".", "field"], stubs, [3])).toBe(true);
+  });
+
   it("derives this-based type predicates without treating this as a binding identifier", () => {
     const stubs = { identifier: ["this", "value"], type: ["T"] };
     expect(accepts("binding_identifier", ["this"], stubs)).toBe(false);

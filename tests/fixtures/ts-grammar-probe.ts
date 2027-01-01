@@ -28,6 +28,10 @@ declare namespace AmbientConstProbe {
 const optionalValue = source?.value;
 const nonNullValue = source!
   .value;
+declare function getOptionalObjectProbe(): { value: string } | undefined;
+declare function getOptionalFunctionProbe(): (() => number) | undefined;
+const assertedCallPropertyProbe = getOptionalObjectProbe()!.value;
+const assertedCallResultProbe = getOptionalFunctionProbe()!();
 let definiteBinding!:
   number;
 type Value<T, K extends keyof T> = T[K];

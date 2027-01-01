@@ -908,6 +908,7 @@ call_expression
     | call_expression, '.', identifier_name
     | call_expression, '.', private_identifier
     | call_expression, template_literal
+    | call_expression, ? no_line_terminator_here ?, '!'
     | 'super', arguments
     | 'import', import_call_arguments
     | 'import', '.', 'defer', import_call_arguments

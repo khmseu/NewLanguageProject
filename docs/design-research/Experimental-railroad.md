@@ -8648,25 +8648,30 @@ junction23((+))
 node24["call_expression"]
 node25["template_literal"]
 junction26((+))
-node27(["super"])
-node28["arguments"]
-junction29((+))
-node30(["import"])
-node31["import_call_arguments"]
-junction32((+))
-node33(["import"])
+node27["call_expression"]
+junction28((+))
+node29["no_line_terminator_here"]
+node30(["!"])
+junction31((+))
+node32(["super"])
+node33["arguments"]
 junction34((+))
-node35(["."])
-junction36((+))
-node37(["defer"])
-node38["import_call_arguments"]
+node35(["import"])
+node36["import_call_arguments"]
+junction37((+))
+node38(["import"])
 junction39((+))
-node40(["import"])
+node40(["."])
 junction41((+))
-node42(["."])
-junction43((+))
-node44(["source"])
-node45["import_call_arguments"]
+node42(["defer"])
+node43["import_call_arguments"]
+junction44((+))
+node45(["import"])
+junction46((+))
+node47(["."])
+junction48((+))
+node49(["source"])
+node50["import_call_arguments"]
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -8701,28 +8706,34 @@ junction23 --> node25
 node25 --> endNode
 startNode --> node27
 node27 --> junction26
-junction26 --> node28
-node28 --> endNode
-startNode --> node30
-node30 --> junction29
-junction29 --> node31
-node31 --> endNode
-startNode --> node33
-node33 --> junction32
-junction32 --> node35
+junction26 --> node29
+node29 --> junction28
+junction28 --> node30
+node30 --> endNode
+startNode --> node32
+node32 --> junction31
+junction31 --> node33
+node33 --> endNode
+startNode --> node35
 node35 --> junction34
-junction34 --> node37
-node37 --> junction36
-junction36 --> node38
-node38 --> endNode
-startNode --> node40
+junction34 --> node36
+node36 --> endNode
+startNode --> node38
+node38 --> junction37
+junction37 --> node40
 node40 --> junction39
 junction39 --> node42
 node42 --> junction41
-junction41 --> node44
-node44 --> junction43
-junction43 --> node45
-node45 --> endNode
+junction41 --> node43
+node43 --> endNode
+startNode --> node45
+node45 --> junction44
+junction44 --> node47
+node47 --> junction46
+junction46 --> node49
+node49 --> junction48
+junction48 --> node50
+node50 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8731,9 +8742,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node9,node12,node16,node21,node27,node30,node33,node35,node37,node40,node42,node44 terminal;
-class node1,node2,node4,node5,node7,node11,node14,node17,node19,node22,node24,node25,node28,node31,node38,node45 production;
-class junction0,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction26,junction29,junction32,junction34,junction36,junction39,junction41,junction43 junction;
+class node9,node12,node16,node21,node30,node32,node35,node38,node40,node42,node45,node47,node49 terminal;
+class node29 pseudo;
+class node1,node2,node4,node5,node7,node11,node14,node17,node19,node22,node24,node25,node27,node33,node36,node43,node50 production;
+class junction0,junction3,junction6,junction8,junction10,junction13,junction15,junction18,junction20,junction23,junction26,junction28,junction31,junction34,junction37,junction39,junction41,junction44,junction46,junction48 junction;
 ```
 
 ## optional_expression
