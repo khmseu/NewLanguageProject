@@ -5272,3 +5272,72 @@ The temporary compiler probe was removed.
 Unicode, regular-expression validation, ASI, ambient-context and modifier
 legality, and other contextual or static restrictions still depend on
 external rules or special sequences.
+
+### KP-231 - Correct standalone resource and const declarations
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-230 gaps,
+  and another check and report.
+- Status: previous staged changes committed as `c7dc191`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Non-ambient `const` bindings require an
+initializer; `using` and `await using` bindings require an identifier and an
+initializer, reuse the resource-loop binding rules, and prohibit a line break
+after `using`. Ambient const declarations remain possible through an explicit
+ambient-context predicate, including declaration-file and ambient-namespace
+contexts. Other ambient restrictions remain contextual.
+
+**Belegt / verification:** Four focused cases first failed because the grammar
+accepted the reported invalid declarations, then passed. Tests also cover
+destructuring const, multiple bindings, uninitialized let, ambient const,
+line breaks and inserted semicolons. TypeScript 7.0.2 fixtures type-check; it
+also accepted an ambient namespace const and a line break between `await` and
+`using`. The focused grammar and railroad run passed 81 tests, and `npm run
+typecheck` passed. The fixed-point evaluator uses stubs and a symbolic ambient
+context; it is not a full parser. Diagrams were regenerated with 293 productions.
+
+**Belegt / follow-up:** TypeScript 7.0.2 rejected uninitialized const bindings
+in classic `for` headers with TS1155, while the loop rule still uses the
+permissive `binding_list`. It independently compiled `declare var` and
+`export declare var`; `ambient_declaration` has no variable-statement
+alternative. Temporary compiler probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit.
+Unicode, regular-expression validation, ASI, ambient-context and modifier
+legality, and other contextual or static restrictions still depend on
+external rules or special sequences.
+
+### KP-232 - Compare experimental grammar with native TypeScript parser
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user asked to compare the experimental grammar with
+  `https://github.com/microsoft/TypeScript/blob/main/tsc/internal/parser/parser.go`.
+- Status: targeted comparison and compiler probes completed; no grammar fixes
+  requested or made. Previously staged changes were left staged.
+
+**Belegt / source:** The linked Go parser exists in `microsoft/TypeScript`.
+The inspected `main` revision was
+`89f33179f4362995cc4a9d523e49493f52127b31` (2026-12-23 UTC). Relevant
+entry points include declaration/variable parsing, for statements, module
+declarations, type parsing, identifier validation, decorated class
+expressions and JSX. The parser builds recovery nodes for malformed input and
+delegates some restrictions to later diagnostics, so accepting or constructing
+a node is not equivalent to a valid TypeScript program.
+
+**Belegt / comparison:** Existing grammar gaps include `declare var`, a
+bodyless `declare module "name";`, and decorated class expressions. It
+over-accepts uninitialized `const` in classic for headers, unparenthesized
+comma expressions on the right of `for ... of`, line breaks before conditional
+`extends` and type-reference arguments due to optional line-break predicates,
+and reserved words as binding identifiers. TypeScript 7.0.2 compiled the
+positive examples and rejected the probed invalid examples. The native source
+was inspected, not built or run; the local compiler is a different revision.
+Temporary probe files were removed.
+
+**Offen:** The comparison covered selected constructs, not all parser paths,
+scanner behavior, semantic checks or conformance. The native parser also has
+TSX handling, which the experimental EBNF does not describe; including TSX is
+not yet an agreed requirement. TypeScript 7.1 draft grammar, native parser
+`main` and the installed TypeScript 7.0.2 need not match exactly. Existing
+contextual, Unicode, regex and ASI limitations remain.

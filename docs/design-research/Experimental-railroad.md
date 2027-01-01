@@ -20,7 +20,7 @@ No external references.
 
 
 
-## Production index (291)
+## Production index (293)
 
 - [`additive_expression`](#additive_expression)
 - [`ambient_declaration`](#ambient_declaration)
@@ -170,6 +170,8 @@ No external references.
 - [`index_signature`](#index_signature)
 - [`indexed_access_type`](#indexed_access_type)
 - [`infer_type`](#infer_type)
+- [`initialized_binding`](#initialized_binding)
+- [`initialized_binding_list`](#initialized_binding_list)
 - [`initializer`](#initializer)
 - [`interface_declaration`](#interface_declaration)
 - [`interface_extends_clause`](#interface_extends_clause)
@@ -11128,6 +11130,10 @@ class junction0,junction2,junction4,junction6,junction8,junction10,junction13,ju
 
 [Source production](./Experimental.ebnf)
 
+```text
+Also used by standalone resource declarations.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -12030,34 +12036,72 @@ class node0,node1,node2,node3,node4,node5,node6,node7 production;
 
 [Source production](./Experimental.ebnf)
 
+```text
+Ambient context includes declare declarations, ambient namespaces and
+declaration files. Additional ambient restrictions apply separately.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
 endNode([End])
 junction0((+))
 node1(["let"])
-node2(["const"])
-node3(["using"])
-junction4((+))
-node5(["await"])
-node6(["using"])
+junction2((+))
+node3["binding_list"]
+node4["semicolon"]
+junction5((+))
+node6(["const"])
 junction7((+))
-node8["binding_list"]
+node8["initialized_binding_list"]
 node9["semicolon"]
+junction10((+))
+node11["ambient declaration context"]
+junction12((+))
+node13(["const"])
+junction14((+))
+node15["binding_list"]
+node16["semicolon"]
+junction17((+))
+node18(["await"])
+junction19((+))
+node20(["using"])
+junction21((+))
+node22["no_line_terminator_here"]
+junction23((+))
+node24["for_using_binding_list"]
+node25["semicolon"]
 startNode --> node1
 node1 --> junction0
-startNode --> node2
-node2 --> junction0
-startNode --> node3
-node3 --> junction0
-startNode --> node5
-node5 --> junction4
-junction4 --> node6
-node6 --> junction0
-junction0 --> node8
+junction0 --> node3
+node3 --> junction2
+junction2 --> node4
+node4 --> endNode
+startNode --> node6
+node6 --> junction5
+junction5 --> node8
 node8 --> junction7
 junction7 --> node9
 node9 --> endNode
+startNode --> node11
+node11 --> junction10
+junction10 --> node13
+node13 --> junction12
+junction12 --> node15
+node15 --> junction14
+junction14 --> node16
+node16 --> endNode
+startNode -->|skip| junction17
+startNode --> node18
+node18 --> junction17
+junction17 --> node20
+node20 --> junction19
+junction19 --> node22
+node22 --> junction21
+junction21 --> node24
+node24 --> junction23
+junction23 --> node25
+node25 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -12066,9 +12110,80 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node2,node3,node5,node6 terminal;
-class node8,node9 production;
-class junction0,junction4,junction7 junction;
+class node1,node6,node13,node18,node20 terminal;
+class node11,node22 pseudo;
+class node3,node4,node8,node9,node15,node16,node24,node25 production;
+class junction0,junction2,junction5,junction7,junction10,junction12,junction14,junction17,junction19,junction21,junction23 junction;
+```
+
+## initialized_binding_list
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1["initialized_binding"]
+junction2((+))
+junction3((+))
+junction4((+))
+node5([","])
+node6["initialized_binding"]
+startNode --> node1
+node1 --> junction0
+junction0 -->|zero| endNode
+junction0 --> junction2
+junction2 --> node5
+node5 --> junction4
+junction4 --> node6
+node6 --> junction3
+junction3 -->|repeat| junction2
+junction3 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node5 terminal;
+class node1,node6 production;
+class junction0,junction2,junction3,junction4 junction;
+```
+
+## initialized_binding
+
+[Source production](./Experimental.ebnf)
+
+```mermaid
+flowchart LR
+startNode([Start])
+endNode([End])
+junction0((+))
+node1["binding_identifier_or_pattern"]
+junction2((+))
+node3["type_annotation"]
+node4["initializer"]
+startNode --> node1
+node1 --> junction0
+junction0 -->|skip| junction2
+junction0 --> node3
+node3 --> junction2
+junction2 --> node4
+node4 --> endNode
+classDef endpoint fill:#ffffff,stroke:#34495e;
+classDef terminal fill:#d7edff,stroke:#145a8d;
+classDef pseudo fill:#f5e8ff,stroke:#674ea7;
+classDef production fill:#e4f2dc,stroke:#3a6e2b;
+classDef external fill:#eef0ff,stroke:#5264a8;
+classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
+classDef junction fill:transparent,stroke:transparent,color:transparent;
+class startNode,endNode endpoint;
+class node1,node3,node4 production;
+class junction0,junction2 junction;
 ```
 
 ## binding_list

@@ -74,6 +74,7 @@ function accepts(
   input: string[],
   stubs: Record<string, string[]>,
   lineBreakBefore: readonly number[] = [],
+  ambientContext = false,
 ): boolean {
   const parsed = new Map<string, GrammarNode>();
   const pending = [start];
@@ -98,6 +99,9 @@ function accepts(
       return new Set(input[offset] === node.value ? [offset + 1] : []);
     }
     if (node.kind === "special") {
+      if (node.value === "ambient declaration context") {
+        return new Set(ambientContext ? [offset] : []);
+      }
       if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
         return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
       }
@@ -201,6 +205,40 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it.each([
+    { description: "using without initializer", tokens: ["using", "name", ";"] },
+    { description: "using binding pattern", tokens: ["using", "pattern", "init", ";"] },
+    { description: "await using without initializer", tokens: ["await", "using", "name", ";"] },
+    { description: "const without initializer", tokens: ["const", "name", ";"] },
+    { description: "const with a later uninitialized binding", tokens: ["const", "name", "init", ",", "other", ";"] },
+  ])("rejects non-ambient $description", ({ tokens }) => {
+    const stubs = {
+      binding_identifier: ["name", "other"], binding_pattern: ["pattern"],
+      type_annotation: ["annotation"], initializer: ["init"],
+    };
+    expect(accepts("lexical_declaration", tokens, stubs)).toBe(false);
+  });
+
+  it("preserves initialized declarations, uninitialized let, and ambient const", () => {
+    const stubs = {
+      binding_identifier: ["name", "other"], binding_pattern: ["pattern"],
+      type_annotation: ["annotation"], initializer: ["init"],
+    };
+    expect(accepts("lexical_declaration", ["const", "name", "init", ",", "pattern", "init", ";"], stubs)).toBe(true);
+    expect(accepts("lexical_declaration", ["using", "name", "init", ",", "other", "annotation", "init", ";"], stubs)).toBe(true);
+    expect(accepts("lexical_declaration", ["await", "using", "name", "init", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("lexical_declaration", ["using", "name", "init", ";"], stubs, [1])).toBe(false);
+    expect(accepts("lexical_declaration", ["await", "using", "name", "init", ";"], stubs, [1])).toBe(true);
+    expect(accepts("lexical_declaration", ["let", "name", ";"], stubs)).toBe(true);
+    expect(accepts("lexical_declaration", ["const", "name", "annotation", ";"], stubs, [], true)).toBe(true);
+    expect(accepts("ambient_declaration", ["declare", "const", "name", "annotation", ";"], {
+      ...stubs, function_declaration: ["function"], class_declaration: ["class"],
+      type_alias_declaration: ["alias"], interface_declaration: ["interface"],
+      enum_declaration: ["enum"], namespace_declaration: ["namespace"],
+      ambient_module_declaration: ["module"], ambient_global_declaration: ["global"],
+    }, [], true)).toBe(true);
+  });
+
   it("derives type-only require imports without extending qualified aliases", () => {
     const stubs = {
       binding_identifier: ["name", "type"], string_literal: ["module"],

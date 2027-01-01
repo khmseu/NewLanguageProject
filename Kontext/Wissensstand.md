@@ -22,8 +22,8 @@
   longer lists those three names as undefined references.
 - TypeScript source-file entry (KP-208/212, 2027-01-01):
   [Experimental.ebnf](../docs/design-research/Experimental.ebnf) defines
-  `typescript_source_file` as its entry point. The generated index has 291
-  productions and marks it as the sole root (KP-230).
+  `typescript_source_file` as its entry point. The generated index has 293
+  productions and marks it as the sole root (KP-231).
   Reachability is not proof of TypeScript grammar completeness or conformance:
   the file remains an incomplete experimental approximation (KP-212/213/218).
 - TypeScript grammar corrections (KP-214/215, 2027-01-01): the identified
@@ -89,10 +89,23 @@
   `for ... of` headers describe `using` and `await using` declarations with
   dedicated binding restrictions; `try_statement` permits at most one catch.
   Focused derivations and TypeScript 7.0.2 fixtures cover selected cases.
-- Remaining TypeScript grammar gaps (KP-230, 2027-01-01): standalone `using`
-  declarations allow uninitialized bindings and binding patterns, while
-  standalone `const` declarations allow uninitialized bindings; TypeScript
-  7.0.2 rejected the probed examples. Unicode sets, regular-expression
+- Standalone declaration correction (KP-231, 2027-01-01): non-ambient `const`
+  and `using` bindings require initializers, and `using` requires identifier
+  bindings. Ambient `const` forms remain represented using an explicit
+  ambient-context predicate; the evaluator models that context symbolically.
+- Parser comparison (KP-232, 2027-01-01): the user's native TypeScript parser
+  link was inspected at upstream revision `89f33179f4362995cc4a9d523e49493f52127b31`.
+  This targeted comparison is not exhaustive and separates parser recovery
+  from later compiler diagnostics; representative probes used installed
+  TypeScript 7.0.2, not a build of that upstream revision.
+- Remaining TypeScript grammar gaps (KP-231/232, 2027-01-01): classic `for`
+  headers allow uninitialized `const` bindings; `for ... of` accepts an
+  unparenthesized comma expression; and optional no-line-terminator predicates
+  permit line breaks before conditional-type `extends` and type arguments.
+  Binding identifiers do not exclude reserved words. Valid `declare var`,
+  bodyless ambient string-module declarations and decorated class expressions
+  are omitted. TSX parsing exists upstream but is outside the described
+  experimental grammar; whether to include it is open. Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

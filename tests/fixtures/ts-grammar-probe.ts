@@ -19,6 +19,10 @@ const frozen = [1] as const;
 type Imported = import("node:fs", { with: { "resolution-mode": "import" } }).PathLike;
 const typedArrow = (x: number): number => x;
 declare const source: { value?: string } | undefined;
+declare const ambientLiteralProbe = 1;
+declare namespace AmbientConstProbe {
+  const member: number;
+}
 const optionalValue = source?.value;
 type Value<T, K extends keyof T> = T[K];
 type Copy<T> = { [K in keyof T]: T[K] };
@@ -97,6 +101,8 @@ async function iterateValues() {
   for await (const item of values) {}
 }
 const disposableResources = [{ [Symbol.dispose]() {} }];
+using standaloneResource = disposableResources[0]!;
+const { value: destructuredConstant } = { value: 1 };
 for (using resource of disposableResources) {}
 for (using resource = disposableResources[0]!, other = disposableResources[0]!; false;) {}
 async function iterateDisposableResources() {

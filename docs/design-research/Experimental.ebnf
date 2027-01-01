@@ -1157,6 +1157,7 @@ iteration_statement
     | [ 'await' ], 'using', ? no_line_terminator_here ?, binding_identifier ), 'of', expression, ')', statement
     | 'for', '(', for_in_or_of_binding, 'in', expression, ')', statement;
 
+(* Also used by standalone resource declarations. *)
 for_using_binding_list
     = for_using_binding, { ',', for_using_binding };
 
@@ -1241,11 +1242,19 @@ declaration
     | namespace_declaration
     | ambient_declaration;
 
+(* Ambient context includes declare declarations, ambient namespaces and
+   declaration files. Additional ambient restrictions apply separately. *)
 lexical_declaration
-    = ( 'let'
-    | 'const'
-    | 'using'
-    | 'await', 'using' ), binding_list, semicolon;
+    = 'let', binding_list, semicolon
+    | 'const', initialized_binding_list, semicolon
+    | ? ambient declaration context ?, 'const', binding_list, semicolon
+    | [ 'await' ], 'using', ? no_line_terminator_here ?, for_using_binding_list, semicolon;
+
+initialized_binding_list
+    = initialized_binding, { ',', initialized_binding };
+
+initialized_binding
+    = binding_identifier_or_pattern, [ type_annotation ], initializer;
 
 binding_list
     = ts_lexical_binding, { ',', ts_lexical_binding };
