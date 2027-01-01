@@ -4837,3 +4837,36 @@ list requires explicit commas or semicolons. Temporary probes were removed.
 **Offen:** This is not an exhaustive TypeScript conformance audit. Unicode,
 regular-expression validation, ASI and other contextual/static restrictions
 still depend on external rules or special sequences.
+
+### KP-218 - Correct function signatures and type-member separators
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-217 gaps,
+  and another check and report. The linked TypeScript draft was consulted.
+- Status: previous staged changes committed as `3ca46ac`; these corrections are
+  implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Function declarations now allow bodyless
+signatures with a semicolon, including ambient and overload declarations;
+their contextual restrictions remain static checks. Type members may be
+separated by an applicable line terminator as well as a comma or semicolon,
+including a terminator inside a multiline comment. The experimental railroad
+references were regenerated.
+
+**Belegt / verification:** Focused derivation tests first failed for the
+missing forms, then passed, including an ambient-declaration path, an ASI
+marker, explicit separators, and rejection of same-line adjacent members.
+TypeScript 7.0.2 type-checks representative ambient, overload, multiline
+interface and multiline-comment examples. A separate invalid same-line
+interface probe produced TS1005. The final focused run passed 35 tests and
+`npm run typecheck` passed. The derivation helper uses stubs and symbolic
+line-break and ASI markers; it is not a full parser.
+
+**Belegt / follow-up:** TypeScript 7.0.2 compiled `[1,,2]`, `[...values]`
+and `consume(...values)` in a temporary probe. Inspection shows that the
+current element list lacks internal elisions and a leading spread, and the
+argument list lacks a leading spread. Temporary probes were removed.
+
+**Offen:** This is not an exhaustive TypeScript conformance audit. Unicode,
+regular-expression validation, ASI and other contextual/static restrictions
+still depend on external rules or special sequences.

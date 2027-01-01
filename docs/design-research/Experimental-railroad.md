@@ -1142,6 +1142,11 @@ class junction0,junction3 junction;
 
 [Source production](./Experimental.ebnf)
 
+```text
+A line terminator separates members only where the preceding member can
+end. A multiline comment containing a line terminator also counts.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -1153,7 +1158,8 @@ junction3((+))
 junction4((+))
 node5([";"])
 node6([","])
-node7["type_member"]
+node7["line terminator between type members"]
+node8["type_member"]
 startNode --> node1
 node1 --> junction0
 junction0 -->|zero| endNode
@@ -1162,8 +1168,10 @@ junction2 --> node5
 node5 --> junction4
 junction2 --> node6
 node6 --> junction4
-junction4 --> node7
-node7 --> junction3
+junction2 --> node7
+node7 --> junction4
+junction4 --> node8
+node8 --> junction3
 junction3 -->|repeat| junction2
 junction3 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
@@ -1175,7 +1183,8 @@ classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
 class node5,node6 terminal;
-class node1,node7 production;
+class node7 pseudo;
+class node1,node8 production;
 class junction0,junction2,junction3,junction4 junction;
 ```
 
@@ -11233,6 +11242,11 @@ class junction0,junction1,junction4,junction6,junction8,junction10,junction12,ju
 
 [Source production](./Experimental.ebnf)
 
+```text
+Bodyless signatures are subject to TypeScript's ambient and overload rules;
+anonymous declarations are permitted only in appropriate default exports.
+```
+
 ```mermaid
 flowchart LR
 startNode([Start])
@@ -11262,29 +11276,7 @@ node21(["{"])
 junction22((+))
 node23["function_body"]
 node24(["}"])
-junction25((+))
-junction26((+))
-node27(["async"])
-node28["no_line_terminator_here"]
-junction29((+))
-node30(["function"])
-junction31((+))
-node32(["*"])
-junction33((+))
-node34["type_parameters"]
-junction35((+))
-node36(["("])
-junction37((+))
-node38["parameter_list"]
-junction39((+))
-node40([")"])
-junction41((+))
-node42["return_type_annotation"]
-junction43((+))
-node44(["{"])
-junction45((+))
-node46["function_body"]
-node47(["}"])
+node25["semicolon"]
 startNode -->|skip| junction0
 startNode --> node2
 node2 --> junction1
@@ -11295,6 +11287,7 @@ node5 --> junction4
 junction4 -->|skip| junction6
 junction4 --> node7
 node7 --> junction6
+junction6 -->|skip| junction8
 junction6 --> node9
 node9 --> junction8
 junction8 -->|skip| junction10
@@ -11317,36 +11310,8 @@ junction20 --> node23
 node23 --> junction22
 junction22 --> node24
 node24 --> endNode
-startNode -->|skip| junction25
-startNode --> node27
-node27 --> junction26
-junction26 --> node28
-node28 --> junction25
-junction25 --> node30
-node30 --> junction29
-junction29 -->|skip| junction31
-junction29 --> node32
-node32 --> junction31
-junction31 -->|skip| junction33
-junction31 --> node34
-node34 --> junction33
-junction33 --> node36
-node36 --> junction35
-junction35 -->|skip| junction37
-junction35 --> node38
-node38 --> junction37
-junction37 --> node40
-node40 --> junction39
-junction39 -->|skip| junction41
-junction39 --> node42
-node42 --> junction41
-junction41 --> node44
-node44 --> junction43
-junction43 -->|skip| junction45
-junction43 --> node46
-node46 --> junction45
-junction45 --> node47
-node47 --> endNode
+junction18 --> node25
+node25 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -11355,10 +11320,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node2,node5,node7,node13,node17,node21,node24,node27,node30,node32,node36,node40,node44,node47 terminal;
-class node3,node28 pseudo;
-class node9,node11,node15,node19,node23,node34,node38,node42,node46 production;
-class junction0,junction1,junction4,junction6,junction8,junction10,junction12,junction14,junction16,junction18,junction20,junction22,junction25,junction26,junction29,junction31,junction33,junction35,junction37,junction39,junction41,junction43,junction45 junction;
+class node2,node5,node7,node13,node17,node21,node24 terminal;
+class node3 pseudo;
+class node9,node11,node15,node19,node23,node25 production;
+class junction0,junction1,junction4,junction6,junction8,junction10,junction12,junction14,junction16,junction18,junction20,junction22 junction;
 ```
 
 ## declaration

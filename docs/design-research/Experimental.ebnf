@@ -119,9 +119,12 @@ type_body
     = type_member_list, [ ';' ]
     | type_member_list, [ ',' ];
 
+(* A line terminator separates members only where the preceding member can
+   end. A multiline comment containing a line terminator also counts. *)
 type_member_list
     = type_member, { ( ';'
-    | ',' ), type_member };
+    | ','
+    | ? line terminator between type members ? ), type_member };
 
 type_member
     = property_signature
@@ -1164,9 +1167,12 @@ empty_statement
 function_expression
     = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ binding_identifier ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
 
+(* Bodyless signatures are subject to TypeScript's ambient and overload rules;
+   anonymous declarations are permitted only in appropriate default exports. *)
 function_declaration
-    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], binding_identifier, [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}'
-    | [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ], '{', [ function_body ], '}';
+    = [ 'async', ? no_line_terminator_here ? ], 'function', [ '*' ], [ binding_identifier ],
+      [ type_parameters ], '(', [ parameter_list ], ')', [ return_type_annotation ],
+      ( '{', [ function_body ], '}' | semicolon );
 
 declaration
     = function_declaration

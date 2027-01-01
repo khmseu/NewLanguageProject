@@ -101,6 +101,9 @@ function accepts(
       if (/^no[ _]line[ _]terminator[ _]here$/.test(node.value)) {
         return new Set(lineBreakBefore.includes(offset) ? [] : [offset]);
       }
+      if (node.value === "line terminator between type members") {
+        return new Set(lineBreakBefore.includes(offset) ? [offset] : []);
+      }
       if (node.value === "automatic semicolon insertion") {
         return new Set(input[offset] === "<ASI>" ? [offset + 1] : []);
       }
@@ -226,6 +229,14 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("mapped_type", ["{", "[", "K", "in", "T", "as", "V", "]", "?", ":", "V", "}"], stubs)).toBe(true);
   });
 
+  it("separates type members by a newline, comma, or semicolon", () => {
+    const stubs = { type_member: ["first", "second"] };
+    expect(accepts("type_body", ["first", "second"], stubs, [1])).toBe(true);
+    expect(accepts("type_body", ["first", ",", "second"], stubs)).toBe(true);
+    expect(accepts("type_body", ["first", ";", "second", ";"], stubs)).toBe(true);
+    expect(accepts("type_body", ["first", "second"], stubs)).toBe(false);
+  });
+
   it("derives template literals with one or several substitutions", () => {
     const stubs = { template_characters: ["text"], expression: ["expr"], type: ["T"] };
     expect(accepts("substitution_template", ["`", "text", "${", "expr", "}", "text", "`"], stubs)).toBe(true);
@@ -258,6 +269,26 @@ describe("experimental TypeScript grammar derivations", () => {
     expect(accepts("function_expression", ["async", "function", "(", ")", "{", "}"], stubs)).toBe(true);
     expect(accepts("function_expression", ["async", "function", "*", "(", ")", "{", "}"], stubs)).toBe(true);
     expect(accepts("function_declaration", named, stubs, [1])).toBe(false);
+  });
+
+  it("derives bodyless function signatures without permitting bodyless expressions", () => {
+    const stubs = {
+      binding_identifier: ["name"], type_parameters: ["types"], parameter_list: ["params"],
+      return_type_annotation: ["returnType"], function_body: ["body"],
+    };
+    const signature = ["function", "name", "(", "params", ")", "returnType", ";"];
+    expect(accepts("function_declaration", signature, stubs)).toBe(true);
+    expect(accepts("function_declaration", ["async", ...signature], stubs)).toBe(true);
+    expect(accepts("function_declaration", ["function", "name", "(", ")", "<ASI>"], stubs)).toBe(true);
+    expect(accepts("ambient_declaration", ["declare", ...signature], {
+      ...stubs,
+      class_declaration: ["class"], lexical_declaration: ["lexical"],
+      type_alias_declaration: ["alias"], interface_declaration: ["interface"],
+      enum_declaration: ["enum"], namespace_declaration: ["namespace"],
+      ambient_module_declaration: ["module"], ambient_global_declaration: ["global"],
+    })).toBe(true);
+    expect(accepts("function_expression", signature, stubs)).toBe(false);
+    expect(accepts("function_declaration", ["function", "name", "(", ")"], stubs)).toBe(false);
   });
 
   it("derives async arrows without allowing forbidden line breaks or bare generic parameters", () => {

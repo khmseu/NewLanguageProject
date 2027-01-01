@@ -34,3 +34,19 @@ const namedAsync = (async: number) => async;
 type NegativeNumber = -1;
 type NegativeBigInt = -1n;
 type NegativeHex = -0xF;
+declare function ambientFunction(value: number): void;
+declare namespace AmbientNamespace {
+  function convert(value: string): number;
+}
+function overloaded(value: string): string;
+function overloaded(value: number): number;
+function overloaded(value: string | number): string | number { return value; }
+interface NewlineSeparatedMembers {
+  first: string
+  second: number
+  method(): void
+}
+interface CommentSeparatedMembers {
+  first: string /* comment
+  */ second: number
+}
