@@ -222,6 +222,22 @@ function accepts(
 }
 
 describe("experimental TypeScript grammar derivations", () => {
+  it("rejects tagged templates in optional chains while preserving ordinary tags", () => {
+    const stubs = {
+      primary_expression: ["base", "parenthesized"], arguments: ["args"], expression: ["index"],
+      identifier_name: ["field"], private_identifier: ["#field"], template_literal: ["template"],
+      type_arguments: ["typeargs"], import_call_arguments: ["importargs"],
+    };
+    expect(accepts("left_hand_side_expression", ["base", "?.", "field", "template"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["base", "?.", "args", "template"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["base", "?.", "field", "typeargs", "template"], stubs)).toBe(false);
+    expect(accepts("left_hand_side_expression", ["base", "template"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["base", "args", "template"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["base", "typeargs", "template"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["base", "args", "typeargs", "template"], stubs)).toBe(true);
+    expect(accepts("left_hand_side_expression", ["parenthesized", "template"], stubs)).toBe(true);
+  });
+
   it("derives instantiation after optional calls and property access", () => {
     const stubs = {
       primary_expression: ["callee"], arguments: ["args"], expression: ["index"],

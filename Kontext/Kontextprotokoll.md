@@ -5513,3 +5513,31 @@ that tagged template through `optional_chain`. Temporary probes were removed.
 
 **Offen:** This targeted check is not an exhaustive conformance audit; TSX
 scope and contextual, Unicode, regular-expression and ASI limitations remain.
+
+### KP-238 - Reject tagged templates in optional chains
+
+- Event/documentation date: 2027-01-01 (+01:00).
+- Source: user requested a commit of staged files, fixes for the KP-237
+  finding, and another check and report.
+- Status: previous staged changes committed as `e10fc9b`; these corrections
+  are implemented and locally verified, uncommitted.
+
+**Belegt / implementation:** Removed the tagged-template continuation from
+`optional_chain`. Ordinary member and call-result tags and a tag applied to a
+parenthesized optional expression remain represented.
+
+**Belegt / verification:** The focused derivation test first failed because
+the grammar accepted the optional-chain tag and then passed; it covers
+selected regular, call-result and type-argument tag continuations as well.
+TypeScript 7.0.2 type-checks fixtures for ordinary tags, call-result tags and
+parenthesized optional access. The grammar and railroad regression run passed
+102 tests and `npm run typecheck` passed. Diagrams were regenerated with 294
+productions. Tests use stubs and do not implement every contextual restriction.
+
+**Belegt / follow-up:** TypeScript 7.0.2 reported TS1109 for both `yield *;`
+and `yield` followed by a line break and `* [1];`. Temporary derivation tests
+showed `yield_expression` accepts both a bare `yield *` and a line break
+before `*` in one expression. Temporary probes were removed.
+
+**Offen:** This targeted check is not an exhaustive conformance audit; TSX
+scope and contextual, Unicode, regular-expression and ASI limitations remain.

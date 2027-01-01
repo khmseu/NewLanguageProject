@@ -45,6 +45,11 @@ declare const optionalGenericHolderProbe: { identity: <T>(value: T) => T } | und
 const optionalSpecializedProbe = optionalGenericFactoryProbe?.()<string>;
 const optionalSpecializedMemberProbe = optionalGenericHolderProbe?.identity<string>;
 const optionalSpecializedResultProbe = optionalSpecializedProbe?.("value");
+const tagOwnerProbe = { tag(parts: TemplateStringsArray) { return parts[0]; } };
+declare function tagFactoryProbe(): typeof tagOwnerProbe.tag;
+const ordinaryTaggedProbe = tagOwnerProbe.tag`hello`;
+const callTaggedProbe = tagFactoryProbe()`hello`;
+const parenthesizedOptionalTaggedProbe = (tagOwnerProbe?.tag)`hello`;
 let definiteBinding!:
   number;
 type Value<T, K extends keyof T> = T[K];

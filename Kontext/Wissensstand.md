@@ -123,9 +123,14 @@
   An external predicate also records TypeScript's restriction on direct
   property access after instantiation. Derivation tests model selected
   lookahead cases, not the complete TypeScript disambiguation rules.
-- Remaining TypeScript grammar gaps (KP-237, 2027-01-01): TypeScript 7.0.2
-  reports TS1358 for a tagged template inside an optional chain, while
-  `optional_chain` derives that form. TSX scope is open. Unicode sets, regular-expression
+- Optional-chain tagged templates (KP-238, 2027-01-01): `optional_chain` no
+  longer derives a tagged-template continuation. Ordinary tags, call-result
+  tags and tags following parenthesized optional access remain represented;
+  selected derivations and TypeScript 7.0.2 fixtures cover them.
+- Remaining TypeScript grammar gaps (KP-238, 2027-01-01): `yield_expression`
+  derives a bare `yield *` and permits a line break before `*`; TypeScript
+  7.0.2 rejected selected examples of both with TS1109. TSX scope is open.
+  Unicode sets, regular-expression
   validation, semicolon insertion and other contextual or static restrictions
   still rely on external rules or special sequences. Completeness has not
   been established.

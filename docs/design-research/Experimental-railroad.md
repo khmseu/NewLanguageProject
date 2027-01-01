@@ -8854,19 +8854,16 @@ node34(["."])
 node35["private_identifier"]
 junction36((+))
 node37["optional_chain"]
-node38["template_literal"]
-junction39((+))
-node40["optional_chain"]
-junction41((+))
-node42["type_arguments"]
+junction38((+))
+node39["type_arguments"]
+junction40((+))
+node41["TypeScript type-argument follow and lookahead restrictions"]
+node42["instantiation expression is not directly followed by a property access"]
 junction43((+))
-node44["TypeScript type-argument follow and lookahead restrictions"]
-node45["instantiation expression is not directly followed by a property access"]
-junction46((+))
-node47["optional_chain"]
-junction48((+))
-node49["no_line_terminator_here"]
-node50(["!"])
+node44["optional_chain"]
+junction45((+))
+node46["no_line_terminator_here"]
+node47(["!"])
 startNode --> node1
 node1 --> junction0
 junction0 --> node2
@@ -8913,22 +8910,18 @@ junction33 --> node35
 node35 --> endNode
 startNode --> node37
 node37 --> junction36
-junction36 --> node38
-node38 --> endNode
-startNode --> node40
-node40 --> junction39
-junction39 --> node42
-node42 --> junction41
-junction41 --> node44
+junction36 --> node39
+node39 --> junction38
+junction38 --> node41
+node41 --> junction40
+junction40 --> node42
+node42 --> endNode
+startNode --> node44
 node44 --> junction43
-junction43 --> node45
-node45 --> endNode
-startNode --> node47
-node47 --> junction46
-junction46 --> node49
-node49 --> junction48
-junction48 --> node50
-node50 --> endNode
+junction43 --> node46
+node46 --> junction45
+junction45 --> node47
+node47 --> endNode
 classDef endpoint fill:#ffffff,stroke:#34495e;
 classDef terminal fill:#d7edff,stroke:#145a8d;
 classDef pseudo fill:#f5e8ff,stroke:#674ea7;
@@ -8937,10 +8930,10 @@ classDef external fill:#eef0ff,stroke:#5264a8;
 classDef missing fill:#fff0d3,stroke:#9b4600,stroke-dasharray:5 3;
 classDef junction fill:transparent,stroke:transparent,color:transparent;
 class startNode,endNode endpoint;
-class node1,node4,node7,node10,node12,node15,node22,node25,node29,node34,node50 terminal;
-class node44,node45,node49 pseudo;
-class node2,node5,node8,node14,node17,node18,node20,node24,node27,node30,node32,node35,node37,node38,node40,node42,node47 production;
-class junction0,junction3,junction6,junction9,junction11,junction13,junction16,junction19,junction21,junction23,junction26,junction28,junction31,junction33,junction36,junction39,junction41,junction43,junction46,junction48 junction;
+class node1,node4,node7,node10,node12,node15,node22,node25,node29,node34,node47 terminal;
+class node41,node42,node46 pseudo;
+class node2,node5,node8,node14,node17,node18,node20,node24,node27,node30,node32,node35,node37,node39,node44 production;
+class junction0,junction3,junction6,junction9,junction11,junction13,junction16,junction19,junction21,junction23,junction26,junction28,junction31,junction33,junction36,junction38,junction40,junction43,junction45 junction;
 ```
 
 ## private_identifier
